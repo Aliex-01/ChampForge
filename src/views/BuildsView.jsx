@@ -213,7 +213,7 @@ export function BuildsView({ data }) {
               {applyKey > 0 && (
                 <div key={`flash-${applyKey}`} className="green-flash pointer-events-none absolute inset-0 rounded-xl" />
               )}
-              <div className="flex items-center gap-3 mb-3">
+              <div className="flex flex-wrap items-center gap-3.5 mb-4 pb-4 border-b border-white/[0.07]">
                 <div className="relative shrink-0 flex items-center justify-center">
                   {getSpecies(slotMon.speciesId)?.types?.[0] && (
                     <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${getSpecies(slotMon.speciesId).types[0].toLowerCase()}`} />
@@ -221,17 +221,26 @@ export function BuildsView({ data }) {
                   <PokemonSprite speciesId={slotMon.speciesId} className="relative w-16 h-16 object-contain drop-shadow" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-xl font-bold truncate">{slotMon.speciesName}</h3>
-                  <p className="text-poke-pink text-sm">
-                    {buildId && rankById.has(buildId) && <span className="text-gray-400">#{rankById.get(buildId)} · </span>}
-                    {build.usage}% {t('de uso')}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-xl font-bold tracking-tight truncate">{slotMon.speciesName}</h3>
+                    {getSpecies(slotMon.speciesId)?.types?.map((tp) => (
+                      <span key={tp} className={`type-${tp.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none`}>{t(tp)}</span>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 mt-1 text-xs">
+                    {buildId && rankById.has(buildId) && (
+                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] font-mono text-slate-300">
+                        #{rankById.get(buildId)}
+                      </span>
+                    )}
+                    <span className="font-mono font-semibold text-poke-pink">{build.usage}% {t('de uso')}</span>
+                  </div>
                 </div>
                 <button type="button" className="btn-primary text-sm" onClick={() => applySelection(selectedSlot)}>
                   {t('Aplicar selección')}
                 </button>
               </div>
-              <div key={selectedSlot} className="grid sm:grid-cols-2 gap-x-6 gap-y-4 rounded-lg">
+              <div key={selectedSlot} className="grid sm:grid-cols-2 gap-4 rounded-lg">
                 <PickSection title={t('Habilidad')} items={build.abilities} isSelected={(n) => n === selAbility} onPick={setSelAbility} label={(n) => localizeName('abilities', n, lang)} delay={0} />
                 <PickSection
                   title={t('Objeto')}
@@ -253,8 +262,8 @@ export function BuildsView({ data }) {
                   delay={180}
                 />
                 {build.spreads.length > 0 && (
-                  <div className="rounded-lg border border-poke-accent/40 bg-poke-dark/20 p-3 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
-                    <h4 className="font-semibold mb-2 text-gray-200 text-lg text-center">{t('Spread (EVs en stat points)')}</h4>
+                  <div className="rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 pb-2 border-b border-white/[0.06]">{t('Spread (EVs en stat points)')}</h4>
                     <ul className="space-y-1">
                       {build.spreads.map((s, i) => {
                         const sel = s.nature === selNature && s.evs === selEvs;
@@ -263,16 +272,16 @@ export function BuildsView({ data }) {
                             <button
                               type="button"
                               onClick={() => { setSelNature(s.nature); setSelEvs(s.evs); }}
-                              className={`w-full flex justify-between items-center gap-2 px-2 py-1 rounded text-base ${
-                                sel ? 'bg-poke-pink/20 ring-1 ring-poke-pink/40' : 'hover:bg-poke-accent/30'
+                              className={`w-full flex justify-between items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition-colors ${
+                                sel ? 'bg-poke-pink/15 text-white ring-1 ring-poke-pink/40' : 'text-slate-200 hover:bg-white/[0.05]'
                               }`}
                             >
-                              <span className="truncate">{localizeName('natures', s.nature, lang)} · {s.evs}</span>
+                              <span className="truncate font-mono text-xs">{localizeName('natures', s.nature, lang)} · {s.evs}</span>
                               <div className="flex items-center gap-2 shrink-0">
-                                <div className="w-20 h-2 bg-poke-dark rounded-full overflow-hidden">
-                                  <div className="h-full bg-poke-pink rounded-full grow-x" style={{ width: `${Math.min(100, s.pct)}%` }} />
+                                <div className="w-20 h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+                                  <div className="h-full bg-gradient-to-r from-poke-pink to-rose-400 rounded-full grow-x" style={{ width: `${Math.min(100, s.pct)}%` }} />
                                 </div>
-                                <span className="text-poke-pink w-12 text-right font-mono text-sm">{s.pct}%</span>
+                                <span className="text-poke-pink w-11 text-right font-mono text-xs font-semibold">{s.pct}%</span>
                               </div>
                             </button>
                           </li>
@@ -313,8 +322,8 @@ function PickSection({
 }) {
   if (!items.length) return null;
   return (
-    <div className="rounded-lg border border-poke-accent/40 bg-poke-dark/20 p-3 animate-fade-in-up" style={{ animationDelay: `${delay}ms` }}>
-      <h4 className="font-semibold mb-2 text-gray-200 text-lg text-center">{title}</h4>
+    <div className="rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up" style={{ animationDelay: `${delay}ms` }}>
+      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 pb-2 border-b border-white/[0.06]">{title}</h4>
       <ul className="space-y-1">
         {items.map((item) => (
           <li key={item.name} className="relative group">
@@ -326,8 +335,8 @@ function PickSection({
             <button
               type="button"
               onClick={() => onPick(item.name)}
-              className={`w-full flex justify-between items-center gap-2 px-2 py-1 rounded text-base transition-colors ${
-                isSelected(item.name) ? 'bg-poke-pink/20 ring-1 ring-poke-pink/40' : 'hover:bg-poke-accent/30'
+              className={`w-full flex justify-between items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition-colors ${
+                isSelected(item.name) ? 'bg-poke-pink/15 text-white ring-1 ring-poke-pink/40' : 'text-slate-200 hover:bg-white/[0.05]'
               }`}
             >
               <span className="flex items-center gap-1.5 min-w-0">
@@ -335,10 +344,10 @@ function PickSection({
                 {label ? label(item.name) : <span className="truncate">{item.name}</span>}
               </span>
               <div className="flex items-center gap-2 shrink-0">
-                <div className="w-20 h-2 bg-poke-dark rounded-full overflow-hidden">
-                  <div className="h-full bg-poke-pink rounded-full grow-x" style={{ width: `${Math.min(100, item.pct)}%` }} />
+                <div className="w-20 h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-poke-pink to-rose-400 rounded-full grow-x" style={{ width: `${Math.min(100, item.pct)}%` }} />
                 </div>
-                <span className="text-poke-pink w-12 text-right font-mono text-sm">{item.pct}%</span>
+                <span className="text-poke-pink w-11 text-right font-mono text-xs font-semibold">{item.pct}%</span>
               </div>
             </button>
           </li>

@@ -4,6 +4,7 @@ import { getSpecies } from '../lib/championsData';
 import { getTypeEffectiveness, TYPE_NAMES } from '../lib/typeChart';
 import { PokemonSprite } from '../components/PokemonSprite';
 import { InfoTooltip } from '../components/InfoTooltip';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { useLang } from '../lib/i18n';
 
 // Habilidades que dan inmunidad a un tipo (defensiva).
@@ -152,18 +153,23 @@ export function CoverageView({ data }) {
         </h2>
       </div>
 
-      <div className="flex items-center gap-2 mb-4">
-        <button type="button" className={`px-4 py-2 rounded-lg ${mode === 'def' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('def')}>{t('Defensiva')}</button>
+      <div className="flex flex-wrap items-center gap-2.5 mb-4">
+        <SegmentedControl
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'def', label: t('Defensiva') },
+            { value: 'off', label: t('Ofensiva') },
+          ]}
+        />
         <InfoTooltip label={t('Más información')}>
-          {lang === 'en'
-            ? 'Defensive coverage: which attacking types your team is weak to (how much damage each type deals against your Pokémon, abilities included).'
-            : 'Cobertura defensiva: a qué tipos de ataque es débil tu equipo (cuánto daño te hace cada tipo, habilidades incluidas).'}
-        </InfoTooltip>
-        <button type="button" className={`px-4 py-2 rounded-lg ${mode === 'off' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setMode('off')}>{t('Ofensiva')}</button>
-        <InfoTooltip label={t('Más información')}>
-          {lang === 'en'
-            ? 'Offensive coverage: which types your team can hit super-effectively with its moves. Gaps are types nobody hits for 2×.'
-            : 'Cobertura ofensiva: a qué tipos golpea tu equipo de forma supereficaz con sus movimientos. Los huecos son tipos que nadie golpea ×2.'}
+          {mode === 'def'
+            ? (lang === 'en'
+                ? 'Defensive coverage: which attacking types your team is weak to (how much damage each type deals against your Pokémon, abilities included).'
+                : 'Cobertura defensiva: a qué tipos de ataque es débil tu equipo (cuánto daño te hace cada tipo, habilidades incluidas).')
+            : (lang === 'en'
+                ? 'Offensive coverage: which types your team can hit super-effectively with its moves. Gaps are types nobody hits for 2×.'
+                : 'Cobertura ofensiva: a qué tipos golpea tu equipo de forma supereficaz con sus movimientos. Los huecos son tipos que nadie golpea ×2.')}
         </InfoTooltip>
       </div>
 
@@ -218,19 +224,22 @@ export function CoverageView({ data }) {
           <div className="panel overflow-x-auto">
             <table className="w-full table-fixed text-sm border-collapse">
               <thead>
-                <tr>
-                  <th className="px-3 py-2 text-left sticky left-0 bg-poke-panel z-10 w-24">{t('Tipo')}</th>
+                <tr className="border-b border-white/[0.08] bg-white/[0.02]">
+                  <th className="px-3 py-2.5 text-left text-xs uppercase tracking-wider text-slate-400 sticky left-0 bg-[#121722] z-10 w-24">{t('Tipo')}</th>
                   {team.map((m) => (
-                    <th key={m.speciesId} className="px-1 py-2 align-bottom">
-                      <div className="flex flex-col items-center gap-0.5">
-                        <PokemonSprite speciesId={m.speciesId} className="w-9 h-9 object-contain" />
-                        <span className="text-[10px] text-gray-400 text-center leading-tight break-words">{m.name}</span>
+                    <th key={m.speciesId} className="px-1 py-2.5 align-bottom">
+                      <div className="flex flex-col items-center gap-1">
+                        <div className="relative flex items-center justify-center">
+                          {m.types[0] && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${m.types[0].toLowerCase()}`} />}
+                          <PokemonSprite speciesId={m.speciesId} className="relative w-9 h-9 object-contain drop-shadow" />
+                        </div>
+                        <span className="text-[10px] text-slate-400 font-medium text-center leading-tight break-words">{m.name}</span>
                       </div>
                     </th>
                   ))}
-                  <th className="px-1 py-2 text-center text-xs text-gray-400 w-12">{mode === 'def' ? t('Déb') : t('SE')}</th>
-                  <th className="px-1 py-2 text-center text-xs text-gray-400 w-12">{mode === 'def' ? t('Res') : t('PE')}</th>
-                  <th className="px-1 py-2 text-center text-xs text-gray-400 w-12">{t('Inm')}</th>
+                  <th className="px-1 py-2.5 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{mode === 'def' ? t('Déb') : t('SE')}</th>
+                  <th className="px-1 py-2.5 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{mode === 'def' ? t('Res') : t('PE')}</th>
+                  <th className="px-1 py-2.5 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{t('Inm')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -240,18 +249,18 @@ export function CoverageView({ data }) {
                   const resist = vals.filter((v) => v < 1 && v > 0).length;
                   const immune = vals.filter((v) => v === 0).length;
                   return (
-                    <tr key={type} className="border-t border-poke-accent/20 hover:bg-poke-accent/10 group animate-fade-in-up" style={{ animationDelay: `${ti * 20}ms` }}>
-                      <td className="px-3 py-1 sticky left-0 bg-poke-panel z-10 group-hover:bg-poke-accent/10">
-                        <span className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium`}>{type}</span>
+                    <tr key={type} className="border-t border-white/[0.05] hover:bg-white/[0.03] group animate-fade-in-up" style={{ animationDelay: `${ti * 20}ms` }}>
+                      <td className="px-3 py-1.5 sticky left-0 bg-[#121722] z-10 group-hover:bg-[#171d2b] transition-colors">
+                        <span className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold`}>{type}</span>
                       </td>
                       {vals.map((v, i) => (
-                        <td key={i} className="px-1 py-1 text-center">
-                          <div className={`w-10 h-6 mx-auto rounded font-mono text-xs flex items-center justify-center transition-colors duration-300 ${effClass(v)}`}>{effLabel(v)}</div>
+                        <td key={i} className="px-1 py-1.5 text-center">
+                          <div className={`w-10 h-6 mx-auto rounded-md font-mono text-xs font-semibold flex items-center justify-center transition-colors duration-300 ${effClass(v)}`}>{effLabel(v)}</div>
                         </td>
                       ))}
-                      <td className={`px-2 py-1 text-center font-bold text-xs ${mode === 'def' ? 'text-red-400' : 'text-green-400'}`}>{weak || ''}</td>
-                      <td className={`px-2 py-1 text-center font-bold text-xs ${mode === 'def' ? 'text-green-400' : 'text-red-400'}`}>{resist || ''}</td>
-                      <td className="px-2 py-1 text-center font-bold text-xs text-blue-300">{immune || ''}</td>
+                      <td className={`px-2 py-1.5 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-red-400' : 'text-green-400'}`}>{weak || ''}</td>
+                      <td className={`px-2 py-1.5 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-green-400' : 'text-red-400'}`}>{resist || ''}</td>
+                      <td className="px-2 py-1.5 text-center font-mono font-bold text-xs text-sky-300">{immune || ''}</td>
                     </tr>
                   );
                 })}

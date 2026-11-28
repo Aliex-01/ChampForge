@@ -548,35 +548,39 @@ export function TeamAnalysisView({ data }) {
   return (
     <div className="page-enter">
       {/* Cabecera con arquetipo y puntuación */}
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <h2 className="text-2xl font-bold">{t('Análisis del Equipo')}</h2>
-        <InfoTooltip label={t('Más información')} side="bottom">
-          {lang === 'en'
-            ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
-            : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
-        </InfoTooltip>
-        <span
-          key={analysis.archetype.key}
-          className="pop-in px-3 py-1 rounded-full bg-poke-accent/60 text-sm font-medium border border-poke-pink/30"
-        >
-          {analysis.archetype.icon} {t(analysis.archetype.key)}
-        </span>
-        {analysis.archetypeSecondary && (
+      <div className="panel p-4 mb-4 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="text-2xl font-bold">{t('Análisis del Equipo')}</h2>
+          <InfoTooltip label={t('Más información')} side="bottom">
+            {lang === 'en'
+              ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
+              : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
+          </InfoTooltip>
           <span
-            key={analysis.archetypeSecondary.key}
-            className="pop-in inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-poke-accent/30 text-sm font-medium border border-dashed border-poke-accent text-gray-300"
-            title={t('Plan secundario del equipo')}
+            key={analysis.archetype.key}
+            className="pop-in px-3 py-1 rounded-full bg-poke-pink/15 text-sm font-semibold text-white border border-poke-pink/35"
           >
-            <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-poke-pink/20 text-poke-pink leading-none">
-              {t('apoyo')}
-            </span>
-            {analysis.archetypeSecondary.icon} {t(analysis.archetypeSecondary.key)}
+            {analysis.archetype.icon} {t(analysis.archetype.key)}
           </span>
-        )}
-        <span className="ml-auto text-sm text-gray-400">{t('Puntuación')}</span>
-        <span className={`text-2xl font-bold ${analysis.total >= 75 ? 'text-green-400' : analysis.total >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
-          <CountUp value={analysis.total} /><span className="text-sm text-gray-500">/100</span>
-        </span>
+          {analysis.archetypeSecondary && (
+            <span
+              key={analysis.archetypeSecondary.key}
+              className="pop-in inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-white/[0.04] text-sm font-medium border border-dashed border-white/[0.18] text-slate-300"
+              title={t('Plan secundario del equipo')}
+            >
+              <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-poke-pink/20 text-poke-pink leading-none">
+                {t('apoyo')}
+              </span>
+              {analysis.archetypeSecondary.icon} {t(analysis.archetypeSecondary.key)}
+            </span>
+          )}
+        </div>
+        <div className="ml-auto flex items-center gap-2.5 pl-3 border-l border-white/[0.08]">
+          <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">{t('Puntuación')}</span>
+          <span className={`font-mono text-2xl font-extrabold leading-none ${analysis.total >= 75 ? 'text-green-400' : analysis.total >= 50 ? 'text-amber-300' : 'text-red-400'}`}>
+            <CountUp value={analysis.total} /><span className="text-xs font-medium text-slate-500">/100</span>
+          </span>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 items-start">
@@ -623,9 +627,12 @@ export function TeamAnalysisView({ data }) {
           {analysis.warnings.length === 0 ? (
             <p className="text-sm text-green-400">{t('Sin huecos evidentes. ¡Buen equipo!')}</p>
           ) : (
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-1.5 text-sm">
               {analysis.warnings.map((w, i) => (
-                <li key={i} className="flex items-start gap-2 text-amber-300 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}><span>⚠</span><span>{t(w)}</span></li>
+                <li key={i} className="flex items-start gap-2 text-amber-300 bg-amber-500/[0.06] border border-amber-500/15 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
+                  <Icon name="alert" className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                  <span>{t(w)}</span>
+                </li>
               ))}
             </ul>
           )}
@@ -800,12 +807,18 @@ export function TeamAnalysisView({ data }) {
           {analysis.synergies.length === 0 && analysis.antiSynergies.length === 0 ? (
             <p className="text-sm text-gray-500">{t('No se detectaron sinergias de habilidad notables.')}</p>
           ) : (
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-1.5 text-sm">
               {analysis.synergies.map((s, i) => (
-                <li key={`s${i}`} className="flex items-start gap-2 text-green-300 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}><span>✓</span><span>{s}</span></li>
+                <li key={`s${i}`} className="flex items-start gap-2 text-emerald-300 bg-emerald-500/[0.06] border border-emerald-500/15 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
+                  <span className="text-emerald-400 font-bold shrink-0">✓</span>
+                  <span>{s}</span>
+                </li>
               ))}
               {analysis.antiSynergies.map((s, i) => (
-                <li key={`a${i}`} className="flex items-start gap-2 text-amber-300 animate-fade-in-up" style={{ animationDelay: `${(analysis.synergies.length + i) * 50}ms` }}><span>⚠</span><span>{s}</span></li>
+                <li key={`a${i}`} className="flex items-start gap-2 text-amber-300 bg-amber-500/[0.06] border border-amber-500/15 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${(analysis.synergies.length + i) * 50}ms` }}>
+                  <Icon name="alert" className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                  <span>{s}</span>
+                </li>
               ))}
             </ul>
           )}

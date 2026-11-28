@@ -291,15 +291,17 @@ export function TournamentTeamsView({ data }) {
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(tm); } }}
                 className="panel group p-3 flex flex-wrap items-center gap-3 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 hover:border-poke-pink/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-poke-pink/60"
               >
-                <div className="flex gap-1 bg-poke-dark/30 rounded-lg p-1">
+                <div className="flex gap-1 bg-[#090c12]/80 border border-white/[0.07] rounded-lg p-1.5">
                   {tm.mons.map((m, j) => <PokemonSprite key={j} speciesId={spriteId(m)} skeleton className="w-9 h-9 object-contain transition-transform duration-200 group-hover:scale-110" />)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-medium truncate">{tm.player}</div>
-                  <div className="text-xs text-gray-400 truncate">
-                    {tm.event && tm.event !== '-' ? tm.event : t('Sin evento')}
-                    {tm.rank && tm.rank !== '-' && <span className="text-poke-pink"> · {tm.rank}</span>}
-                    <span className="text-gray-600"> · Reg {tm.reg}</span>
+                  <div className="text-sm font-semibold text-white truncate">{tm.player}</div>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-slate-400">
+                    <span className="truncate">{tm.event && tm.event !== '-' ? tm.event : t('Sin evento')}</span>
+                    {tm.rank && tm.rank !== '-' && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/30 text-poke-pink text-[10px] font-semibold leading-none shrink-0">{tm.rank}</span>
+                    )}
+                    <span className="px-1.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-slate-400 text-[10px] font-mono leading-none shrink-0">Reg {tm.reg}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -367,8 +369,11 @@ export function TournamentTeamsView({ data }) {
                   const moves = p.moves.filter(Boolean);
                   const evLine = EV_KEYS.filter((k) => p.evs[k] > 0).map((k) => `${p.evs[k]} ${t(EV_LABEL[k])}`).join(' / ');
                   return (
-                    <div key={j} className="rounded-lg border border-poke-accent/40 bg-poke-dark/20 p-2 flex flex-col items-center gap-1.5">
-                      <PokemonSprite speciesId={p.speciesId} skeleton className="w-20 h-20 object-contain" />
+                    <div key={j} className="rounded-xl border border-white/[0.08] bg-[#090d15]/75 p-2.5 flex flex-col items-center gap-1.5">
+                      <div className="relative flex items-center justify-center">
+                        {types[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${types[0].toLowerCase()}`} />}
+                        <PokemonSprite speciesId={p.speciesId} skeleton className="relative w-20 h-20 object-contain drop-shadow" />
+                      </div>
                       <span className="text-xs font-medium text-white text-center truncate w-full">{p.speciesName}</span>
                       <div className="flex gap-1">
                         {types.map((tp) => (
