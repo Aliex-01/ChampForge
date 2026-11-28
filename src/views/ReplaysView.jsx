@@ -754,11 +754,11 @@ function GameByGame({ matches, query: q, onQuery: setQ, onDelete, onNote, lang, 
       </div>
       <div className="space-y-3">
         {shown.map((m, i) => {
-          const cls = m.win === true ? 'border-green-500/40' : m.win === false ? 'border-red-500/40' : 'border-poke-accent/30';
+          const cls = m.win === true ? 'border-green-500/40 !border-l-4 !border-l-emerald-500' : m.win === false ? 'border-red-500/40 !border-l-4 !border-l-red-500' : 'border-poke-accent/30 !border-l-4 !border-l-poke-accent';
           const badge = m.win === true ? 'bg-green-600/30 text-green-300' : m.win === false ? 'bg-red-600/30 text-red-300' : 'bg-poke-accent/50 text-gray-300';
           const label = m.win === true ? t('Victoria') : m.win === false ? t('Derrota') : t('Empate');
           return (
-            <div key={m.id} className={`panel border border-l-4 ${cls} p-3 animate-fade-in-up transition-transform duration-150 hover:-translate-y-0.5`} style={{ animationDelay: `${i * 40}ms` }}>
+            <div key={m.id} className={`panel ${cls} p-3 animate-fade-in-up transition-transform duration-150 hover:-translate-y-0.5`} style={{ animationDelay: `${i * 40}ms` }}>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                 <div className="w-32 shrink-0">
                   <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${badge}`}>{label}</span>
@@ -831,7 +831,11 @@ function MatchByMatch({ sets, lang, t }) {
       </div>
       <div className="space-y-3">
         {sets.map((s, si) => {
-          const borderCls = s.result === 'win' ? 'border-emerald-500/40 border-l-emerald-500' : s.result === 'loss' ? 'border-red-500/40 border-l-red-500' : 'border-poke-accent/40 border-l-poke-accent';
+          const borderCls = s.result === 'win'
+            ? 'border-emerald-500/40 !border-l-4 !border-l-emerald-500'
+            : s.result === 'loss'
+              ? 'border-red-500/40 !border-l-4 !border-l-red-500'
+              : 'border-poke-accent/40 !border-l-4 !border-l-poke-accent';
           const scoreCls = s.result === 'win'
             ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
             : s.result === 'loss'
@@ -844,9 +848,15 @@ function MatchByMatch({ sets, lang, t }) {
             ordered[idx] = g;
           }
           const expected = Math.max(s.bestOf ?? 0, ordered.length, s.games.length);
-          const gridCols = expected >= 4 ? 'md:grid-cols-2 xl:grid-cols-4' : expected === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
+          const gridCols = expected === 1
+            ? 'grid-cols-1'
+            : expected === 2
+              ? 'grid-cols-1 md:grid-cols-2'
+              : expected >= 4
+                ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4'
+                : 'grid-cols-1 md:grid-cols-3';
           return (
-            <div key={s.key} className={`panel border border-l-4 ${borderCls} p-4 animate-fade-in-up`} style={{ animationDelay: `${si * 50}ms` }}>
+            <div key={s.key} className={`panel ${borderCls} p-4 animate-fade-in-up`} style={{ animationDelay: `${si * 50}ms` }}>
               {/* Cabecera marcador estilo torneo + equipo rival */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-poke-accent/35">
                 <div className="flex items-center gap-3 min-w-0">
@@ -857,7 +867,7 @@ function MatchByMatch({ sets, lang, t }) {
                     <div className="font-bold text-sm text-white truncate">vs {s.oppName}</div>
                     <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
                       <Icon name="trophy" className="w-3 h-3 shrink-0" />
-                      <span>Bo{expected} · {s.games.length} {t('partidas')}</span>
+                      <span>Bo{expected} · {s.games.length} {s.games.length === 1 ? t('partida') : t('partidas')}</span>
                     </div>
                   </div>
                 </div>
@@ -866,8 +876,8 @@ function MatchByMatch({ sets, lang, t }) {
                 </div>
               </div>
 
-              {/* Evolución G1 → G2 → G3 en columnas */}
-              <div className={`grid grid-cols-1 ${gridCols} gap-2.5`}>
+              {/* Evolución G1 → G2 → G3 en columnas (adaptado a Bo1 / Bo3 / Bo5) */}
+              <div className={`grid ${gridCols} gap-2.5`}>
                 {Array.from({ length: expected }).map((_, i) => {
                   const g = ordered[i];
                   const gBorder = !g
@@ -878,35 +888,37 @@ function MatchByMatch({ sets, lang, t }) {
                         ? 'border-red-500/35'
                         : 'border-poke-accent/40';
                   return (
-                    <div key={i} className={`bg-poke-dark/55 border ${gBorder} rounded-xl p-2.5 flex flex-col gap-2`}>
+                    <div key={i} className={`bg-poke-dark/55 border ${gBorder} rounded-xl p-3 flex flex-col gap-2.5`}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-bold text-white">Game {i + 1}</span>
-                        {g ? (
-                          <div className="flex items-center gap-1.5">
-                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-white">{t('Partida')} {i + 1}</span>
+                          {g ? (
+                            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
                               g.win === true ? 'bg-emerald-500/20 text-emerald-400' : g.win === false ? 'bg-red-500/20 text-red-400' : 'bg-poke-accent/50 text-gray-300'
                             }`}>
-                              {g.win === true ? 'WIN' : g.win === false ? 'LOSS' : '—'}{g.turns > 0 ? ` · ${g.turns}t` : ''}
+                              {g.win === true ? t('Victoria') : g.win === false ? t('Derrota') : '—'}
                             </span>
-                            <a href={`https://replay.pokemonshowdown.com/${g.id}`} target="_blank" rel="noopener noreferrer" className="text-[11px] text-sky-400 hover:text-sky-300 font-medium">
-                              Replay →
-                            </a>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] text-gray-500">{t('Sin jugar')}</span>
+                          ) : (
+                            <span className="text-[11px] text-gray-500">{t('Sin jugar')}</span>
+                          )}
+                        </div>
+                        {g && (
+                          <a href={`https://replay.pokemonshowdown.com/${g.id}`} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs py-1 px-2.5 shrink-0">
+                            {t('Ver repetición')}
+                          </a>
                         )}
                       </div>
                       {g && (
-                        <>
+                        <div className={expected === 1 ? 'flex flex-wrap items-center gap-x-6 gap-y-2' : 'space-y-2'}>
                           <div>
                             <div className="text-[10px] uppercase tracking-wide text-poke-pink font-semibold mb-1">{t('Tus picks')}</div>
-                            <PicksRow ids={g.myBrought} leads={g.myLeads} ring="ring-poke-pink" />
+                            <MatchSidePicks brought={g.myBrought} leads={g.myLeads} leadBorder="border-poke-pink" t={t} />
                           </div>
                           <div>
                             <div className="text-[10px] uppercase tracking-wide text-sky-400 font-semibold mb-1">{t('Sus picks')}</div>
-                            <PicksRow ids={g.oppBrought} leads={g.oppLeads} ring="ring-sky-400" />
+                            <MatchSidePicks brought={g.oppBrought} leads={g.oppLeads} leadBorder="border-sky-400" t={t} />
                           </div>
-                        </>
+                        </div>
                       )}
                     </div>
                   );
