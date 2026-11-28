@@ -390,9 +390,87 @@ export function DamageCalcView({ data }) {
         )}
       </div>
 
+      {/* Hero VS Matchup Banner: resumen instantáneo del enfrentamiento y velocidad */}
+      {yourCalc && rival.speciesId && (() => {
+        const ySp = getSpecies(yourCalc.speciesId);
+        const rSp = getSpecies(rival.speciesId);
+        const effSpeed = (m, sp) => {
+          if (!sp) return 0;
+          const base = calcAllStats(sp.baseStats, m.evs, m.ivs, m.nature, m.level || 50, m.evMode).spe;
+          let v = m.boosts?.spe ? Math.floor(base * boostMultiplier(m.boosts.spe)) : base;
+          const am = speedAbilityMult(m, field);
+          if (am > 1) v = Math.floor(v * am);
+          if (m.item === 'Choice Scarf') v = Math.floor(v * 1.5);
+          return v;
+        };
+        const ySpe = effSpeed(yourCalc, ySp);
+        const rSpe = effSpeed(rivalCalc, rSp);
+        const yBest = [...yourAttacks].sort((a, b) => b.pctMax - a.pctMax)[0] ?? null;
+        const rBest = [...rivalAttacks].sort((a, b) => b.pctMax - a.pctMax)[0] ?? null;
+        const speCls = ySpe > rSpe
+          ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+          : ySpe < rSpe
+            ? 'border-red-500/40 bg-red-950/35 text-red-300'
+            : 'border-amber-500/40 bg-amber-950/35 text-amber-300';
+        const speTxt = ySpe > rSpe ? `${t('Más rápido')} (${ySpe} vs ${rSpe})` : ySpe < rSpe ? `${t('Más lento')} (${ySpe} vs ${rSpe})` : `Speed tie (${ySpe})`;
+        return (
+          <div className="rounded-2xl border border-white/[0.10] bg-gradient-to-r from-poke-pink/[0.10] via-[#121722]/95 to-sky-500/[0.10] p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center shadow-lg">
+            {/* Tu lado */}
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0 flex items-center justify-center">
+                {ySp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${ySp.types[0].toLowerCase()}`} />}
+                <PokemonSprite speciesId={yourCalc.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-white truncate">{yourCalc.speciesName}</div>
+                {yBest ? (
+                  <div className="text-xs text-slate-300 truncate mt-0.5">
+                    <span className="text-poke-pink font-semibold">→</span> {localizeName('moves', data.moveNames?.[yBest.moveId] ?? yBest.moveId, lang)}{' '}
+                    <span className={`font-mono font-bold ${pctClass(yBest.pctMax)}`}>{yBest.pctMin}–{yBest.pctMax}%</span>{' '}
+                    <span className="text-slate-400">({t(yBest.koChance)})</span>
+                  </div>
+                ) : (
+                  <div className="text-xs text-slate-500 mt-0.5">—</div>
+                )}
+              </div>
+            </div>
+
+            {/* Centro: VS + Velocidad */}
+            <div className="flex flex-col items-center gap-1.5 shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#090c12] border border-white/[0.12] flex items-center justify-center text-[10px] font-extrabold tracking-wider text-slate-400">
+                VS
+              </div>
+              <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono font-semibold whitespace-nowrap ${speCls}`}>
+                {speTxt}
+              </span>
+            </div>
+
+            {/* Lado rival */}
+            <div className="flex items-center md:flex-row-reverse gap-3 min-w-0">
+              <div className="relative shrink-0 flex items-center justify-center">
+                {rSp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${rSp.types[0].toLowerCase()}`} />}
+                <PokemonSprite speciesId={rival.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
+              </div>
+              <div className="min-w-0 flex-1 md:text-right">
+                <div className="text-sm font-bold text-white truncate">{rival.speciesName}</div>
+                {rBest ? (
+                  <div className="text-xs text-slate-300 truncate mt-0.5">
+                    <span className="text-sky-400 font-semibold">←</span> {localizeName('moves', data.moveNames?.[rBest.moveId] ?? rBest.moveId, lang)}{' '}
+                    <span className={`font-mono font-bold ${pctClass(rBest.pctMax)}`}>{rBest.pctMin}–{rBest.pctMax}%</span>{' '}
+                    <span className="text-slate-400">({t(rBest.koChance)})</span>
+                  </div>
+                ) : (
+                  <div className="text-xs text-slate-500 mt-0.5">—</div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px_minmax(0,1fr)] items-start">
         {/* Tu equipo */}
-        <div className="panel p-4">
+        <div className="panel p-4 border-t-2 border-t-poke-pink/60">
           <h3 className="font-semibold mb-3 text-poke-pink flex items-center gap-1.5">
             {t('Tu Pokémon')}
             <InfoTooltip label={t('Más información')}>
@@ -545,7 +623,7 @@ export function DamageCalcView({ data }) {
         />
 
         {/* Rival */}
-        <div className="panel p-4">
+        <div className="panel p-4 border-t-2 border-t-sky-400/60">
           <h3 className="font-semibold mb-3 text-sky-400 flex items-center gap-1.5">
             {t('Pokémon Rival')}
             <InfoTooltip label={t('Más información')}>

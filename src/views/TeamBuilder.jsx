@@ -1,9 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useTeam } from '../store/teamStore';
 import { PokemonEditor } from '../components/PokemonEditor';
 import { Toast } from '../components/Toast';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { InfoTooltip } from '../components/InfoTooltip';
+import { Icon } from '../components/Icons';
 import { useLang } from '../lib/i18n';
 import { getSpecies, localizeName } from '../lib/championsData';
 import { convertInvestment, totalInvestment, maxInvestment } from '../lib/stats';
@@ -104,39 +106,71 @@ export function TeamBuilder({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="mb-4 flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
-          {t('Constructor de Equipo')}
-          <InfoTooltip side="bottom" label={t('Más información')}>
-            {lang === 'en'
-              ? 'Build your active team: pick species, ability, item, nature, moves and EVs for each of the 6 slots. Drag to reorder, and import/export in Showdown or Poképaste format.'
-              : 'Monta tu equipo activo: elige especie, habilidad, objeto, naturaleza, movimientos y EVs de cada uno de los 6 slots. Arrastra para reordenar, e importa/exporta en formato Showdown o Poképaste.'}
-          </InfoTooltip>
-        </h2>
+      {/* Cabecera Hero del Equipo: estado VGC + etiquetas + accesos rápidos */}
+      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.09] via-[#121722]/95 to-sky-500/[0.06] p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2 truncate">
+            {activeTeam.name || t('Constructor de Equipo')}
+            <InfoTooltip side="bottom" label={t('Más información')}>
+              {lang === 'en'
+                ? 'Build your active team: pick species, ability, item, nature, moves and EVs for each of the 6 slots. Drag to reorder, and import/export in Showdown or Poképaste format.'
+                : 'Monta tu equipo activo: elige especie, habilidad, objeto, naturaleza, movimientos y EVs de cada uno de los 6 slots. Arrastra para reordenar, e importa/exporta en formato Showdown o Poképaste.'}
+            </InfoTooltip>
+          </h2>
+          <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.10] text-slate-300">
+            {validation.filledCount}/6
+          </span>
+          {validation.filledCount > 0 && (
+            validation.issues.length === 0 && validation.filledCount === 6 ? (
+              <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/40 rounded-full px-2.5 py-0.5">
+                ✓ {t('VGC válido')}
+              </span>
+            ) : validation.issues.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowChecks((s) => !s)}
+                className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 transition-colors ${
+                  validation.ruleErrors > 0
+                    ? 'bg-red-950/50 border-red-500/50 text-red-300 hover:bg-red-900/50'
+                    : 'bg-amber-950/40 border-amber-500/40 text-amber-200 hover:border-amber-400/60'
+                }`}
+              >
+                <Icon name="alert" className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {validation.ruleErrors > 0
+                    ? `${validation.ruleErrors} ${t('regla VGC')}`
+                    : `${validation.incompleteCount} ${t('incompletos')}`}
+                </span>
+                <span className={`text-[10px] transition-transform ${showChecks ? 'rotate-180' : ''}`}>▾</span>
+              </button>
+            ) : null
+          )}
+          {(activeTeam.tags ?? []).map((tg) => (
+            <span key={tg} className="text-[11px] px-2 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/30 text-poke-pink font-medium">
+              #{tg}
+            </span>
+          ))}
+        </div>
 
         {validation.filledCount > 0 && (
-          validation.issues.length === 0 && validation.filledCount === 6 ? (
-            <span className="text-xs font-medium text-emerald-300 bg-emerald-950/40 border border-emerald-700/40 rounded-lg px-2.5 py-1">
-              ✓ {t('VGC válido')}
-            </span>
-          ) : validation.issues.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setShowChecks((s) => !s)}
-              className={`text-xs font-medium px-2.5 py-1 rounded-lg border inline-flex items-center gap-1.5 transition-colors ${
-                validation.ruleErrors > 0
-                  ? 'bg-red-950/50 border-red-700/60 text-red-300 hover:bg-red-900/50'
-                  : 'bg-poke-panel border-poke-accent text-amber-200 hover:border-amber-500/50'
-              }`}
-            >
-              <span>
-                {validation.ruleErrors > 0
-                  ? `⚠ ${validation.ruleErrors} ${t('regla VGC')}`
-                  : `• ${validation.incompleteCount} ${t('incompletos')}`}
-              </span>
-              <span className={`text-[10px] transition-transform ${showChecks ? 'rotate-180' : ''}`}>▾</span>
-            </button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Link to="/speed" className="btn-secondary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5">
+              <Icon name="bolt" className="w-3.5 h-3.5 text-amber-300" />
+              Speed Tier
+            </Link>
+            <Link to="/coverage" className="btn-secondary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5">
+              <Icon name="shield" className="w-3.5 h-3.5 text-sky-400" />
+              {t('Cobertura')}
+            </Link>
+            <Link to="/analysis" className="btn-secondary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5">
+              <Icon name="barChart" className="w-3.5 h-3.5 text-emerald-400" />
+              {t('Análisis')}
+            </Link>
+            <Link to="/optimizer" className="btn-secondary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5">
+              <Icon name="sliders" className="w-3.5 h-3.5 text-poke-pink" />
+              {t('Optimizador')}
+            </Link>
+          </div>
         )}
       </div>
 

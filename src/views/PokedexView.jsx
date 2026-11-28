@@ -354,15 +354,47 @@ export function PokedexView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="mb-5">
-        <h1 className="flex items-center gap-1.5 text-2xl font-bold text-white">
-          {t('Pokédex del formato')}
-          <InfoTooltip side="bottom" label={t('Más información')}>
-            {lang === 'en'
-              ? 'Browse every Pokémon legal in the format. Filter by name, type, ability, moves and minimum base stats, then click a card to see its full details (stats, abilities and mega evolutions).'
-              : 'Explora todos los Pokémon legales del formato. Filtra por nombre, tipo, habilidad, movimientos y estadísticas base mínimas, y haz clic en una card para ver su detalle completo (stats, habilidades y megaevoluciones).'}
-          </InfoTooltip>
-        </h1>
+      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.08] via-[#121722]/95 to-sky-500/[0.06] p-4 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="flex items-center gap-1.5 text-2xl font-extrabold tracking-tight text-white">
+            {t('Pokédex del formato')}
+            <InfoTooltip side="bottom" label={t('Más información')}>
+              {lang === 'en'
+                ? 'Browse every Pokémon legal in the format. Filter by name, type, ability, moves and minimum base stats, then click a card to see its full details (stats, abilities and mega evolutions).'
+                : 'Explora todos los Pokémon legales del formato. Filtra por nombre, tipo, habilidad, movimientos y estadísticas base mínimas, y haz clic en una card para ver su detalle completo (stats, habilidades y megaevoluciones).'}
+            </InfoTooltip>
+          </h1>
+          <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/35 text-poke-pink">
+            {results.length} Pokémon
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: 'num', label: '# Dex', defAsc: true },
+            { id: 'usage', label: t('Uso'), defAsc: false },
+            { id: 'bst', label: 'BST', defAsc: false },
+            { id: 'spe', label: 'Spe', defAsc: false },
+          ].map((opt) => {
+            const active = sort === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  if (sort === opt.id) setAsc((a) => !a);
+                  else { setSort(opt.id); setAsc(opt.defAsc); }
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                  active
+                    ? 'border-poke-pink/50 bg-poke-pink/15 text-poke-pink'
+                    : 'border-white/[0.08] bg-white/[0.03] text-slate-300 hover:text-white hover:border-white/[0.18]'
+                }`}
+              >
+                {opt.label}{active ? (asc ? ' ↑' : ' ↓') : ''}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[320px_1fr] items-start">

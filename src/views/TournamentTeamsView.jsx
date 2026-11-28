@@ -280,7 +280,7 @@ export function TournamentTeamsView({ data }) {
         </div>
       ) : (
         <>
-          <div ref={listRef} className="space-y-2">
+          <div ref={listRef} className="grid grid-cols-1 xl:grid-cols-2 gap-3">
             {shown.map((tm) => (
               <div
                 key={tm.id}
@@ -289,39 +289,60 @@ export function TournamentTeamsView({ data }) {
                 tabIndex={0}
                 onClick={() => setSelected(tm)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(tm); } }}
-                className="panel group p-3 flex flex-wrap items-center gap-3 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 hover:border-poke-pink/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-poke-pink/60"
+                className="panel group p-3.5 flex flex-col gap-3 cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:border-poke-pink/45 hover:shadow-[0_10px_28px_-10px_rgba(244,63,94,0.22)] focus:outline-none focus-visible:ring-2 focus-visible:ring-poke-pink/60"
               >
-                <div className="flex gap-1 bg-[#090c12]/80 border border-white/[0.07] rounded-lg p-1.5">
-                  {tm.mons.map((m, j) => <PokemonSprite key={j} speciesId={spriteId(m)} skeleton className="w-9 h-9 object-contain transition-transform duration-200 group-hover:scale-110" />)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-white truncate">{tm.player}</div>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-xs text-slate-400">
-                    <span className="truncate">{tm.event && tm.event !== '-' ? tm.event : t('Sin evento')}</span>
-                    {tm.rank && tm.rank !== '-' && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/30 text-poke-pink text-[10px] font-semibold leading-none shrink-0">{tm.rank}</span>
-                    )}
-                    <span className="px-1.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-slate-400 text-[10px] font-mono leading-none shrink-0">Reg {tm.reg}</span>
+                {/* Cabecera de la tarjeta: Jugador + Puesto + Reg + Favorito */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-bold text-white truncate">{tm.player}</span>
+                      {tm.rank && tm.rank !== '-' && (
+                        <span className="px-2 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/35 text-poke-pink text-[10px] font-bold leading-none shrink-0">{tm.rank}</span>
+                      )}
+                      <span className="px-1.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-slate-400 text-[10px] font-mono leading-none shrink-0">Reg {tm.reg}</span>
+                    </div>
+                    <div className="text-xs text-slate-400 truncate mt-0.5">
+                      {tm.event && tm.event !== '-' ? tm.event : t('Sin evento')}
+                      {tm.date && <span className="text-slate-500"> · {tm.date}</span>}
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                  {tm.code && <CodeButton code={tm.code} t={t} />}
-                  <a href={`https://pokepast.es/${tm.paste}`} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm py-1.5 px-3" title="Poképaste">Poképaste</a>
-                  <button type="button" onClick={() => importTeam(tm)} disabled={busy === tm.id} className="btn-primary text-sm py-1.5 px-3 disabled:opacity-50">
-                    {busy === tm.id ? t('Importando…') : t('Importar')}
-                  </button>
                   <button
                     type="button"
                     aria-label={t('Favoritos')}
                     title={favSet.has(tm.id) ? t('Quitar de favoritos') : t('Añadir a favoritos')}
-                    onClick={() => toggleFav(tm.id)}
-                    className={`p-1.5 rounded-lg transition-all active:scale-90 ${
+                    onClick={(e) => { e.stopPropagation(); toggleFav(tm.id); }}
+                    className={`p-1.5 rounded-lg transition-all active:scale-90 shrink-0 ${
                       favSet.has(tm.id)
                         ? 'text-amber-400 hover:bg-amber-400/10'
-                        : 'text-gray-500 hover:text-amber-300 hover:bg-white/5'
+                        : 'text-slate-500 hover:text-amber-300 hover:bg-white/5'
                     }`}
                   >
                     <StarIcon filled={favSet.has(tm.id)} className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Escaparate de los 6 Pokémon */}
+                <div className="grid grid-cols-6 gap-1.5 bg-[#090c12]/80 border border-white/[0.07] rounded-xl p-2">
+                  {tm.mons.map((m, j) => {
+                    const spId = spriteId(m);
+                    const primary = getSpecies(spId)?.types?.[0]?.toLowerCase();
+                    return (
+                      <div key={j} title={m} className="relative flex items-center justify-center py-0.5">
+                        {primary && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none opacity-65 group-hover:opacity-95 transition-opacity type-glow-${primary}`} />}
+                        <PokemonSprite speciesId={spId} skeleton className="relative w-11 h-11 object-contain drop-shadow transition-transform duration-200 group-hover:scale-110" />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Pie con acciones */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/[0.06]" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center gap-1.5">
+                    {tm.code && <CodeButton code={tm.code} t={t} />}
+                    <a href={`https://pokepast.es/${tm.paste}`} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs py-1.5 px-2.5" title="Poképaste">Poképaste</a>
+                  </div>
+                  <button type="button" onClick={() => importTeam(tm)} disabled={busy === tm.id} className="btn-primary text-xs py-1.5 px-3 disabled:opacity-50">
+                    {busy === tm.id ? t('Importando…') : t('Importar')}
                   </button>
                 </div>
               </div>

@@ -466,86 +466,116 @@ export function SpeedTierView({ data }) {
         </h2>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
-        <span className="inline-flex items-center gap-1">
-          <ToggleChip label="≋ Tailwind" active={tailwind} onClick={() => setTailwind((v) => !v)} />
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Tailwind doubles the Speed of your team for the rows shown here.'
-              : 'Viento Afín duplica la Velocidad de tu equipo en las filas mostradas aquí.'}
-          </InfoTooltip>
-        </span>
-        <ToggleChip label={t(WEATHER_LABEL.sun)} active={weather === 'sun'} onClick={() => toggleWeather('sun')} />
-        <ToggleChip label={t(WEATHER_LABEL.rain)} active={weather === 'rain'} onClick={() => toggleWeather('rain')} />
-        <ToggleChip label={t(WEATHER_LABEL.snow)} active={weather === 'snow'} onClick={() => toggleWeather('snow')} />
-        <span className="inline-flex items-center gap-1">
-          <ToggleChip label={t(WEATHER_LABEL.sand)} active={weather === 'sand'} onClick={() => toggleWeather('sand')} />
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Weather adds benchmark rows for abilities that double Speed under it (Chlorophyll in sun, Swift Swim in rain, Slush Rush in snow, Sand Rush in sandstorm).'
-              : 'El clima añade filas de referencia para habilidades que duplican la Velocidad bajo él (Clorofila con sol, Nado Rápido con lluvia, Quitanieve con nieve, Ímpetu Arena con tormenta de arena).'}
-          </InfoTooltip>
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <ToggleChip label={`⧗ ${t('Trick Room')}`} active={trickRoom} onClick={() => setTrickRoom((v) => !v)} />
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Trick Room reverses turn order for five turns: the slowest Pokémon moves first, so the tier list is inverted.'
-              : 'Espacio Raro invierte el orden de turno durante cinco turnos: el Pokémon más lento actúa primero, así que la tabla se invierte.'}
-          </InfoTooltip>
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <ToggleChip label={`❧ ${localizeName('abilities', 'Unburden', lang)}`} active={unburden} onClick={() => setUnburden((v) => !v)} />
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Unburden doubles the holder’s Speed once it uses or loses its held item.'
-              : 'Liviano duplica la Velocidad del portador una vez que usa o pierde su objeto.'}
-          </InfoTooltip>
-        </span>
-        <ToggleChip className="ml-auto" label={t('Habilidades')} active={showAbilities} onClick={() => setShowAbilities((v) => !v)} />
-        <span className="inline-flex items-center gap-1">
-          <ToggleChip label="Choice Scarf" active={showScarf} onClick={() => setShowScarf((v) => !v)} />
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Choice Scarf multiplies Speed by 1.5. Shown as extra benchmark rows for common users based on Smogon usage.'
-              : 'Pañuelo Elección multiplica la Velocidad por 1,5. Se muestra como filas de referencia extra para portadores comunes según el uso de Smogon.'}
-          </InfoTooltip>
-        </span>
-        <ToggleChip label={t('Spreads Neutros')} active={showNeutral} onClick={() => setShowNeutral((v) => !v)} />
+      {/* Panel de modificadores agrupado en 2 filas limpias */}
+      <div className="panel p-3.5 mb-4 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">{t('Campo')}</span>
+          <span className="inline-flex items-center gap-1">
+            <ToggleChip label="≋ Tailwind" active={tailwind} onClick={() => setTailwind((v) => !v)} />
+            <InfoTooltip label={t('Más información')}>
+              {lang === 'en'
+                ? 'Tailwind doubles the Speed of your team for the rows shown here.'
+                : 'Viento Afín duplica la Velocidad de tu equipo en las filas mostradas aquí.'}
+            </InfoTooltip>
+          </span>
+          <ToggleChip label={t(WEATHER_LABEL.sun)} active={weather === 'sun'} onClick={() => toggleWeather('sun')} />
+          <ToggleChip label={t(WEATHER_LABEL.rain)} active={weather === 'rain'} onClick={() => toggleWeather('rain')} />
+          <ToggleChip label={t(WEATHER_LABEL.snow)} active={weather === 'snow'} onClick={() => toggleWeather('snow')} />
+          <span className="inline-flex items-center gap-1">
+            <ToggleChip label={t(WEATHER_LABEL.sand)} active={weather === 'sand'} onClick={() => toggleWeather('sand')} />
+            <InfoTooltip label={t('Más información')}>
+              {lang === 'en'
+                ? 'Weather adds benchmark rows for abilities that double Speed under it (Chlorophyll in sun, Swift Swim in rain, Slush Rush in snow, Sand Rush in sandstorm).'
+                : 'El clima añade filas de referencia para habilidades que duplican la Velocidad bajo él (Clorofila con sol, Nado Rápido con lluvia, Quitanieve con nieve, Ímpetu Arena con tormenta de arena).'}
+            </InfoTooltip>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <ToggleChip label={`⧗ ${t('Trick Room')}`} active={trickRoom} onClick={() => setTrickRoom((v) => !v)} />
+            <InfoTooltip label={t('Más información')}>
+              {lang === 'en'
+                ? 'Trick Room reverses turn order for five turns: the slowest Pokémon moves first, so the tier list is inverted.'
+                : 'Espacio Raro invierte el orden de turno durante cinco turnos: el Pokémon más lento actúa primero, así que la tabla se invierte.'}
+            </InfoTooltip>
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <ToggleChip label={`❧ ${localizeName('abilities', 'Unburden', lang)}`} active={unburden} onClick={() => setUnburden((v) => !v)} />
+            <InfoTooltip label={t('Más información')}>
+              {lang === 'en'
+                ? 'Unburden doubles the holder’s Speed once it uses or loses its held item.'
+                : 'Liviano duplica la Velocidad del portador una vez que usa o pierde su objeto.'}
+            </InfoTooltip>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-white/[0.06]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">{t('Referencias')}</span>
+          <ToggleChip label={t('Habilidades')} active={showAbilities} onClick={() => setShowAbilities((v) => !v)} />
+          <span className="inline-flex items-center gap-1">
+            <ToggleChip label="Choice Scarf" active={showScarf} onClick={() => setShowScarf((v) => !v)} />
+            <InfoTooltip label={t('Más información')}>
+              {lang === 'en'
+                ? 'Choice Scarf multiplies Speed by 1.5. Shown as extra benchmark rows for common users based on Smogon usage.'
+                : 'Pañuelo Elección multiplica la Velocidad por 1,5. Se muestra como filas de referencia extra para portadores comunes según el uso de Smogon.'}
+            </InfoTooltip>
+          </span>
+          <ToggleChip label={t('Spreads Neutros')} active={showNeutral} onClick={() => setShowNeutral((v) => !v)} />
+        </div>
       </div>
 
       {summary.length > 0 && (
-        <div className="panel p-3 mb-4">
-          <h3 className="font-semibold text-sm mb-2">{t('Resumen de velocidad de tu equipo')}</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {summary.map((s) => (
-              <button
-                type="button"
-                key={s.key}
-                onClick={() => {
-                  if (hasTableFilters) {
-                    clearTableFilters();
-                    setTimeout(() => goToRow(s.key), 60);
-                  } else {
-                    goToRow(s.key);
-                  }
-                }}
-                title={t('Ver en la tabla')}
-                className="flex items-center gap-2 bg-poke-dark/40 rounded-lg px-2 py-1.5 text-left w-full transition-colors hover:bg-poke-dark/70 active:scale-[0.98]"
-              >
-                <PokemonSprite speciesId={s.speciesId} className="w-8 h-8 object-contain shrink-0" />
-                <div className="min-w-0 text-xs">
-                  <div className="font-medium truncate">
-                    <span className="text-gray-500 font-mono">#{s.position}</span> {t(s.name)}<span className="text-gray-400">{s.scarfNote && ` ${t(s.scarfNote.trim())}`}</span> <span className="font-mono text-poke-pink">{s.speed}</span>
+        <div className="panel p-4 mb-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{t('Resumen de velocidad de tu equipo')}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {summary.map((s) => {
+              const totalRef = Math.max(1, s.faster + s.tie + s.slower);
+              const fastPct = (s.faster / totalRef) * 100;
+              const tiePct = (s.tie / totalRef) * 100;
+              const slowPct = (s.slower / totalRef) * 100;
+              const primary = getSpecies(s.speciesId)?.types?.[0]?.toLowerCase();
+              return (
+                <button
+                  type="button"
+                  key={s.key}
+                  onClick={() => {
+                    if (hasTableFilters) {
+                      clearTableFilters();
+                      setTimeout(() => goToRow(s.key), 60);
+                    } else {
+                      goToRow(s.key);
+                    }
+                  }}
+                  title={t('Ver en la tabla')}
+                  className="group bg-[#090d15]/80 border border-white/[0.07] hover:border-poke-pink/45 rounded-xl p-2.5 text-left w-full transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="relative shrink-0 flex items-center justify-center">
+                      {primary && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${primary}`} />}
+                      <PokemonSprite speciesId={s.speciesId} className="relative w-10 h-10 object-contain drop-shadow" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="text-xs font-semibold text-white truncate">
+                          <span className="text-slate-500 font-mono mr-1">#{s.position}</span>
+                          {t(s.name)}
+                          {s.scarfNote && <span className="text-slate-400 font-normal"> {t(s.scarfNote.trim())}</span>}
+                        </span>
+                        <span className="font-mono text-base font-extrabold text-poke-pink shrink-0 leading-none">{s.speed}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 mt-1">
+                        <span className="text-emerald-400 font-medium">{s.faster} {t('supera')}</span>
+                        {' · '}<span className="text-amber-300">{s.tie} {t('depende')}</span>
+                        {' · '}<span className="text-red-400">{s.slower} {t('pierde')}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-gray-400">
-                    <span className="text-green-400">{s.faster} {t('supera')}</span>
-                    {' · '}<span className="text-yellow-400">{s.tie} {t('depende')}</span>
-                    {' · '}<span className="text-red-400">{s.slower} {t('pierde')}</span>
+                  <div className="flex h-1.5 rounded-full overflow-hidden bg-black/50 mt-2">
+                    <div className="bg-emerald-500" style={{ width: `${fastPct}%` }} />
+                    <div className="bg-amber-400" style={{ width: `${tiePct}%` }} />
+                    <div className="bg-red-500/80" style={{ width: `${slowPct}%` }} />
                   </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
