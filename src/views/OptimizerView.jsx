@@ -4,6 +4,7 @@ import { useTeam } from '../store/teamStore';
 import { useLang } from '../lib/i18n';
 import { getSpecies, getLearnset, localizeName } from '../lib/championsData';
 import { PokemonSprite } from '../components/PokemonSprite';
+import { StatValue } from '../components/StatValue';
 import { Dropdown } from '../components/Dropdown';
 import { MoveSearch } from '../components/MoveSearch';
 import { ItemSearch } from '../components/ItemSearch';
@@ -2066,11 +2067,13 @@ function GoalCombiner({ mon, goals, data, t, lang, onRemoveGoal, onClear, onAppl
                       className={`rounded-lg py-1.5 px-1 ${getStatNatureClass(mon.nature, k) || 'bg-poke-dark/50'}`}
                     >
                       <div className="text-[10px] text-gray-400 uppercase">{STAT_LBL[i]}</div>
-                      <div className={`font-mono text-base font-bold ${combined.spread[k] > 0 ? 'text-poke-pink' : 'text-gray-500'}`}>
-                        {combined.spread[k]}
-                      </div>
+                      <StatValue
+                        value={combined.spread[k]}
+                        animateFade={false}
+                        className={`font-mono text-base font-bold ${combined.spread[k] > 0 ? 'text-poke-pink' : 'text-gray-500'}`}
+                      />
                       {finalStats && (
-                        <div className="font-mono text-[10px] text-gray-400">{finalStats[k]}</div>
+                        <StatValue value={finalStats[k]} animateFade={false} className="font-mono text-[10px] text-gray-400" />
                       )}
                     </div>
                   ))}

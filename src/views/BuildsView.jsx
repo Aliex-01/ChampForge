@@ -4,6 +4,7 @@ import { getSpecies, getSpeciesByName, localizeName } from '../lib/championsData
 import { calcAllStats, formatNatureLabel, getNatureMod } from '../lib/stats';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
+import { StatValue } from '../components/StatValue';
 import { useLang } from '../lib/i18n';
 import { DEFAULT_IVS } from '../types/pokemon';
 
@@ -279,7 +280,7 @@ export function BuildsView({ data }) {
                           return (
                             <div key={k} className={`rounded-lg border px-2 py-1.5 text-center transition-colors ${pillCls}`}>
                               <div className="text-[10px] text-slate-400 font-sans font-semibold">{lbl}</div>
-                              <div className="text-sm font-bold leading-tight mt-0.5">{previewStats[k]}</div>
+                              <StatValue value={previewStats[k]} className="text-sm font-bold leading-tight mt-0.5" animateFade={false} />
                             </div>
                           );
                         })}

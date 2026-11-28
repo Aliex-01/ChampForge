@@ -82,6 +82,7 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `Toast.jsx` | Aviso flotante que aparece abajo a la derecha y se autooculta. |
 | `InfoTooltip.jsx` | Icono (i) que muestra un texto explicativo al hacer hover o al recibir foco por teclado (accesible, tema oscuro, respeta `prefers-reduced-motion`). |
 | `Icons.jsx` | Biblioteca de iconos SVG monocromos de trazo fino (`1.75px`) reutilizados en Optimizador, Análisis y Repeticiones. |
+| `StatValue.jsx` | Muestra el valor de una estadística con destello breve verde (si sube) o rojo (si baja) al cambiar, manteniendo su animación original. |
 | `AccountMenu.jsx` | Menú de cuenta: login, registro, cerrar sesión, subir/bajar equipos y repeticiones a la nube. |
 | `Logo.jsx` | El logo SVG de la app (una Poké Ball estilizada). |
 

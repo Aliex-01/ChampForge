@@ -411,15 +411,20 @@ body {
   animation: toast-drain 2.5s linear forwards;
 }
 
-/* Destello al cambiar una estadística (Editor de Pokémon) */
-@keyframes stat-bump {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.18); color: #34d399; }
-  100% { transform: scale(1); }
+/* Destello de color al cambiar una estadística (solo color, sin cambiar la animación) */
+@keyframes stat-flash-up {
+  0% { color: #34d399; }
+  100% { color: inherit; }
 }
-.stat-bump {
-  display: inline-block;
-  animation: stat-bump 0.3s ease-out;
+@keyframes stat-flash-down {
+  0% { color: #f87171; }
+  100% { color: inherit; }
+}
+.stat-flash-up {
+  animation: stat-flash-up 0.6s ease-out;
+}
+.stat-flash-down {
+  animation: stat-flash-down 0.6s ease-out;
 }
 
 /* Estrella de favorito con rebote + chispas (Equipos de Torneo) */
@@ -507,7 +512,8 @@ body {
   .hit-shake,
   .check-pop,
   .toast-progress,
-  .stat-bump,
+  .stat-flash-up,
+  .stat-flash-down,
   .fav-burst svg,
   .fav-spark,
   .mon-spawn,

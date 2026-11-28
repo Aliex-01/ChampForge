@@ -8,6 +8,7 @@ import { InfoTooltip } from '../components/InfoTooltip';
 import { Icon } from '../components/Icons';
 import { Toast } from '../components/Toast';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
+import { StatValue } from '../components/StatValue';
 import { formatNatureLabel, clampInvestment, calcAllStats, getStatNatureClass, convertInvestment, totalInvestment, MAX_STAT_POINTS, MAX_TOTAL_STAT_POINTS } from '../lib/stats';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { useLang } from '../lib/i18n';
@@ -111,7 +112,7 @@ function StatsRow({ mon, field }) {
         return (
           <div key={k} className={`rounded py-1 transition-colors duration-300 ${getStatNatureClass(mon.nature, k) || 'bg-poke-dark/40'}`}>
             <div className="text-[9px] text-gray-400 uppercase">{STAT_LABEL[k]}</div>
-            <div key={value} className={`font-mono text-sm font-bold animate-fade-in-up ${stage > 0 || scarf ? 'text-green-400' : stage < 0 ? 'text-red-400' : ''}`}>{value}</div>
+            <StatValue value={value} className={`font-mono text-sm font-bold ${stage > 0 || scarf ? 'text-green-400' : stage < 0 ? 'text-red-400' : ''}`} />
           </div>
         );
       })}

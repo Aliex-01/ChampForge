@@ -545,10 +545,10 @@ export function TeamAnalysisView({ data }) {
   const radarCy = 96;
   const radarRad = 66;
   const radarVals = [
-    (barsReady ? analysis.scores.speed : 0) / 25,
-    (barsReady ? analysis.scores.offense : 0) / 25,
-    (barsReady ? analysis.scores.defense : 0) / 25,
-    (barsReady ? analysis.scores.utility : 0) / 25,
+    analysis.scores.speed / 25,
+    analysis.scores.offense / 25,
+    analysis.scores.defense / 25,
+    analysis.scores.utility / 25,
   ];
   const radarPts = [
     [radarCx, radarCy - radarRad * radarVals[0]],
@@ -660,7 +660,19 @@ export function TeamAnalysisView({ data }) {
               ))}
               <line x1={radarCx} y1={radarCy - radarRad} x2={radarCx} y2={radarCy + radarRad} stroke="rgba(148,163,184,0.18)" />
               <line x1={radarCx - radarRad} y1={radarCy} x2={radarCx + radarRad} y2={radarCy} stroke="rgba(148,163,184,0.18)" />
-              <polygon points={radarPts} className="radar-poly" fill="rgba(244,63,94,0.26)" stroke="#f43f5e" strokeWidth="2" />
+              <polygon
+                key={activeTeam?.id ?? 'radar'}
+                points={radarPts}
+                fill="rgba(244,63,94,0.26)"
+                stroke="#f43f5e"
+                strokeWidth="2"
+                style={{
+                  transformOrigin: `${radarCx}px ${radarCy}px`,
+                  transform: barsReady ? 'scale(1)' : 'scale(0.02)',
+                  opacity: barsReady ? 1 : 0,
+                  transition: 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out',
+                }}
+              />
               <text x={radarCx} y="16" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Velocidad')} {analysis.scores.speed}</text>
               <text x="224" y={radarCy + 3} textAnchor="end" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Ofensiva')} {analysis.scores.offense}</text>
               <text x={radarCx} y="183" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Defensa')} {analysis.scores.defense}</text>
