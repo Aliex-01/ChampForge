@@ -416,7 +416,7 @@ export function DamageCalcView({ data }) {
         const rOhko = !!rBest && rBest.pctMin >= 100;
         const weatherCls =
           field.weather === 'Rain' ? 'border-sky-400/55 bg-sky-500/[0.06]'
-          : field.weather === 'Sun' ? 'border-orange-400/60 bg-orange-500/[0.06]'
+          : field.weather === 'Sun' ? 'border-orange-400/60 border-t-2 border-t-orange-400/80 bg-orange-500/[0.06]'
           : field.weather === 'Snow' ? 'border-cyan-300/55 bg-cyan-400/[0.05]'
           : field.weather === 'Sand' ? 'border-amber-500/60 bg-amber-500/[0.06]'
           : '';
@@ -425,6 +425,18 @@ export function DamageCalcView({ data }) {
           : field.terrain === 'Grassy' ? 'border-b-2 border-b-emerald-400/80'
           : field.terrain === 'Psychic' ? 'border-b-2 border-b-pink-400/80'
           : field.terrain === 'Misty' ? 'border-b-2 border-b-fuchsia-300/80'
+          : '';
+        const terrainGlowColor =
+          field.terrain === 'Electric' ? 'rgb(250 204 21 / 0.52)'
+          : field.terrain === 'Grassy' ? 'rgb(52 211 153 / 0.50)'
+          : field.terrain === 'Psychic' ? 'rgb(236 72 153 / 0.52)'
+          : field.terrain === 'Misty' ? 'rgb(240 171 252 / 0.48)'
+          : '';
+        const terrainSweepColor =
+          field.terrain === 'Electric' ? 'rgb(254 240 138 / 0.9)'
+          : field.terrain === 'Grassy' ? 'rgb(110 231 183 / 0.9)'
+          : field.terrain === 'Psychic' ? 'rgb(249 168 212 / 0.9)'
+          : field.terrain === 'Misty' ? 'rgb(245 208 254 / 0.9)'
           : '';
         return (
           <div className={`panel relative overflow-hidden p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center transition-colors duration-300 ${weatherCls} ${terrainBottomCls}`}>
@@ -436,30 +448,17 @@ export function DamageCalcView({ data }) {
                 {field.weather === 'Snow' && Array.from({ length: 16 }).map((_, i) => (
                   <span key={`sn${i}`} className="fx-snow-flake" style={{ left: `${(i * 6.3) % 96 + 2}%`, animationDelay: `${(i * 0.27) % 2.2}s` }} />
                 ))}
-                {field.weather === 'Sun' && (
-                  <>
-                    <span className="fx-sun-glow" />
-                    {Array.from({ length: 8 }).map((_, i) => (
-                      <span key={`su${i}`} className="fx-sun-mote" style={{ left: `${10 + i * 11.5}%`, animationDelay: `${(i * 0.31) % 2}s` }} />
-                    ))}
-                  </>
-                )}
+                {field.weather === 'Sun' && <span className="fx-sun-bar" />}
                 {field.weather === 'Sand' && Array.from({ length: 18 }).map((_, i) => (
                   <span key={`sa${i}`} className="fx-sand-grain" style={{ top: `${6 + (i * 11) % 84}px`, animationDelay: `${(i * 0.13) % 1.1}s` }} />
                 ))}
 
-                {field.terrain === 'Electric' && Array.from({ length: 12 }).map((_, i) => (
-                  <span key={`el${i}`} className="fx-elec-spark" style={{ left: `${5 + i * 8.2}%`, animationDelay: `${(i * 0.19) % 1.1}s` }} />
-                ))}
-                {field.terrain === 'Grassy' && Array.from({ length: 12 }).map((_, i) => (
-                  <span key={`gr${i}`} className="fx-grass-leaf" style={{ left: `${5 + i * 8.2}%`, animationDelay: `${(i * 0.29) % 2.1}s` }} />
-                ))}
-                {field.terrain === 'Psychic' && Array.from({ length: 10 }).map((_, i) => (
-                  <span key={`ps${i}`} className="fx-psy-orb" style={{ left: `${7 + i * 9.5}%`, animationDelay: `${(i * 0.33) % 2.2}s` }} />
-                ))}
-                {field.terrain === 'Misty' && Array.from({ length: 7 }).map((_, i) => (
-                  <span key={`mi${i}`} className="fx-mist-puff" style={{ left: `${i * 15 - 3}%`, animationDelay: `${(i * 0.45) % 3.2}s` }} />
-                ))}
+                {field.terrain && (
+                  <>
+                    <span className="fx-terrain-glow" style={{ background: terrainGlowColor }} />
+                    <span className="fx-terrain-sweep" style={{ background: terrainSweepColor }} />
+                  </>
+                )}
               </div>
             )}
             {/* Tu lado */}
