@@ -432,12 +432,6 @@ export function DamageCalcView({ data }) {
           : field.terrain === 'Psychic' ? 'rgb(236 72 153 / 0.52)'
           : field.terrain === 'Misty' ? 'rgb(240 171 252 / 0.48)'
           : '';
-        const terrainSweepColor =
-          field.terrain === 'Electric' ? 'rgb(254 240 138 / 0.9)'
-          : field.terrain === 'Grassy' ? 'rgb(110 231 183 / 0.9)'
-          : field.terrain === 'Psychic' ? 'rgb(249 168 212 / 0.9)'
-          : field.terrain === 'Misty' ? 'rgb(245 208 254 / 0.9)'
-          : '';
         return (
           <div className={`panel relative overflow-hidden p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center transition-colors duration-300 ${weatherCls} ${terrainBottomCls}`}>
             {(field.weather || field.terrain) && (
@@ -453,12 +447,7 @@ export function DamageCalcView({ data }) {
                   <span key={`sa${i}`} className="fx-sand-grain" style={{ top: `${6 + (i * 11) % 84}px`, animationDelay: `${(i * 0.13) % 1.1}s` }} />
                 ))}
 
-                {field.terrain && (
-                  <>
-                    <span className="fx-terrain-glow" style={{ background: terrainGlowColor }} />
-                    <span className="fx-terrain-sweep" style={{ background: terrainSweepColor }} />
-                  </>
-                )}
+                {field.terrain && <span className="fx-terrain-glow" style={{ background: terrainGlowColor }} />}
               </div>
             )}
             {/* Tu lado */}
