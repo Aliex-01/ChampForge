@@ -64,6 +64,10 @@ export function Icon({ name, className = 'w-4 h-4 shrink-0' }) {
       return <svg {...p}><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" /><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /></svg>;
     case 'cloudDown':
       return <svg {...p}><path d="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24" /><polyline points="8 17 12 21 16 17" /><line x1="12" y1="12" x2="12" y2="21" /></svg>;
+    case 'search':
+      return <svg {...p}><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>;
+    case 'arrowRight':
+      return <svg {...p}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
     default:
       return null;
   }

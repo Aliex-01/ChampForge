@@ -350,6 +350,7 @@ export function ReplaysView(_props) {
               {tab === 'matchup' && (
                 <MatchupStats
                   rows={computeMatchups(filtered)}
+                  total={filtered.length}
                   onPickOpponent={(id) => { setGameQuery(spName(id)); setTab('games'); }}
                   lang={lang}
                   t={t}
@@ -941,53 +942,180 @@ function StatCard({ value, label, color = 'text-white', delay = 0 }) {
   );
 }
 
+// ── Helpers compartidos de tablas (Uso y Matchups) ───────────────────────────
+function wrPillClass(p) {
+  if (p >= 60) return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/35';
+  if (p >= 45) return 'bg-amber-500/15 text-amber-400 border-amber-500/35';
+  return 'bg-red-500/15 text-red-400 border-red-500/35';
+}
+
+function WrPill({ wins, total }) {
+  if (!total) return <span className="text-gray-600">—</span>;
+  const p = pct(wins, total);
+  return (
+    <span className={`inline-flex items-center justify-center min-w-[48px] px-2 py-0.5 rounded-md text-xs font-bold tabular-nums border ${wrPillClass(p)}`}>
+      {p}%
+    </span>
+  );
+}
+
+function SortArrow({ active, dir }) {
+  if (!active) return <span className="ml-1 text-[10px] opacity-40">↕</span>;
+  return <span className="ml-1 text-[10px] text-poke-pink">{dir === 'desc' ? '↓' : '↑'}</span>;
+}
+
 // ── Uso de Pokémon ───────────────────────────────────────────────────────────
 function UsageStats({ rows, leads, total, lang, t }) {
+  const [sort, setSort] = useState({ key: 'brought', dir: 'desc' });
+  const toggleSort = (key) => setSort((prev) => (
+    prev.key === key
+      ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' }
+      : { key, dir: key === 'name' ? 'asc' : 'desc' }
+  ));
+
+  const sortedRows = useMemo(() => {
+    const list = rows.map((r) => ({
+      ...r,
+      name: spName(r.id),
+      usePct: total ? Math.round((r.brought / total) * 100) : 0,
+      wr: r.broughtDec ? pct(r.broughtWins, r.broughtDec) : -1,
+      leadWr: r.ledDec ? pct(r.ledWins, r.ledDec) : -1,
+      megaWr: r.megaDec ? pct(r.megaWins, r.megaDec) : -1,
+    }));
+    list.sort((a, b) => {
+      const va = a[sort.key];
+      const vb = b[sort.key];
+      if (typeof va === 'string') return sort.dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+      if (va !== vb) return sort.dir === 'asc' ? va - vb : vb - va;
+      return b.brought - a.brought;
+    });
+    return list;
+  }, [rows, total, sort]);
+
   const common = [...leads].sort((a, b) => b.total - a.total).slice(0, 5);
   const best = [...leads].sort((a, b) => (b.wins / b.total) - (a.wins / a.total) || b.total - a.total).slice(0, 5);
+
+  const thClass = (key, align = 'text-right') =>
+    `${align} py-2.5 px-3 text-[11px] font-bold uppercase tracking-wider cursor-pointer select-none whitespace-nowrap transition-colors hover:text-white ${
+      sort.key === key ? 'text-poke-pink' : 'text-gray-400'
+    }`;
+
   return (
     <>
-      <div className="panel p-4 mb-4 overflow-x-auto animate-fade-in-up">
-        <h3 className="font-semibold mb-3 flex items-center gap-1.5">
-          <Icon name="barChart" className="w-4 h-4 text-poke-pink" />
-          {t('Rendimiento de tu equipo')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Per-Pokémon breakdown: how often you brought it (Usage) and its win rate, plus lead usage/win rate and Mega usage/win rate. Percentages are computed only over games where that stat applies.'
-              : 'Desglose por Pokémon: con qué frecuencia lo llevaste (Uso) y su win rate, además del uso/win rate como lead y como Mega. Los porcentajes se calculan solo sobre las partidas donde aplica cada dato.'}
-          </InfoTooltip>
-        </h3>
-        <table className="w-full text-sm min-w-[640px]">
-          <thead>
-            <tr className="text-xs uppercase text-gray-400 border-b border-poke-accent/30">
-              <th className="text-left font-medium py-1">{t('Pokémon')}</th>
-              <th className="text-right font-medium">{t('Uso')}</th>
-              <th className="text-right font-medium">Win %</th>
-              <th className="text-right font-medium">{t('Lead')}</th>
-              <th className="text-right font-medium">Lead Win %</th>
-              <th className="text-right font-medium">{t('Mega')}</th>
-              <th className="text-right font-medium">Mega Win %</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.id} className="border-b border-poke-accent/10 animate-fade-in-up hover:bg-poke-accent/10 transition-colors" style={{ animationDelay: `${i * 40}ms` }}>
-                <td className="py-1.5"><span className="flex items-center gap-2"><PokemonSprite speciesId={r.id} className="w-7 h-7 object-contain shrink-0" /><span className="truncate">{spName(r.id)}</span></span></td>
-                <td className="text-right text-gray-300">{r.brought} <span className="text-gray-500 text-xs">({total ? Math.round((r.brought / total) * 100) : 0}%)</span></td>
-                <td className={`text-right font-semibold ${r.broughtDec ? wrColor(pct(r.broughtWins, r.broughtDec)) : 'text-gray-600'}`}>{r.broughtDec ? `${pct(r.broughtWins, r.broughtDec)}%` : '—'}</td>
-                <td className="text-right text-gray-400">{r.led}</td>
-                <td className={`text-right font-semibold ${r.ledDec ? wrColor(pct(r.ledWins, r.ledDec)) : 'text-gray-600'}`}>{r.ledDec ? `${pct(r.ledWins, r.ledDec)}%` : '—'}</td>
-                <td className="text-right text-gray-400">{r.mega || '—'}</td>
-                <td className={`text-right font-semibold ${r.megaDec ? wrColor(pct(r.megaWins, r.megaDec)) : 'text-gray-600'}`}>{r.megaDec ? `${pct(r.megaWins, r.megaDec)}%` : '—'}</td>
+      <div className="panel p-4 mb-4 animate-fade-in-up">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 className="font-semibold flex items-center gap-1.5">
+            <Icon name="barChart" className="w-4 h-4 text-poke-pink" />
+            {t('Rendimiento de tu equipo')}
+            <InfoTooltip label={t('Más información')}>
+              {lang === 'en'
+                ? 'Per-Pokémon breakdown: how often you brought it (Usage) and its win rate, plus lead usage/win rate and Mega usage/win rate. Percentages are computed only over games where that stat applies.'
+                : 'Desglose por Pokémon: con qué frecuencia lo llevaste (Uso) y su win rate, además del uso/win rate como lead y como Mega. Los porcentajes se calculan solo sobre las partidas donde aplica cada dato.'}
+            </InfoTooltip>
+          </h3>
+          <span className="text-xs text-gray-500">{total} {t('partidas')}</span>
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-poke-dark/35">
+          <table className="w-full text-sm min-w-[680px] border-collapse">
+            <thead>
+              <tr className="bg-poke-dark border-b border-white/10">
+                <th className={thClass('name', 'text-left')} onClick={() => toggleSort('name')}>
+                  {t('Pokémon')}<SortArrow active={sort.key === 'name'} dir={sort.dir} />
+                </th>
+                <th className={thClass('brought')} onClick={() => toggleSort('brought')}>
+                  {t('Uso')}<SortArrow active={sort.key === 'brought'} dir={sort.dir} />
+                </th>
+                <th className={thClass('wr', 'text-center')} onClick={() => toggleSort('wr')}>
+                  Win %<SortArrow active={sort.key === 'wr'} dir={sort.dir} />
+                </th>
+                <th className={thClass('led')} onClick={() => toggleSort('led')}>
+                  {t('Lead')}<SortArrow active={sort.key === 'led'} dir={sort.dir} />
+                </th>
+                <th className={thClass('leadWr', 'text-center')} onClick={() => toggleSort('leadWr')}>
+                  Lead Win %<SortArrow active={sort.key === 'leadWr'} dir={sort.dir} />
+                </th>
+                <th className={thClass('mega')} onClick={() => toggleSort('mega')}>
+                  {t('Mega')}<SortArrow active={sort.key === 'mega'} dir={sort.dir} />
+                </th>
+                <th className={thClass('megaWr', 'text-center')} onClick={() => toggleSort('megaWr')}>
+                  Mega Win %<SortArrow active={sort.key === 'megaWr'} dir={sort.dir} />
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sortedRows.map((r) => {
+                const leadPct = total ? Math.round((r.led / total) * 100) : 0;
+                const megaPct = r.brought ? Math.round((r.mega / r.brought) * 100) : 0;
+                return (
+                  <tr key={r.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.035] transition-colors">
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <div className="flex items-center gap-2.5">
+                        <PokemonSprite speciesId={r.id} className="w-8 h-8 object-contain shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-white truncate">{r.name}</div>
+                          {r.broughtDec > 0 && (
+                            <div className="text-[11px] text-gray-500 tabular-nums">
+                              {r.broughtWins}{t('V')} – {r.broughtDec - r.broughtWins}{t('D')}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      <div className="inline-flex flex-col items-end gap-1">
+                        <div className="text-xs tabular-nums">
+                          <span className="font-bold text-white">{r.brought}</span>
+                          <span className="text-gray-500 ml-1">({r.usePct}%)</span>
+                        </div>
+                        <div className="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                          <div className="h-full rounded-full bg-poke-pink" style={{ width: `${r.usePct}%` }} />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                      <WrPill wins={r.broughtWins} total={r.broughtDec} />
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      {r.led > 0 ? (
+                        <div className="inline-flex flex-col items-end gap-1">
+                          <div className="text-xs tabular-nums">
+                            <span className="font-bold text-white">{r.led}</span>
+                            <span className="text-gray-500 ml-1">({leadPct}%)</span>
+                          </div>
+                          <div className="w-20 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                            <div className="h-full rounded-full bg-sky-400" style={{ width: `${leadPct}%` }} />
+                          </div>
+                        </div>
+                      ) : <span className="text-gray-600">—</span>}
+                    </td>
+                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                      <WrPill wins={r.ledWins} total={r.ledDec} />
+                    </td>
+                    <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                      {r.mega > 0 ? (
+                        <span className="text-xs tabular-nums">
+                          <span className="font-bold text-white">{r.mega}</span>
+                          <span className="text-gray-500 ml-1">({megaPct}%)</span>
+                        </span>
+                      ) : <span className="text-gray-600">—</span>}
+                    </td>
+                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                      <WrPill wins={r.megaWins} total={r.megaDec} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
+
       <div className="grid gap-4 lg:grid-cols-2">
-        <LeadList
+        <LeadTable
           title={<><Icon name="users" className="w-4 h-4 text-poke-pink" />{t('Leads más comunes')}</>}
           leads={common}
+          totalGames={total}
           t={t}
           info={
             <InfoTooltip label={t('Más información')}>
@@ -997,9 +1125,10 @@ function UsageStats({ rows, leads, total, lang, t }) {
             </InfoTooltip>
           }
         />
-        <LeadList
+        <LeadTable
           title={<><Icon name="star" className="w-4 h-4 text-poke-pink" />{t('Mejores leads (Win %)')}</>}
           leads={best}
+          totalGames={total}
           t={t}
           info={
             <InfoTooltip label={t('Más información')}>
@@ -1014,21 +1143,53 @@ function UsageStats({ rows, leads, total, lang, t }) {
   );
 }
 
-function LeadList({ title, leads, t, info }) {
+function LeadTable({ title, leads, totalGames, t, info }) {
   return (
     <div className="panel p-4 animate-fade-in-up">
       <h3 className="font-semibold mb-3 flex items-center gap-1.5">{title}{info}</h3>
       {leads.length === 0 ? <p className="text-sm text-gray-500">—</p> : (
-        <div className="space-y-2">
-          {leads.map((l, i) => { const wr = pct(l.wins, l.total); return (
-            <div key={l.ids.join('+')} className="flex items-center gap-2 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
-              <span className="text-xs text-poke-pink font-bold w-5">#{i + 1}</span>
-              <div className="flex -space-x-1">{l.ids.map((id) => <PokemonSprite key={id} speciesId={id} className="w-7 h-7 object-contain" />)}</div>
-              <span className="text-sm truncate flex-1">{l.ids.map(spName).join(' + ')}</span>
-              <span className={`text-sm font-semibold ${wrColor(wr)}`}>{wr}%</span>
-              <span className="text-xs text-gray-500 w-12 text-right">{l.wins}{t('V')}-{l.total - l.wins}{t('D')}</span>
-            </div>
-          ); })}
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-poke-dark/35">
+          <table className="w-full text-sm border-collapse">
+            <thead>
+              <tr className="bg-poke-dark border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                <th className="py-2 px-2.5 text-center w-8">#</th>
+                <th className="py-2 px-2.5 text-left">{t('Pareja')}</th>
+                <th className="py-2 px-2.5 text-right">{t('Uso')}</th>
+                <th className="py-2 px-2.5 text-center">{t('Balance')}</th>
+                <th className="py-2 px-2.5 text-right">Win %</th>
+              </tr>
+            </thead>
+            <tbody>
+              {leads.map((l, i) => {
+                const usePct = totalGames ? Math.round((l.total / totalGames) * 100) : 0;
+                return (
+                  <tr key={l.ids.join('+')} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.035] transition-colors">
+                    <td className="py-2 px-2.5 text-center text-xs font-bold text-poke-pink">{i + 1}</td>
+                    <td className="py-2 px-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex -space-x-1 shrink-0">
+                          {l.ids.map((id) => <PokemonSprite key={id} speciesId={id} className="w-7 h-7 object-contain" />)}
+                        </div>
+                        <span className="font-medium text-white truncate">{l.ids.map(spName).join(' + ')}</span>
+                      </div>
+                    </td>
+                    <td className="py-2 px-2.5 text-right whitespace-nowrap text-xs tabular-nums">
+                      <span className="font-semibold text-gray-200">{l.total}</span>
+                      <span className="text-gray-500 ml-1">({usePct}%)</span>
+                    </td>
+                    <td className="py-2 px-2.5 text-center whitespace-nowrap text-xs font-semibold tabular-nums">
+                      <span className="text-emerald-400">{l.wins}{t('V')}</span>
+                      <span className="text-gray-500 mx-0.5">–</span>
+                      <span className="text-red-400">{l.total - l.wins}{t('D')}</span>
+                    </td>
+                    <td className="py-2 px-2.5 text-right whitespace-nowrap">
+                      <WrPill wins={l.wins} total={l.total} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
@@ -1036,105 +1197,203 @@ function LeadList({ title, leads, t, info }) {
 }
 
 // ── Matchups ─────────────────────────────────────────────────────────────────
-function MatchupStats({ rows, onPickOpponent, lang, t }) {
-  const enough = rows.filter((r) => r.games >= 3);
-  const best = [...enough].sort((a, b) => (b.wins / b.games) - (a.wins / a.games)).slice(0, 5);
-  const worst = [...enough].sort((a, b) => (a.wins / a.games) - (b.wins / b.games)).slice(0, 5);
-  const most = [...rows].sort((a, b) => b.games - a.games).slice(0, 5);
-  const least = [...rows].sort((a, b) => a.games - b.games).slice(0, 5);
-  return (
-    <>
-      <p className="text-xs text-gray-500 mb-3 inline-flex items-center gap-1.5">
-        {t('Mejores/peores requieren al menos 3 enfrentamientos.')}
-        <InfoTooltip label={t('Más información')} side="bottom">
-          {lang === 'en'
-            ? 'A matchup is how you fare against each opposing Pokémon: your win rate in games where that Pokémon appeared on the enemy team. Click any Pokémon to jump to those games.'
-            : 'Un matchup es cómo te va contra cada Pokémon rival: tu win rate en las partidas donde ese Pokémon estuvo en el equipo enemigo. Haz clic en cualquier Pokémon para ver esas partidas.'}
-        </InfoTooltip>
-      </p>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MatchupCol
-          title={<><Icon name="trendingUp" className="w-4 h-4 text-green-400" />{t('Mejores matchups')}</>}
-          rows={best}
-          delay={0}
-          onPick={onPickOpponent}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Opposing Pokémon you win against most often (highest win rate), among those faced in at least 3 games.'
-                : 'Pokémon rivales contra los que más ganas (mayor win rate), entre los enfrentados en al menos 3 partidas.'}
-            </InfoTooltip>
-          }
-        />
-        <MatchupCol
-          title={<><Icon name="trendingDown" className="w-4 h-4 text-red-400" />{t('Peores matchups')}</>}
-          rows={worst}
-          delay={80}
-          onPick={onPickOpponent}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Opposing Pokémon that give you the most trouble (lowest win rate), among those faced in at least 3 games.'
-                : 'Pokémon rivales que más te cuestan (menor win rate), entre los enfrentados en al menos 3 partidas.'}
-            </InfoTooltip>
-          }
-        />
-        <MatchupCol
-          title={<><Icon name="users" className="w-4 h-4 text-poke-pink" />{t('Más enfrentados')}</>}
-          rows={most}
-          delay={160}
-          onPick={onPickOpponent}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The opposing Pokémon you have run into the most, regardless of result — a picture of what you face day to day.'
-                : 'Los Pokémon rivales con los que más te has cruzado, sin importar el resultado: una foto de lo que te encuentras a diario.'}
-            </InfoTooltip>
-          }
-        />
-        <MatchupCol
-          title={<><Icon name="user" className="w-4 h-4 text-gray-400" />{t('Menos enfrentados')}</>}
-          rows={least}
-          delay={240}
-          onPick={onPickOpponent}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The opposing Pokémon you have faced the fewest times — rare matchups where your sample is still small.'
-                : 'Los Pokémon rivales que menos veces has enfrentado: matchups raros donde tu muestra aún es pequeña.'}
-            </InfoTooltip>
-          }
-        />
-      </div>
-    </>
-  );
-}
+function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all'); // 'all' | 'good' | 'mid' | 'bad'
+  const [min3, setMin3] = useState(false);
+  const [sort, setSort] = useState({ key: 'games', dir: 'desc' });
 
-function MatchupCol({ title, rows, delay = 0, info, onPick }) {
+  const toggleSort = (key) => setSort((prev) => (
+    prev.key === key
+      ? { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' }
+      : { key, dir: key === 'name' ? 'asc' : 'desc' }
+  ));
+
+  const enriched = useMemo(() => rows.map((r) => ({
+    ...r,
+    name: spName(r.id),
+    losses: r.games - r.wins,
+    wr: pct(r.wins, r.games),
+    seenPct: total ? Math.round((r.games / total) * 100) : 0,
+  })), [rows, total]);
+
+  const counts = useMemo(() => ({
+    all: enriched.length,
+    good: enriched.filter((m) => m.wr >= 60).length,
+    mid: enriched.filter((m) => m.wr >= 45 && m.wr < 60).length,
+    bad: enriched.filter((m) => m.wr < 45).length,
+  }), [enriched]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = enriched.filter((m) => {
+      if (q && !m.name.toLowerCase().includes(q)) return false;
+      if (min3 && m.games < 3) return false;
+      if (filter === 'good' && m.wr < 60) return false;
+      if (filter === 'mid' && (m.wr < 45 || m.wr >= 60)) return false;
+      if (filter === 'bad' && m.wr >= 45) return false;
+      return true;
+    });
+    list.sort((a, b) => {
+      const va = a[sort.key];
+      const vb = b[sort.key];
+      if (typeof va === 'string') return sort.dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+      if (va !== vb) return sort.dir === 'asc' ? va - vb : vb - va;
+      return b.games - a.games;
+    });
+    return list;
+  }, [enriched, search, filter, min3, sort]);
+
+  const thClass = (key, align = 'text-right') =>
+    `${align} py-2.5 px-3 text-[11px] font-bold uppercase tracking-wider cursor-pointer select-none whitespace-nowrap transition-colors hover:text-white ${
+      sort.key === key ? 'text-poke-pink' : 'text-gray-400'
+    }`;
+
+  const chipBase = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 cursor-pointer';
+
   return (
-    <div className="panel p-4 animate-fade-in-up" style={{ animationDelay: `${delay}ms` }}>
-      <h3 className="font-semibold mb-3 text-sm flex items-center gap-1.5">{title}{info}</h3>
-      {rows.length === 0 ? <p className="text-xs text-gray-500 text-center py-4">—</p> : (
-        <div className="space-y-1.5">
-          {rows.map((r, i) => { const wr = pct(r.wins, r.games); return (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => onPick?.(r.id)}
-              className="w-full text-left flex items-center gap-2 animate-fade-in-up rounded-lg px-1.5 -mx-1.5 py-0.5 hover:bg-poke-accent/30 transition-colors"
-              style={{ animationDelay: `${delay + i * 50}ms` }}
-            >
-              <span className="text-xs text-gray-500 w-4">#{i + 1}</span>
-              <PokemonSprite speciesId={r.id} className="w-7 h-7 object-contain shrink-0" />
-              <span className="text-sm truncate flex-1">{spName(r.id)}</span>
-              <div className="text-right">
-                <div className={`text-sm font-semibold ${wrColor(wr)}`}>{wr}%</div>
-                <div className="text-xs text-gray-500">{r.wins}/{r.games}</div>
-              </div>
-            </button>
-          ); })}
+    <div className="panel p-4 animate-fade-in-up">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 className="font-semibold flex items-center gap-1.5">
+            <Icon name="sword" className="w-4 h-4 text-poke-pink" />
+            {t('Matchups contra Pokémon rivales')}
+            <InfoTooltip label={t('Más información')} side="bottom">
+              {lang === 'en'
+                ? 'A matchup is how you fare against each opposing Pokémon: your win rate in games where that Pokémon appeared on the enemy team. Click "View games" on any row to jump to those games.'
+                : 'Un matchup es cómo te va contra cada Pokémon rival: tu win rate en las partidas donde ese Pokémon estuvo en el equipo enemigo. Pulsa «Ver partidas» en cualquier fila para ver esas partidas.'}
+            </InfoTooltip>
+          </h3>
+          <p className="text-xs text-gray-500 mt-0.5">
+            {filtered.length} / {enriched.length} {t('rivales')}
+          </p>
         </div>
-      )}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3">
+        <div className="relative flex-1 min-w-[200px] max-w-xs">
+          <Icon name="search" className="w-3.5 h-3.5 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('Buscar Pokémon rival…')}
+            className="input-field !pl-8 !py-1.5 text-sm"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFilter('all')}
+            className={`${chipBase} ${filter === 'all' ? 'bg-poke-accent text-white border-sky-400/60' : 'bg-poke-dark text-gray-400 border-white/10 hover:text-white'}`}
+          >
+            {t('Todos')} <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 tabular-nums">{counts.all}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('good')}
+            className={`${chipBase} ${filter === 'good' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40' : 'bg-poke-dark text-gray-400 border-white/10 hover:text-white'}`}
+          >
+            {t('Favorables')} ≥60% <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 tabular-nums">{counts.good}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('mid')}
+            className={`${chipBase} ${filter === 'mid' ? 'bg-amber-500/15 text-amber-400 border-amber-500/40' : 'bg-poke-dark text-gray-400 border-white/10 hover:text-white'}`}
+          >
+            {t('Igualados')} <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 tabular-nums">{counts.mid}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilter('bad')}
+            className={`${chipBase} ${filter === 'bad' ? 'bg-red-500/15 text-red-400 border-red-500/40' : 'bg-poke-dark text-gray-400 border-white/10 hover:text-white'}`}
+          >
+            {t('Difíciles')} &lt;45% <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/10 tabular-nums">{counts.bad}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMin3((v) => !v)}
+            className={`${chipBase} ${min3 ? 'bg-poke-accent text-white border-sky-400/60' : 'bg-poke-dark text-gray-400 border-white/10 hover:text-white'}`}
+          >
+            ≥3 {t('partidas')}
+          </button>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-white/10 bg-poke-dark/35">
+        <table className="w-full text-sm min-w-[640px] border-collapse">
+          <thead>
+            <tr className="bg-poke-dark border-b border-white/10">
+              <th className="py-2.5 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-gray-400 w-10">#</th>
+              <th className={thClass('name', 'text-left')} onClick={() => toggleSort('name')}>
+                {t('Pokémon rival')}<SortArrow active={sort.key === 'name'} dir={sort.dir} />
+              </th>
+              <th className={thClass('games')} onClick={() => toggleSort('games')}>
+                {t('Enfrentamientos')}<SortArrow active={sort.key === 'games'} dir={sort.dir} />
+              </th>
+              <th className="py-2.5 px-3 text-center text-[11px] font-bold uppercase tracking-wider text-gray-400">{t('Balance')}</th>
+              <th className={thClass('wr')} onClick={() => toggleSort('wr')}>
+                Win %<SortArrow active={sort.key === 'wr'} dir={sort.dir} />
+              </th>
+              <th className="py-2.5 px-3 text-right text-[11px] font-bold uppercase tracking-wider text-gray-400 w-32">{t('Partidas')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-8 text-center text-sm text-gray-500">
+                  {t('Ningún Pokémon rival coincide con el filtro.')}
+                </td>
+              </tr>
+            ) : filtered.map((r, idx) => (
+              <tr key={r.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.035] transition-colors">
+                <td className="py-2.5 px-3 text-center text-xs text-gray-500 tabular-nums">{idx + 1}</td>
+                <td className="py-2.5 px-3 whitespace-nowrap">
+                  <div className="flex items-center gap-2.5">
+                    <PokemonSprite speciesId={r.id} className="w-8 h-8 object-contain shrink-0" />
+                    <span className="font-semibold text-white">{r.name}</span>
+                  </div>
+                </td>
+                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <div className="inline-flex flex-col items-end gap-1">
+                    <div className="text-xs tabular-nums">
+                      <span className="font-bold text-white">{r.games}</span>
+                      <span className="text-gray-500 ml-1">({r.seenPct}%)</span>
+                    </div>
+                    <div className="w-24 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full rounded-full bg-sky-400" style={{ width: `${Math.min(100, r.seenPct * 2)}%` }} />
+                    </div>
+                  </div>
+                </td>
+                <td className="py-2.5 px-3 text-center whitespace-nowrap text-xs font-semibold tabular-nums">
+                  <span className="text-emerald-400">{r.wins}{t('V')}</span>
+                  <span className="text-gray-500 mx-1">–</span>
+                  <span className="text-red-400">{r.losses}{t('D')}</span>
+                </td>
+                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-2.5">
+                    <div className="w-24 h-1.5 rounded-full bg-red-500/20 overflow-hidden hidden sm:flex">
+                      <div className="h-full bg-emerald-400" style={{ width: `${r.wr}%` }} />
+                      <div className="h-full bg-red-400/60" style={{ width: `${100 - r.wr}%` }} />
+                    </div>
+                    <WrPill wins={r.wins} total={r.games} />
+                  </div>
+                </td>
+                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => onPickOpponent?.(r.id)}
+                    className="btn-secondary !py-1 !px-2.5 text-xs inline-flex items-center gap-1"
+                  >
+                    {t('Ver partidas')}
+                    <Icon name="arrowRight" className="w-3 h-3" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
