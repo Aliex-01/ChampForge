@@ -414,6 +414,7 @@ function MegaCell({ id, label }) {
 // ── Resumen ──────────────────────────────────────────────────────────────────
 function Overview({ matches, lang, t }) {
   const stats = useMemo(() => computeStats(matches), [matches]);
+  const [selGameIdx, setSelGameIdx] = useState(0);
   const turnStats = useMemo(() => {
     const allTurns = matches.filter((m) => m.turns > 0).map((m) => m.turns);
     const winTurns = matches.filter((m) => m.win === true && m.turns > 0).map((m) => m.turns);
@@ -421,6 +422,24 @@ function Overview({ matches, lang, t }) {
     const avg = (arr) => (arr.length ? (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1) : '—');
     return { allAvg: avg(allTurns), winAvg: avg(winTurns), lossAvg: avg(lossTurns) };
   }, [matches]);
+
+  const recentGames = useMemo(
+    () => matches.filter((m) => m.win === true || m.win === false).slice(0, 20),
+    [matches]
+  );
+  const safeIdx = selGameIdx < recentGames.length ? selGameIdx : 0;
+  const activeGame = recentGames[safeIdx] ?? null;
+
+  const { bestMatchups, worstMatchups } = useMemo(() => {
+    const all = computeMatchups(matches);
+    const pool = all.filter((m) => m.total >= 2);
+    const src = pool.length >= 2 ? pool : all;
+    const withWr = src.map((m) => ({ ...m, wr: pct(m.wins, m.total) }));
+    const best = [...withWr].sort((a, b) => b.wr - a.wr || b.total - a.total).slice(0, 3);
+    const worst = [...withWr].sort((a, b) => a.wr - b.wr || b.total - a.total).slice(0, 3);
+    return { bestMatchups: best, worstMatchups: worst };
+  }, [matches]);
+
   return (
     <div className="grid gap-4 md:grid-cols-2 items-stretch">
       <div className="panel p-4 animate-fade-in-up">
@@ -473,6 +492,89 @@ function Overview({ matches, lang, t }) {
             </div>
           </div>
         </div>
+
+        {/* Racha reciente (clic en cada partida) */}
+        {recentGames.length > 0 && (
+          <div className="panel p-4 md:col-span-2 animate-fade-in-up" style={{ animationDelay: '50ms' }}>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="font-semibold flex items-center gap-1.5">
+                <Icon name="bolt" className="w-4 h-4 text-poke-pink" />
+                {t('Racha reciente')}
+              </h3>
+              {activeGame && (
+                <div className="text-xs text-gray-300">
+                  #{safeIdx + 1}: <strong className="text-white">{activeGame.oppName}</strong>
+                  {activeGame.turns > 0 && <> · <span className="font-mono">{activeGame.turns} {t('turnos')}</span></>}
+                  {' · '}
+                  <strong className={activeGame.win ? 'text-emerald-400' : 'text-red-400'}>
+                    {activeGame.win ? t('Victoria') : t('Derrota')}
+                  </strong>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {recentGames.map((gm, i) => (
+                <button
+                  key={gm.id}
+                  type="button"
+                  onClick={() => setSelGameIdx(i)}
+                  title={`${gm.oppName} · ${gm.win ? t('Victoria') : t('Derrota')}`}
+                  className={`w-7 h-7 rounded-lg font-mono text-xs font-extrabold border transition-all ${
+                    gm.win
+                      ? 'bg-emerald-500/20 border-emerald-500/45 text-emerald-400'
+                      : 'bg-red-500/20 border-red-500/45 text-red-400'
+                  } ${i === safeIdx ? 'ring-2 ring-white' : 'opacity-80 hover:opacity-100'}`}
+                >
+                  {gm.win ? 'W' : 'L'}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Mejores y peores matchups */}
+        {bestMatchups.length > 0 && (
+          <div className="panel p-4 border-emerald-500/30 animate-fade-in-up">
+            <h3 className="font-semibold mb-3 text-emerald-400 flex items-center gap-1.5">
+              <Icon name="trendingUp" className="w-4 h-4" />
+              {t('Mejores matchups')}
+            </h3>
+            <div className="space-y-2">
+              {bestMatchups.map((m) => (
+                <div key={m.id} className="flex items-center justify-between gap-2 bg-poke-dark/55 rounded-lg px-2.5 py-1.5 border border-poke-accent/30">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <PokemonSprite speciesId={m.id} className="w-7 h-7 object-contain shrink-0" />
+                    <span className="text-xs font-medium text-white truncate">{spName(m.id)}</span>
+                  </div>
+                  <span className="font-mono text-xs font-bold text-emerald-400 shrink-0">
+                    {m.wr}% <span className="text-gray-400 font-normal">({m.wins}/{m.total})</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {worstMatchups.length > 0 && (
+          <div className="panel p-4 border-red-500/30 animate-fade-in-up">
+            <h3 className="font-semibold mb-3 text-red-400 flex items-center gap-1.5">
+              <Icon name="alert" className="w-4 h-4" />
+              {t('Matchups más difíciles')}
+            </h3>
+            <div className="space-y-2">
+              {worstMatchups.map((m) => (
+                <div key={m.id} className="flex items-center justify-between gap-2 bg-poke-dark/55 rounded-lg px-2.5 py-1.5 border border-poke-accent/30">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <PokemonSprite speciesId={m.id} className="w-7 h-7 object-contain shrink-0" />
+                    <span className="text-xs font-medium text-white truncate">{spName(m.id)}</span>
+                  </div>
+                  <span className="font-mono text-xs font-bold text-red-400 shrink-0">
+                    {m.wr}% <span className="text-gray-400 font-normal">({m.wins}/{m.total})</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <MonGrid
           title={<><Icon name="users" className="w-4 h-4 text-poke-pink" />{t('Rivales más enfrentados')}</>}
           mons={stats.topOpponents.slice(0, 8)}

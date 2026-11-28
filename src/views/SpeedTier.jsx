@@ -524,7 +524,72 @@ export function SpeedTierView({ data }) {
 
       {summary.length > 0 && (
         <div className="panel p-4 mb-4">
-          <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{t('Resumen de velocidad de tu equipo')}</div>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">{t('Resumen de velocidad de tu equipo')}</div>
+            {trickRoom && (
+              <span className="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/40 text-poke-pink">
+                Trick Room
+              </span>
+            )}
+          </div>
+
+          {/* Regla visual horizontal de velocidad */}
+          {(() => {
+            const rulerMax = Math.max(220, ...summary.map((s) => s.speed));
+            const zones = trickRoom
+              ? [
+                  { label: 'Scarf / TW (171+)', left: 0, width: 22 },
+                  { label: 'Rápido (121–170)', left: 22, width: 23 },
+                  { label: 'Bulky (61–120)', left: 45, width: 28 },
+                  { label: 'Trick Room (≤60)', left: 73, width: 27, last: true },
+                ]
+              : [
+                  { label: 'Trick Room (≤60)', left: 0, width: 27 },
+                  { label: 'Bulky (61–120)', left: 27, width: 28 },
+                  { label: 'Rápido (121–170)', left: 55, width: 23 },
+                  { label: 'Scarf / TW (171+)', left: 78, width: 22, last: true },
+                ];
+            return (
+              <div className="relative h-20 rounded-xl bg-poke-dark/70 border border-poke-accent/50 overflow-hidden mb-3">
+                {zones.map((z) => (
+                  <div
+                    key={z.label}
+                    className={`absolute top-0 bottom-0 px-1.5 py-1 text-[9px] font-bold uppercase tracking-wide text-gray-500 truncate ${z.last ? '' : 'border-r border-dashed border-poke-accent/50'}`}
+                    style={{ left: `${z.left}%`, width: `${z.width}%` }}
+                  >
+                    {z.label}
+                  </div>
+                ))}
+                {summary.map((s, idx) => {
+                  const rawPct = Math.min(94, Math.max(6, (s.speed / rulerMax) * 100));
+                  const pct = trickRoom ? 100 - rawPct : rawPct;
+                  return (
+                    <button
+                      key={s.key}
+                      type="button"
+                      onClick={() => {
+                        if (hasTableFilters) {
+                          clearTableFilters();
+                          setTimeout(() => goToRow(s.key), 60);
+                        } else {
+                          goToRow(s.key);
+                        }
+                      }}
+                      title={`${t(s.name)}: ${s.speed} Spe`}
+                      className="absolute bottom-1.5 -translate-x-1/2 flex flex-col items-center group cursor-pointer transition-transform hover:scale-110 hover:z-20"
+                      style={{ left: `${pct}%`, zIndex: 10 + idx }}
+                    >
+                      <PokemonSprite speciesId={s.speciesId} className="w-9 h-9 object-contain drop-shadow" />
+                      <span className="font-mono text-[10px] font-bold bg-poke-pink text-white px-1.5 py-0 rounded-full -mt-1 leading-tight">
+                        {s.speed}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             {summary.map((s) => {
               const totalRef = Math.max(1, s.faster + s.tie + s.slower);

@@ -203,6 +203,9 @@ export function PokedexView({ data }) {
   const [sort, setSort] = useState('num');
   const [asc, setAsc] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [showCompare, setShowCompare] = useState(false);
+  const [cmpA, setCmpA] = useState('');
+  const [cmpB, setCmpB] = useState('');
   const [builds, setBuilds] = useState(null);
   const [toastMsg, setToastMsg] = useState('');
   const [toastTone, setToastTone] = useState('success');
@@ -352,6 +355,19 @@ export function PokedexView({ data }) {
 
   const openDetail = (sp) => setSelected(sp);
 
+  const cmpSpeciesA = useMemo(() => {
+    if (cmpA) return data.species.find((s) => s.id === cmpA) ?? data.species[0] ?? null;
+    return results[0] ?? data.species[0] ?? null;
+  }, [cmpA, data.species, results]);
+
+  const cmpSpeciesB = useMemo(() => {
+    if (cmpB) return data.species.find((s) => s.id === cmpB) ?? data.species[1] ?? null;
+    return results[1] ?? data.species[1] ?? null;
+  }, [cmpB, data.species, results]);
+
+  const speciesIds = useMemo(() => data.species.map((s) => s.id), [data.species]);
+  const speciesLabel = (id) => data.species.find((s) => s.id === id)?.name ?? id;
+
   return (
     <div className="page-enter">
       <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -368,7 +384,109 @@ export function PokedexView({ data }) {
             {results.length} Pokémon
           </span>
         </div>
+        <button
+          type="button"
+          onClick={() => setShowCompare((v) => !v)}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+            showCompare
+              ? 'bg-poke-pink text-white border-poke-pink'
+              : 'bg-poke-dark border-poke-accent text-gray-200 hover:border-poke-pink/60'
+          }`}
+        >
+          {t('Comparar')} A vs B
+        </button>
       </div>
+
+      {/* Comparador A vs B */}
+      {showCompare && cmpSpeciesA && cmpSpeciesB && (
+        <div className="panel p-4 mb-4 animate-fade-in-up">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">{t('Comparador A vs B')}</h3>
+            <button type="button" onClick={() => setShowCompare(false)} className="text-xs text-gray-400 hover:text-white">×</button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center mb-4">
+            <div className="bg-poke-dark/60 border border-poke-accent/50 rounded-xl p-3 space-y-2">
+              <Combobox
+                items={speciesIds}
+                value={cmpSpeciesA.id}
+                getLabel={speciesLabel}
+                onPick={setCmpA}
+                placeholder={t('Buscar Pokémon...')}
+              />
+              <div className="flex items-center gap-3">
+                <div className="relative shrink-0 flex items-center justify-center">
+                  {cmpSpeciesA.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${cmpSpeciesA.types[0].toLowerCase()}`} />}
+                  <PokemonSprite speciesId={cmpSpeciesA.id} className="relative w-14 h-14 object-contain" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-base font-bold text-white truncate">{cmpSpeciesA.name}</div>
+                  <div className="flex gap-1 mt-0.5">
+                    {cmpSpeciesA.types.map((tp) => <span key={tp} className={`type-${tp.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-medium`}>{t(tp)}</span>)}
+                  </div>
+                  <div className="font-mono text-[11px] text-poke-pink mt-1">
+                    BST {bst(cmpSpeciesA)}
+                    {(builds?.pokemon?.[cmpSpeciesA.id]?.usage ?? 0) > 0 && ` · ${t('Uso')} ${builds.pokemon[cmpSpeciesA.id].usage.toFixed(1)}%`}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="w-9 h-9 mx-auto rounded-full bg-poke-dark border border-poke-accent flex items-center justify-center text-[11px] font-extrabold text-gray-400">
+              VS
+            </div>
+
+            <div className="bg-poke-dark/60 border border-poke-accent/50 rounded-xl p-3 space-y-2">
+              <Combobox
+                items={speciesIds}
+                value={cmpSpeciesB.id}
+                getLabel={speciesLabel}
+                onPick={setCmpB}
+                placeholder={t('Buscar Pokémon...')}
+              />
+              <div className="flex items-center md:flex-row-reverse gap-3">
+                <div className="relative shrink-0 flex items-center justify-center">
+                  {cmpSpeciesB.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${cmpSpeciesB.types[0].toLowerCase()}`} />}
+                  <PokemonSprite speciesId={cmpSpeciesB.id} className="relative w-14 h-14 object-contain" />
+                </div>
+                <div className="min-w-0 flex-1 md:text-right">
+                  <div className="text-base font-bold text-white truncate">{cmpSpeciesB.name}</div>
+                  <div className="flex md:justify-end gap-1 mt-0.5">
+                    {cmpSpeciesB.types.map((tp) => <span key={tp} className={`type-${tp.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-medium`}>{t(tp)}</span>)}
+                  </div>
+                  <div className="font-mono text-[11px] text-sky-400 mt-1">
+                    BST {bst(cmpSpeciesB)}
+                    {(builds?.pokemon?.[cmpSpeciesB.id]?.usage ?? 0) > 0 && ` · ${t('Uso')} ${builds.pokemon[cmpSpeciesB.id].usage.toFixed(1)}%`}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-poke-dark/60 border border-poke-accent/40 rounded-xl p-3 space-y-2">
+            {STAT_KEYS.map((k) => {
+              const va = cmpSpeciesA.baseStats[k];
+              const vb = cmpSpeciesB.baseStats[k];
+              return (
+                <div key={k} className="grid grid-cols-[1fr_44px_1fr] gap-2.5 items-center">
+                  <div className="flex items-center justify-end gap-2">
+                    <div className="flex-1 h-2 rounded-full bg-black/40 overflow-hidden flex justify-end">
+                      <div className={`h-full rounded-full ${va >= vb ? 'bg-poke-pink' : 'bg-gray-600'}`} style={{ width: `${Math.min(100, (va / 200) * 100)}%` }} />
+                    </div>
+                    <span className={`font-mono text-xs w-7 text-right font-bold ${va >= vb ? 'text-white' : 'text-gray-500'}`}>{va}</span>
+                  </div>
+                  <div className="font-mono text-[11px] text-center text-gray-400 font-semibold">{t(STAT_LABEL[k])}</div>
+                  <div className="flex items-center gap-2">
+                    <span className={`font-mono text-xs w-7 font-bold ${vb >= va ? 'text-white' : 'text-gray-500'}`}>{vb}</span>
+                    <div className="flex-1 h-2 rounded-full bg-black/40 overflow-hidden">
+                      <div className={`h-full rounded-full ${vb >= va ? 'bg-sky-400' : 'bg-gray-600'}`} style={{ width: `${Math.min(100, (vb / 200) * 100)}%` }} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[320px_1fr] items-start">
         {/* Panel de filtros */}
