@@ -314,13 +314,19 @@ export function ReplaysView(_props) {
               type="button"
               onClick={resyncAll}
               disabled={!!syncing}
-              className="text-xs text-sky-400 hover:text-sky-300 disabled:opacity-50 inline-flex items-center gap-1"
+              className="btn-secondary text-xs py-1.5 px-3 disabled:opacity-50 inline-flex items-center gap-1.5"
               title={t('Vuelve a descargar y reparsear todas las repeticiones')}
             >
               <Icon name="refresh" className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
               {syncing ? `${t('Re-sincronizando…')} ${syncing.done}/${syncing.total}` : t('Re-sincronizar')}
             </button>
-            <button type="button" onClick={clearAll} className="text-xs text-red-400 hover:text-red-300">{t('Borrar todas')}</button>
+            <button
+              type="button"
+              onClick={clearAll}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 hover:text-red-200 transition-colors"
+            >
+              {t('Borrar todas')}
+            </button>
           </div>
 
           {!allTeams && (

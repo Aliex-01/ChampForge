@@ -1955,7 +1955,7 @@ function GoalCombiner({ mon, goals, data, t, lang, onRemoveGoal, onClear, onAppl
           <button
             type="button"
             onClick={onClear}
-            className="text-xs text-gray-400 hover:text-red-400 transition-colors"
+            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 hover:text-red-200 transition-colors"
           >
             {t('Limpiar lista')}
           </button>

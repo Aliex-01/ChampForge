@@ -654,7 +654,7 @@ export function SpeedTierView({ data }) {
         {hasTableFilters && (
           <button
             type="button"
-            className="text-xs text-poke-pink hover:underline px-1"
+            className="btn-secondary text-xs py-1.5 px-3"
             onClick={clearTableFilters}
           >
             {t('Limpiar')}

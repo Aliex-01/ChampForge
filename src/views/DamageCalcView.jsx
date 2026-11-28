@@ -861,7 +861,7 @@ function FieldColumn({ field, setField, yourSide, setYourSide, rivalSide, setRiv
   return (
     <div className="panel p-3 space-y-3 text-sm">
       <div className="flex items-center justify-between gap-2">
-        <span className="w-10" aria-hidden />
+        <span className="w-14" aria-hidden />
         <h3 className="font-semibold text-center text-gray-300 text-sm">
           {t('Campo')}
         </h3>
@@ -869,7 +869,7 @@ function FieldColumn({ field, setField, yourSide, setYourSide, rivalSide, setRiv
           type="button"
           disabled={!isDirty}
           onClick={onReset}
-          className="w-10 text-right text-xs text-poke-pink hover:text-white transition-colors disabled:opacity-30 disabled:hover:text-poke-pink disabled:cursor-not-allowed"
+          className="btn-secondary text-xs py-1 px-2.5 disabled:opacity-30 disabled:cursor-not-allowed"
         >
           {t('Reset')}
         </button>

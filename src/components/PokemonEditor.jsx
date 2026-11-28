@@ -401,7 +401,7 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
                 </div>
                 <button
                   type="button"
-                  className="text-xs text-poke-pink"
+                  className="btn-secondary text-xs py-1 px-2.5"
                   onClick={() => onUpdate({
                     evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
                   })}
