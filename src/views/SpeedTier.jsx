@@ -597,9 +597,9 @@ export function SpeedTierView({ data }) {
                     </div>
                   </div>
                   <div className="flex h-1.5 rounded-full overflow-hidden bg-black/50 mt-2">
-                    <div className="bg-emerald-500" style={{ width: `${fastPct}%` }} />
-                    <div className="bg-amber-400" style={{ width: `${tiePct}%` }} />
-                    <div className="bg-red-500/80" style={{ width: `${slowPct}%` }} />
+                    <div className="bg-emerald-500 transition-[width] duration-500 ease-out" style={{ width: `${fastPct}%` }} />
+                    <div className="bg-amber-400 transition-[width] duration-500 ease-out" style={{ width: `${tiePct}%` }} />
+                    <div className="bg-red-500/80 transition-[width] duration-500 ease-out" style={{ width: `${slowPct}%` }} />
                   </div>
                 </button>
               );

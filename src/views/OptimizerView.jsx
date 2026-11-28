@@ -617,7 +617,7 @@ export function OptimizerView({ data }) {
                     {gCount}
                   </span>
                 )}
-                <PokemonSprite speciesId={p.speciesId} className="w-14 h-14 object-contain" />
+                <PokemonSprite speciesId={p.speciesId} className={`w-14 h-14 object-contain ${idx === i ? 'slot-hop' : ''}`} />
                 <span className="text-xs font-medium truncate w-full text-center">{p.speciesName}</span>
                 <div className="flex flex-wrap justify-center gap-0.5">
                   {types.map((type) => (

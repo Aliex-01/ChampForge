@@ -215,7 +215,7 @@ export function BuildsView({ data }) {
                 >
                   <div className="relative flex items-center justify-center">
                     {primaryType && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${primaryType}`} />}
-                    <PokemonSprite speciesId={p.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
+                    <PokemonSprite speciesId={p.speciesId} className={`relative w-14 h-14 object-contain drop-shadow ${selectedSlot === i ? 'slot-hop' : ''}`} />
                   </div>
                   <span className="text-xs font-medium text-center truncate w-full">{p.speciesName}</span>
                 </button>

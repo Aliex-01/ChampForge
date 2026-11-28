@@ -381,6 +381,7 @@ function WinRing({ winrate }) {
         <circle
           cx="36" cy="36" r={r} fill="none" stroke={stroke} strokeWidth="7" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c - (c * v) / 100}
+          style={{ transition: 'stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease' }}
         />
       </svg>
       <div className={`absolute inset-0 flex items-center justify-center font-bold text-lg ${wrColor(winrate)}`}>{v.toFixed(Number.isInteger(winrate) ? 0 : 1)}%</div>
