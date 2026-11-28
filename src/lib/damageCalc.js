@@ -144,26 +144,32 @@ export function calcMove(
     } catch {
       // range() lanza si el daño es 0 por inmunidad: lo dejamos en 0.
     }
+    // Tiradas individuales (16 rolls en orden ascendente) para cálculos exactos de 15/16 (93.8%).
+    const rawDmg = result.damage;
+    let rolls = Array.isArray(rawDmg) && typeof rawDmg[0] === 'number' && rawDmg.length === 16
+      ? [...rawDmg]
+      : null;
+    const scaleDmg = (factor) => {
+      min = Math.floor(min * factor);
+      max = Math.floor(max * factor);
+      if (rolls) rolls = rolls.map((v) => Math.floor(v * factor));
+    };
     let descNote = '';
     if (isSpreadMove) descNote += field.singleTarget ? ' — objetivo único' : ' — área ×0.75';
 
     // Habilidades nuevas de Z-A que @smogon/calc no implementa:
     // Fire Mane (Pyroar-Mega): +50% en ataques de Fuego.
-    if (attacker.ability === 'Fire Mane' && move.type === 'Fire') {
-      min = Math.floor(min * 1.5); max = Math.floor(max * 1.5);
-    }
+    if (attacker.ability === 'Fire Mane' && move.type === 'Fire') scaleDmg(1.5);
     // Dragonize: +20% de potencia (el cambio de tipo ya se aplicó arriba).
-    if (dragonize) {
-      min = Math.floor(min * 1.2); max = Math.floor(max * 1.2);
-    }
+    if (dragonize) scaleDmg(1.2);
     // Eelevate (Eelektross-Mega): inmune a Tierra (salvo con Gravedad, que anula la inmunidad).
     if (defender.ability === 'Eelevate' && move.type === 'Ground' && !field.gravity) {
-      min = 0; max = 0; descNote = ' — Eelevate: inmune a Tierra';
+      min = 0; max = 0; rolls = null; descNote = ' — Eelevate: inmune a Tierra';
     }
     // Aura Guard (Aura Protectora) (Lucario-Mega-Z): reduce a la mitad el daño
     // recibido de movimientos de contacto.
     if (defender.ability === 'Aura Guard' && move.flags?.contact === 1) {
-      min = Math.floor(min * 0.5); max = Math.floor(max * 0.5);
+      scaleDmg(0.5);
       descNote += ' — Aura Guard: contacto reducido 50%';
     }
 
@@ -172,11 +178,10 @@ export function calcMove(
     if (defenderSide.protected) {
       const contact = move.flags?.contact === 1;
       if (PIERCE_PROTECT.has(attacker.ability) && contact) {
-        min = Math.floor(min * 0.25);
-        max = Math.floor(max * 0.25);
+        scaleDmg(0.25);
         descNote = ` — Protección: 25% (${attacker.ability})`;
       } else {
-        min = 0; max = 0;
+        min = 0; max = 0; rolls = null;
         descNote = ' — bloqueado por Protección';
       }
     }
@@ -191,11 +196,14 @@ export function calcMove(
 
     if (max === 0) {
       const koChance = defenderSide.protected ? 'Protegido' : 'Inmune';
-      return { moveId, min: 0, max: 0, pctMin: 0, pctMax: 0, koChance, desc: safeDesc + descNote, hits: move.hits, multiHitOptions, defenderHpPct };
+      return { moveId, min: 0, max: 0, pctMin: 0, pctMax: 0, koChance, desc: safeDesc + descNote, hits: move.hits, multiHitOptions, defenderHpPct, maxHp: d.maxHP(), rolls: Array(16).fill(0) };
     }
 
     const maxHp = d.maxHP();
     const curHp = d.curHP();
+    if (!rolls) {
+      rolls = Array.from({ length: 16 }, (_, i) => Math.floor(min + ((max - min) * i) / 15));
+    }
     const pctMin = Math.round((min / maxHp) * 1000) / 10;
     const pctMax = Math.round((max / maxHp) * 1000) / 10;
 
@@ -204,7 +212,7 @@ export function calcMove(
     else if (max >= curHp) koChance = `${Math.round(((max - curHp + 1) / (max - min + 1)) * 100)}% OHKO`;
     else koChance = `${Math.ceil(curHp / max)}HKO`;
 
-    return { moveId, min, max, pctMin, pctMax, koChance, desc: safeDesc + descNote, hits: move.hits, multiHitOptions, defenderHpPct };
+    return { moveId, min, max, pctMin, pctMax, koChance, desc: safeDesc + descNote, hits: move.hits, multiHitOptions, defenderHpPct, maxHp, rolls };
   } catch {
     return null;
   }

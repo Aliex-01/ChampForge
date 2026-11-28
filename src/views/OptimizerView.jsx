@@ -68,6 +68,64 @@ function metaSpreadEvs(build) {
 }
 
 const ZERO_EVS = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+const ZERO_BOOSTS = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+const formatBoost = (n) => (n > 0 ? `+${n}` : String(n));
+const boostMult = (stage) => (stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage));
+
+// Elige la naturaleza competitiva óptima para potenciar `stat` (o reducir Spe en Trick Room).
+function pickBestNature(mon, stat, minusSpe = false) {
+  const sp = getSpecies(mon.speciesId);
+  const phys = (sp?.baseStats.atk ?? 0) >= (sp?.baseStats.spa ?? 0);
+  if (minusSpe) return phys ? 'Brave' : 'Quiet';
+  if (stat === 'spe') return phys ? 'Jolly' : 'Timid';
+  if (stat === 'atk') return 'Adamant';
+  if (stat === 'spa') return 'Modest';
+  if (stat === 'def') return phys ? 'Impish' : 'Bold';
+  if (stat === 'spd') return phys ? 'Careful' : 'Calm';
+  return 'Hardy';
+}
+
+// Normaliza el umbral de tiradas (1..16; compatible con objetivos guardados como '100' / '93.8').
+function normalizeRolls(v) {
+  if (v === '93.8') return 15;
+  if (v === '100' || v == null) return 16;
+  return Math.max(1, Math.min(16, Number(v) || 16));
+}
+
+const rollsPct = (n) => `${Math.round((n / 16) * 1000) / 10}%`;
+
+// Comprueba si sobrevive `hits` golpes en al menos `minRolls` de 16 tiradas.
+function passesDefense(r, hits, minRolls = 16) {
+  if (!r || !r.maxHp) return false;
+  if (r.max === 0) return true;
+  const req = normalizeRolls(minRolls);
+  const rolls = r.rolls ?? Array(16).fill(r.max);
+  if (hits === 1) return rolls[req - 1] < r.maxHp;
+  if (req === 16) return rolls[15] * 2 < r.maxHp;
+  let ok = 0;
+  for (let i = 0; i < 16; i++) {
+    for (let j = 0; j < 16; j++) {
+      if (rolls[i] + rolls[j] < r.maxHp) ok++;
+    }
+  }
+  return ok >= req * 16; // req/16 de 256 combinaciones
+}
+
+// Comprueba si consigue OHKO / 2HKO en al menos `minRolls` de 16 tiradas.
+function passesOffense(r, goal, minRolls = 16) {
+  if (!r || !r.maxHp) return false;
+  const req = normalizeRolls(minRolls);
+  const rolls = r.rolls ?? Array(16).fill(r.min);
+  if (goal === 'ohko') return rolls[16 - req] >= r.maxHp;
+  if (req === 16) return rolls[0] * 2 >= r.maxHp;
+  let ok = 0;
+  for (let i = 0; i < 16; i++) {
+    for (let j = 0; j < 16; j++) {
+      if (rolls[i] + rolls[j] >= r.maxHp) ok++;
+    }
+  }
+  return ok >= req * 16; // req/16 de 256 combinaciones
+}
 
 // Estado persistido en localStorage (recuerda el Pokémon elegido entre páginas).
 function usePersistedState(key, initial, override) {
@@ -157,11 +215,15 @@ function solveCombinedGoals(mon, goals) {
     } else if (g.type === 'defense') {
       const atkSp = getSpecies(g.atkId);
       if (!atkSp) continue;
-      const attacker = makeTarget(atkSp, g.atkEvs, g.atkNature, g.atkItem, g.atkAbility);
+      const attacker = {
+        ...makeTarget(atkSp, g.atkEvs, g.atkNature, g.atkItem, g.atkAbility),
+        boosts: g.atkBoosts ?? { ...ZERO_BOOSTS },
+        status: g.atkStatus ?? '',
+      };
       const entry = {
         ...g,
         attacker,
-        field: { ...FIELD, weather: g.weather || '', terrain: g.terrain || '', singleTarget: g.singleTarget },
+        field: { ...FIELD, weather: g.weather || '', terrain: g.terrain || '', singleTarget: g.singleTarget, crit: !!g.crit },
         atkSide: g.atkSide || SIDE,
         defSide: g.defSide || SIDE,
       };
@@ -177,10 +239,10 @@ function solveCombinedGoals(mon, goals) {
 
   if (physGoals.length > 0 || specGoals.length > 0) {
     const survivesAll = (list, hp, stat, val) => {
-      const defMon = { ...base, evs: { ...ZERO_EVS, hp, [stat]: val } };
       for (const g of list) {
+        const defMon = { ...base, evs: { ...ZERO_EVS, hp, [stat]: val }, boosts: g.defBoosts ?? { ...ZERO_BOOSTS } };
         const r = calcMove(g.attacker, defMon, g.moveId, g.field, g.atkSide, g.defSide);
-        if (!r || r.pctMax * g.hits >= 100) return false;
+        if (!passesDefense(r, g.hits, g.minRolls ?? g.rollMode ?? 16)) return false;
       }
       return true;
     };
@@ -230,10 +292,12 @@ const speedWith = (mon, spe, opts = {}) => {
   const sp = getSpecies(mon.speciesId);
   if (!sp) return 0;
   let v = calcAllStats(sp.baseStats, { ...mon.evs, spe }, mon.ivs, mon.nature, mon.level || 50, mon.evMode).spe;
+  if (opts.boost) v = Math.floor(v * boostMult(opts.boost));
   if (opts.weatherMult && opts.weatherMult > 1) v = Math.floor(v * opts.weatherMult);
   if (opts.unburden) v = Math.floor(v * 2);
   if (opts.scarf) v = Math.floor(v * 1.5);
   if (opts.tailwind) v = Math.floor(v * 2);
+  if (opts.paralyzed) v = Math.floor(v * (mon.ability === 'Quick Feet' ? 1.5 : 0.5));
   return v;
 };
 
@@ -296,6 +360,86 @@ function NumStepper({ value, onChange, max = 32 }) {
         onChange={(e) => set(parseInt(e.target.value, 10) || 0)}
       />
       <button type="button" className="px-2 flex items-center justify-center bg-poke-dark text-gray-400 hover:bg-poke-accent/40 transition-colors select-none" onClick={() => set(value + 1)}>+</button>
+    </div>
+  );
+}
+
+// Selector compacto de subida/bajada de estadística (−6 a +6) para el Optimizador.
+function StageStepper({ label, value, onChange, variant = 'pink' }) {
+  const set = (v) => onChange(Math.max(-6, Math.min(6, v)));
+  const active = value !== 0;
+  const borderCls = active
+    ? (variant === 'sky' ? 'border-sky-400/70' : 'border-poke-pink/70')
+    : 'border-poke-accent';
+  const valCls = value > 0 ? 'text-green-400' : value < 0 ? 'text-red-400' : 'text-gray-300';
+  return (
+    <div className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-poke-dark/50 border ${borderCls} transition-colors`}>
+      <span className="text-[11px] font-medium text-gray-300 truncate">{label}</span>
+      <div className="flex items-stretch rounded-md border border-poke-accent overflow-hidden shrink-0">
+        <button
+          type="button"
+          disabled={value <= -6}
+          className="px-2 py-0.5 bg-poke-dark text-gray-400 hover:bg-poke-accent/40 hover:text-white transition-colors select-none disabled:opacity-30"
+          onClick={() => set(value - 1)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          title={value !== 0 ? 'Reset (0)' : undefined}
+          onClick={() => value !== 0 && onChange(0)}
+          className={`w-9 bg-poke-dark text-center font-mono text-xs font-bold border-x border-poke-accent py-0.5 ${valCls} ${value !== 0 ? 'cursor-pointer hover:bg-poke-accent/30' : 'cursor-default'}`}
+        >
+          {formatBoost(value)}
+        </button>
+        <button
+          type="button"
+          disabled={value >= 6}
+          className="px-2 py-0.5 bg-poke-dark text-gray-400 hover:bg-poke-accent/40 hover:text-white transition-colors select-none disabled:opacity-30"
+          onClick={() => set(value + 1)}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Selector compacto de número de tiradas (1/16 a 16/16) con porcentaje en vivo.
+function RollsStepper({ label, value, onChange }) {
+  const set = (v) => onChange(Math.max(1, Math.min(16, v)));
+  const active = value < 16;
+  return (
+    <div className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg bg-poke-dark/50 border ${active ? 'border-poke-pink/70' : 'border-poke-accent'} transition-colors`}>
+      <span className="text-[11px] font-medium text-gray-300 truncate">
+        {label} <span className="font-mono text-gray-400">({rollsPct(value)})</span>
+      </span>
+      <div className="flex items-stretch rounded-md border border-poke-accent overflow-hidden shrink-0">
+        <button
+          type="button"
+          disabled={value <= 1}
+          className="px-2 py-0.5 bg-poke-dark text-gray-400 hover:bg-poke-accent/40 hover:text-white transition-colors select-none disabled:opacity-30"
+          onClick={() => set(value - 1)}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          title={active ? 'Reset (16/16)' : undefined}
+          onClick={() => active && onChange(16)}
+          className={`w-12 bg-poke-dark text-center font-mono text-xs font-bold border-x border-poke-accent py-0.5 ${active ? 'text-poke-pink cursor-pointer hover:bg-poke-accent/30' : 'text-gray-200 cursor-default'}`}
+        >
+          {value}/16
+        </button>
+        <button
+          type="button"
+          disabled={value >= 16}
+          className="px-2 py-0.5 bg-poke-dark text-gray-400 hover:bg-poke-accent/40 hover:text-white transition-colors select-none disabled:opacity-30"
+          onClick={() => set(value + 1)}
+        >
+          +
+        </button>
+      </div>
     </div>
   );
 }
@@ -403,7 +547,7 @@ export function OptimizerView({ data }) {
   };
 
   // Aplica un parche parcial de SP (desde Velocidad/Defensa/Ataque) o un reparto completo (desde Combinador).
-  const applySpToTeam = (patch, { replaceAll = false } = {}) => {
+  const applySpToTeam = (patch, { replaceAll = false, nature } = {}) => {
     if (!mon || realSlot < 0) return;
     const baseSp = replaceAll ? { ...ZERO_EVS } : getMonSp(mon);
     const nextSp = { ...baseSp, ...patch };
@@ -421,12 +565,13 @@ export function OptimizerView({ data }) {
     const nextEvs = targetMode === 'champions'
       ? nextSp
       : convertInvestment(nextSp, 'champions', 'traditional');
-    updatePokemon(realSlot, { evs: nextEvs });
+    updatePokemon(realSlot, nature ? { evs: nextEvs, nature } : { evs: nextEvs });
     const rem = MAX_TOTAL_STAT_POINTS - total;
+    const natNote = nature ? ` · ${localizeName('natures', nature, lang)}` : '';
     setToastMsg(
       lang === 'en'
-        ? `Applied to ${mon.speciesName} (${total}/66 SP · ${rem} left)`
-        : `Aplicado a ${mon.speciesName} (${total}/66 SP · ${rem} libres)`
+        ? `Applied to ${mon.speciesName}${natNote} (${total}/66 SP · ${rem} left)`
+        : `Aplicado a ${mon.speciesName}${natNote} (${total}/66 SP · ${rem} libres)`
     );
   };
 
@@ -520,7 +665,7 @@ export function OptimizerView({ data }) {
           mon={mon}
           t={t}
           lang={lang}
-          onApply={(patch) => applySpToTeam(patch)}
+          onApply={(patch, opts) => applySpToTeam(patch, opts)}
           onAddGoal={addGoal}
         />
       )}
@@ -530,7 +675,7 @@ export function OptimizerView({ data }) {
           mon={mon}
           t={t}
           lang={lang}
-          onApply={(patch) => applySpToTeam(patch)}
+          onApply={(patch, opts) => applySpToTeam(patch, opts)}
           onAddGoal={addGoal}
         />
       )}
@@ -540,7 +685,7 @@ export function OptimizerView({ data }) {
           mon={mon}
           t={t}
           lang={lang}
-          onApply={(patch) => applySpToTeam(patch)}
+          onApply={(patch, opts) => applySpToTeam(patch, opts)}
           onAddGoal={addGoal}
         />
       )}
@@ -568,12 +713,17 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
   const [targetId, setTargetId] = usePersistedState('optimizer-speed-target', '');
   const target = targetId ? getSpecies(targetId) ?? null : null;
   const [preset, setPreset] = useState('maxpos');
+  const [speedMode, setSpeedMode] = useState('faster');
   const [myTailwind, setMyTailwind] = useState(false);
   const [myScarf, setMyScarf] = useState(mon.item === 'Choice Scarf');
   const [myUnburden, setMyUnburden] = useState(false);
+  const [myParalyzed, setMyParalyzed] = useState(false);
+  const [mySpeBoost, setMySpeBoost] = useState(0);
   const [tgtTailwind, setTgtTailwind] = useState(false);
   const [tgtScarf, setTgtScarf] = useState(false);
   const [tgtUnburden, setTgtUnburden] = useState(false);
+  const [tgtParalyzed, setTgtParalyzed] = useState(false);
+  const [tgtSpeBoost, setTgtSpeBoost] = useState(0);
   const [weather, setWeather] = useState('');
   const [builds, setBuilds] = useState(null);
   useEffect(() => { loadMetaBuilds().then(setBuilds); }, []);
@@ -599,50 +749,81 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
     }
     const tgtMon = makeTarget(target, evs, nat);
     const tgtSpeed = speedWith(tgtMon, evs.spe, {
+      boost: tgtSpeBoost,
       tailwind: tgtTailwind,
       scarf: tgtScarfEff,
       unburden: tgtUnburdenEff,
+      paralyzed: tgtParalyzed,
       weatherMult: weatherSpeedMult(target.abilities, weather),
     });
     const me = teamToCalc(mon);
     const myWeather = weatherSpeedMult([mon.ability], weather);
-    const mine = (sp) => speedWith(me, sp, {
+    const myOpts = {
+      boost: mySpeBoost,
       tailwind: myTailwind,
       scarf: myScarf,
       unburden: myUnburdenEff,
+      paralyzed: myParalyzed,
       weatherMult: myWeather,
-    });
-    // Sugerencia de naturaleza +Spe si actualmente no potencia Velocidad.
+    };
+    const mine = (sp) => speedWith(me, sp, myOpts);
+
+    if (speedMode === 'slower') {
+      // Modo Trick Room: comprueba si quedas por debajo del rival y hasta cuántos SP puedes invertir sin pasarlo.
+      const myZero = mine(0);
+      if (myZero < tgtSpeed) {
+        let maxSp = 0;
+        for (let sp = 1; sp <= 32; sp++) {
+          if (mine(sp) < tgtSpeed) maxSp = sp;
+          else break;
+        }
+        return { ok: true, mode: 'slower', sp: 0, maxSp, mySpeed: myZero, tgtSpeed, natHint: null };
+      }
+      let natHint = null;
+      if (getNatureMod(mon.nature, 'spe') >= 0) {
+        const altNat = pickBestNature(mon, 'spe', true);
+        const vMinus = speedWith({ ...me, nature: altNat }, 0, myOpts);
+        if (vMinus < tgtSpeed) natHint = { nature: altNat, label: '−Spe', sp: 0, speed: vMinus, saved: null };
+      }
+      return { ok: false, mode: 'slower', tgtSpeed, mySpeed: myZero, natHint };
+    }
+
+    // Modo Más rápido: busca los SP mínimos para superar al rival.
     let altSpeSp = null;
+    const altNat = pickBestNature(mon, 'spe');
     if (getNatureMod(mon.nature, 'spe') <= 0) {
-      const mePlus = { ...me, nature: NAT.spe };
+      const mePlus = { ...me, nature: altNat };
       for (let sp = 0; sp <= 32; sp++) {
-        const v = speedWith(mePlus, sp, { tailwind: myTailwind, scarf: myScarf, unburden: myUnburdenEff, weatherMult: myWeather });
-        if (v > tgtSpeed) { altSpeSp = sp; break; }
+        if (speedWith(mePlus, sp, myOpts) > tgtSpeed) { altSpeSp = sp; break; }
       }
     }
     for (let sp = 0; sp <= 32; sp++) {
       if (mine(sp) > tgtSpeed) {
-        const natHint = altSpeSp !== null && altSpeSp < sp ? { sp: altSpeSp, saved: sp - altSpeSp } : null;
-        return { ok: true, sp, mySpeed: mine(sp), tgtSpeed, natHint };
+        const natHint = altSpeSp !== null && altSpeSp < sp ? { nature: altNat, label: '+Spe', sp: altSpeSp, saved: sp - altSpeSp } : null;
+        return { ok: true, mode: 'faster', sp, mySpeed: mine(sp), tgtSpeed, natHint };
       }
     }
-    const natHint = altSpeSp !== null ? { sp: altSpeSp, saved: null } : null;
-    return { ok: false, tgtSpeed, mySpeed: mine(32), natHint };
-  }, [target, preset, tgtTailwind, tgtScarf, tgtUnburdenEff, myTailwind, myScarf, myUnburdenEff, weather, metaBuild, mon]);
+    const natHint = altSpeSp !== null ? { nature: altNat, label: '+Spe', sp: altSpeSp, saved: null } : null;
+    return { ok: false, mode: 'faster', tgtSpeed, mySpeed: mine(32), natHint };
+  }, [target, preset, speedMode, tgtTailwind, tgtScarf, tgtUnburdenEff, tgtParalyzed, tgtSpeBoost, myTailwind, myScarf, myUnburdenEff, myParalyzed, mySpeBoost, weather, metaBuild, mon]);
 
   const handleAddSpeedGoal = () => {
     if (!calc?.ok || !target) return;
     const mods = [];
+    if (speedMode === 'slower') mods.push('Más lento (TR)');
     if (preset === 'meta') mods.push('Meta');
     else if (preset === 'maxpos') mods.push('Máx +nat');
     else if (preset === 'maxneu') mods.push('Máx');
     else mods.push('0 Spe');
+    if (mySpeBoost) mods.push(`${formatBoost(mySpeBoost)} Spe tuyo`);
     if (myTailwind) mods.push('TW tuyo');
     if (myScarf) mods.push('Scarf tuyo');
+    if (myParalyzed) mods.push('Par. tuyo');
     if (myUnburdenEff) mods.push(`${localizeName('abilities', 'Unburden', lang)} tuyo`);
+    if (tgtSpeBoost) mods.push(`${formatBoost(tgtSpeBoost)} Spe rival`);
     if (tgtTailwind) mods.push('TW rival');
     if (tgtScarf) mods.push('Scarf rival');
+    if (tgtParalyzed) mods.push('Par. rival');
     if (tgtUnburdenEff) mods.push(`${localizeName('abilities', 'Unburden', lang)} rival`);
     if (weather) mods.push(weather);
     onAddGoal({
@@ -662,12 +843,14 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
   const myCurSpeed = useMemo(() => {
     const me = teamToCalc(mon);
     return speedWith(me, myCurSpeSp, {
+      boost: mySpeBoost,
       tailwind: myTailwind,
       scarf: myScarf,
       unburden: myUnburdenEff,
+      paralyzed: myParalyzed,
       weatherMult: weatherSpeedMult([mon.ability], weather),
     });
-  }, [mon, myCurSpeSp, myTailwind, myScarf, myUnburdenEff, weather]);
+  }, [mon, myCurSpeSp, mySpeBoost, myTailwind, myScarf, myUnburdenEff, myParalyzed, weather]);
   const maxBar = calc ? Math.max(calc.mySpeed, calc.tgtSpeed, 1) * 1.08 : 1;
   const myPct = calc ? Math.min(100, Math.round((calc.mySpeed / maxBar) * 100)) : 0;
   const tgtPct = calc ? Math.min(100, Math.round((calc.tgtSpeed / maxBar) * 100)) : 0;
@@ -699,8 +882,8 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
               </div>
             </div>
             <div className="shrink-0 text-right pl-2 border-l border-poke-accent/40">
-              <div className="font-mono text-2xl font-extrabold text-white leading-none">{myCurSpeed}</div>
-              <div className="text-[10px] uppercase tracking-wide text-gray-400 mt-1">Spe</div>
+              <div className={`font-mono text-2xl font-extrabold leading-none ${mySpeBoost > 0 ? 'text-green-400' : mySpeBoost < 0 ? 'text-red-400' : 'text-white'}`}>{myCurSpeed}</div>
+              <div className="text-[10px] uppercase tracking-wide text-gray-400 mt-1">Spe{mySpeBoost ? ` (${formatBoost(mySpeBoost)})` : ''}</div>
               {mySpecies && (
                 <div className="text-[10px] font-mono text-gray-400 mt-1">
                   Base {mySpecies.baseStats.spe}{myNatSpe > 0 ? ' · +Spe' : myNatSpe < 0 ? ' · −Spe' : ''}
@@ -708,14 +891,26 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
               )}
             </div>
           </div>
-          <div className={`grid gap-2 ${hasMyUnburden ? 'grid-cols-3' : 'grid-cols-2'}`}>
-            <ToggleChip active={myTailwind} onClick={() => setMyTailwind((v) => !v)} className="w-full text-xs">Tailwind ×2</ToggleChip>
-            <ToggleChip active={myScarf} onClick={() => setMyScarf((v) => !v)} className="w-full text-xs">Scarf ×1.5</ToggleChip>
-            {hasMyUnburden && (
-              <ToggleChip active={myUnburden} onClick={() => setMyUnburden((v) => !v)} className="w-full text-xs">
-                {localizeName('abilities', 'Unburden', lang)} ×2
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <ToggleChip active={speedMode === 'faster'} onClick={() => setSpeedMode('faster')} className="w-full text-xs">
+                {t('Más rápido')}
               </ToggleChip>
-            )}
+              <ToggleChip active={speedMode === 'slower'} onClick={() => setSpeedMode('slower')} className="w-full text-xs">
+                {t('Más lento (TR)')}
+              </ToggleChip>
+            </div>
+            <div className={`grid gap-2 ${hasMyUnburden ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+              <ToggleChip active={myTailwind} onClick={() => setMyTailwind((v) => !v)} className="w-full text-xs px-2">Tailwind ×2</ToggleChip>
+              <ToggleChip active={myScarf} onClick={() => setMyScarf((v) => !v)} className="w-full text-xs px-2">Scarf ×1.5</ToggleChip>
+              <ToggleChip active={myParalyzed} onClick={() => setMyParalyzed((v) => !v)} className="w-full text-xs px-2">{t('Paralizado')}</ToggleChip>
+              {hasMyUnburden && (
+                <ToggleChip active={myUnburden} onClick={() => setMyUnburden((v) => !v)} className="w-full text-xs px-2">
+                  {localizeName('abilities', 'Unburden', lang)} ×2
+                </ToggleChip>
+              )}
+            </div>
+            <StageStepper label={`${t('Subida/Bajada')} Spe`} value={mySpeBoost} onChange={setMySpeBoost} />
           </div>
         </div>
 
@@ -755,15 +950,17 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
             render={(p) => p === 'meta' ? `${t('Spread del meta')} (${metaSpreadEvs(metaBuild)})` : t(p === 'maxpos' ? 'Máx velocidad (+nat)' : p === 'maxneu' ? 'Máx velocidad (neutra)' : 'Sin invertir (0)')}
             onChange={(p) => setPreset(p)}
           />
-          <div className={`grid gap-2 ${hasTgtUnburden ? 'grid-cols-3' : 'grid-cols-2'}`}>
-            <ToggleChip variant="sky" active={tgtTailwind} onClick={() => setTgtTailwind((v) => !v)} className="w-full text-xs">Tailwind ×2</ToggleChip>
-            <ToggleChip variant="sky" active={tgtScarf} onClick={() => setTgtScarf((v) => !v)} className="w-full text-xs">Scarf ×1.5</ToggleChip>
+          <div className={`grid gap-2 ${hasTgtUnburden ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
+            <ToggleChip variant="sky" active={tgtTailwind} onClick={() => setTgtTailwind((v) => !v)} className="w-full text-xs px-2">Tailwind ×2</ToggleChip>
+            <ToggleChip variant="sky" active={tgtScarf} onClick={() => setTgtScarf((v) => !v)} className="w-full text-xs px-2">Scarf ×1.5</ToggleChip>
+            <ToggleChip variant="sky" active={tgtParalyzed} onClick={() => setTgtParalyzed((v) => !v)} className="w-full text-xs px-2">{t('Paralizado')}</ToggleChip>
             {hasTgtUnburden && (
-              <ToggleChip variant="sky" active={tgtUnburden} onClick={() => setTgtUnburden((v) => !v)} className="w-full text-xs">
+              <ToggleChip variant="sky" active={tgtUnburden} onClick={() => setTgtUnburden((v) => !v)} className="w-full text-xs px-2">
                 {localizeName('abilities', 'Unburden', lang)} ×2
               </ToggleChip>
             )}
           </div>
+          <StageStepper variant="sky" label={`${t('Subida/Bajada')} Spe`} value={tgtSpeBoost} onChange={setTgtSpeBoost} />
         </div>
       </div>
 
@@ -798,7 +995,11 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="text-gray-200 truncate">
                   <strong className="text-white">{mon.speciesName}</strong>{' '}
-                  <span className="text-gray-400">({calc.ok ? `${calc.sp} SP` : '32 SP máx'})</span>
+                  <span className="text-gray-400">
+                    {calc.mode === 'slower'
+                      ? (calc.ok ? `(0 SP · ${t('máx sin pasar')}: ${calc.maxSp} SP)` : '(0 SP)')
+                      : `(${calc.ok ? `${calc.sp} SP` : '32 SP máx'})`}
+                  </span>
                 </span>
                 <span className={`font-mono font-bold ${calc.ok ? 'text-green-400' : 'text-red-400'}`}>
                   {calc.mySpeed} Spe
@@ -824,13 +1025,21 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
               </div>
             </div>
             {calc.natHint && (
-              <div className="text-[11px] text-amber-300/90 pt-0.5 inline-flex items-center gap-1">
+              <div className="text-[11px] text-amber-300/90 pt-0.5 flex flex-wrap items-center gap-1.5">
                 <Icon name="bulb" className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  {t('Con naturaleza')} <strong className="font-mono">+Spe</strong>:{' '}
-                  <strong className="font-mono">{calc.natHint.sp} SP</strong>
-                  {calc.natHint.saved != null && ` (${t('ahorras')} ${calc.natHint.saved} SP)`}
+                  {t('Con naturaleza')} <strong className="font-mono">{localizeName('natures', calc.natHint.nature, lang)} ({calc.natHint.label})</strong>:{' '}
+                  {calc.mode === 'slower'
+                    ? <strong className="font-mono">{calc.natHint.speed} Spe</strong>
+                    : <><strong className="font-mono">{calc.natHint.sp} SP</strong>{calc.natHint.saved != null && ` (${t('ahorras')} ${calc.natHint.saved} SP)`}</>}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => onApply({ spe: calc.natHint.sp }, { nature: calc.natHint.nature })}
+                  className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-400/15 border border-amber-400/40 text-amber-200 hover:bg-amber-400/25 transition-colors"
+                >
+                  {t('Aplicar nat. + SP')}
+                </button>
               </div>
             )}
           </div>
@@ -854,7 +1063,9 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
             </div>
           ) : (
             <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-red-500/15 border border-red-500/35 text-red-300">
-              {t('Faltan')} {calc.tgtSpeed - calc.mySpeed + 1} pts
+              {calc.mode === 'slower'
+                ? `${t('Sobran')} ${calc.mySpeed - calc.tgtSpeed + 1} pts`
+                : `${t('Faltan')} ${calc.tgtSpeed - calc.mySpeed + 1} pts`}
             </span>
           )}
         </div>
@@ -872,18 +1083,24 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
   const [atkInvest, setAtkInvest] = useState('max');
   const [atkNatureFav, setAtkNatureFav] = useState(true);
   const [hits, setHits] = useState(1);
+  const [minRolls, setMinRolls] = useState(16);
   const [builds, setBuilds] = useState(null);
   useEffect(() => { loadMetaBuilds().then(setBuilds); }, []);
   const [hpMin, setHpMin] = useState(0);
   const [defMin, setDefMin] = useState(0);
   const [spdMin, setSpdMin] = useState(0);
+  const [myDefBoost, setMyDefBoost] = useState(0);
+  const [atkBoost, setAtkBoost] = useState(0);
+  const [atkBurned, setAtkBurned] = useState(false);
   const [atkAbility, setAtkAbility] = usePersistedState('optimizer-def-ability', '');
   const [weather, setWeather] = useState('');
   const [terrain, setTerrain] = useState('');
   const [myReflect, setMyReflect] = useState(false);
   const [myLightScreen, setMyLightScreen] = useState(false);
   const [myAuroraVeil, setMyAuroraVeil] = useState(false);
+  const [myFriendGuard, setMyFriendGuard] = useState(false);
   const [rivalHH, setRivalHH] = useState(false);
+  const [isCrit, setIsCrit] = useState(false);
   // Objetivo del ataque: único (sin reducción) o área/doble (×0.75 para movimientos de área).
   const [singleTarget, setSingleTarget] = usePersistedState('optimizer-def-single', true);
   // Habilidad efectiva del atacante (la elegida si es válida; si no, la primera).
@@ -931,11 +1148,15 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
     let aEvs = atkInvest === 'max' ? { ...ZERO_EVS, [atkStat]: 32 } : { ...ZERO_EVS };
     let aNat = atkNatureFav ? (atkStat === 'atk' ? NAT.atk : NAT.spa) : NAT.neutral;
     if (atkInvest === 'meta' && metaBuild?.spreads?.[0]) { aEvs = parseSpread(metaBuild.spreads[0].evs); aNat = metaBuild.spreads[0].nature; }
-    const attacker = makeTarget(atk, aEvs, aNat, atkItemEff, atkAbilityEff);
-    const field = { ...FIELD, weather, terrain, singleTarget };
+    const attacker = {
+      ...makeTarget(atk, aEvs, aNat, atkItemEff, atkAbilityEff),
+      boosts: { ...ZERO_BOOSTS, [atkStat]: atkBoost },
+      status: atkBurned ? 'brn' : '',
+    };
+    const field = { ...FIELD, weather, terrain, singleTarget, crit: isCrit };
     const atkSide = { ...SIDE, helpingHand: rivalHH };
-    const defSide = { ...SIDE, reflect: myReflect, lightScreen: myLightScreen, auroraVeil: myAuroraVeil };
-    const base = teamToCalc(mon);
+    const defSide = { ...SIDE, reflect: myReflect, lightScreen: myLightScreen, auroraVeil: myAuroraVeil, friendGuard: myFriendGuard };
+    const base = { ...teamToCalc(mon), boosts: { ...ZERO_BOOSTS, [defStat]: myDefBoost } };
     const otherStat = defStat === 'def' ? 'spd' : 'def';
     const otherMin = defStat === 'def' ? spdMin : defMin;
     const relMin = defStat === 'def' ? defMin : spdMin;
@@ -946,7 +1167,7 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
           const dv = total - hp;
           if (dv > 32 || dv < relMin) continue;
           const r = calcMove(attacker, { ...monBase, evs: evsFor(hp, dv) }, moveId, field, atkSide, defSide);
-          if (r && r.pctMax * hits < 100) {
+          if (passesDefense(r, hits, minRolls)) {
             return { ok: true, hp, dv, total, pct: r.pctMax * hits };
           }
         }
@@ -958,16 +1179,18 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
     const res = solveFor(base);
     let natHint = null;
     if (getNatureMod(mon.nature, defStat) <= 0) {
-      const altNat = defStat === 'def' ? NAT.def : NAT.spd;
+      const altNat = pickBestNature(mon, defStat);
       const alt = solveFor({ ...base, nature: altNat });
       if (alt.ok && (!res.ok || alt.total < res.total)) {
-        natHint = { hp: alt.hp, dv: alt.dv, total: alt.total, saved: res.ok ? res.total - alt.total : null };
+        natHint = { nature: altNat, hp: alt.hp, dv: alt.dv, total: alt.total, saved: res.ok ? res.total - alt.total : null };
       }
     }
     return { ...res, aEvs, aNat, atkSide, defSide, natHint };
-  }, [atk, moveId, move, defStat, hits, hpMin, defMin, spdMin, atkItemEff, atkInvest, atkNatureFav, atkAbilityEff, singleTarget, weather, terrain, myReflect, myLightScreen, myAuroraVeil, rivalHH, metaBuild, mon]);
+  }, [atk, moveId, move, defStat, hits, minRolls, hpMin, defMin, spdMin, myDefBoost, atkBoost, atkBurned, atkItemEff, atkInvest, atkNatureFav, atkAbilityEff, singleTarget, weather, terrain, myReflect, myLightScreen, myAuroraVeil, myFriendGuard, rivalHH, isCrit, metaBuild, mon]);
 
   const defLabel = defStat === 'def' ? 'Def' : 'SpD';
+  const defBoostLabel = move ? defLabel : 'Def/SpD';
+  const atkBoostLabel = move ? (move.category === 'Physical' ? 'Atk' : 'SpA') : 'Atk/SpA';
   const mySpecies = getSpecies(mon.speciesId);
   const myStats = useMemo(() => {
     if (!mySpecies) return null;
@@ -976,19 +1199,27 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
 
   const handleAddDefGoal = () => {
     if (!calc?.ok || !atk || !move) return;
+    const atkStat = move.category === 'Physical' ? 'atk' : 'spa';
+    const atkLbl = atkStat === 'atk' ? 'Atk' : 'SpA';
     const mods = [];
     mods.push(hits === 1 ? '1 golpe' : '2 golpes');
+    if (minRolls < 16) mods.push(`${minRolls}/16 (${rollsPct(minRolls)})`);
     if (!singleTarget) mods.push('Área');
     if (atkInvest === 'meta') mods.push('Meta');
     else if (atkInvest === 'max') mods.push(atkNatureFav ? 'Máx +nat' : 'Máx');
     else mods.push('0 SP');
+    if (atkBoost) mods.push(`${formatBoost(atkBoost)} ${atkLbl} rival`);
+    if (atkBurned) mods.push('Quemado');
+    if (myDefBoost) mods.push(`${formatBoost(myDefBoost)} ${defLabel} tuyo`);
     if (atkItemEff) mods.push(atkItemEff);
     if (weather) mods.push(weather);
     if (terrain) mods.push(terrain);
     if (myReflect) mods.push('Reflejo');
     if (myLightScreen) mods.push('P. Luz');
     if (myAuroraVeil) mods.push('Velo Aurora');
+    if (myFriendGuard) mods.push('Compiescolta');
     if (rivalHH) mods.push('Refuerzo');
+    if (isCrit) mods.push('Crítico');
     onAddGoal({
       type: 'defense',
       atkId: atk.id,
@@ -997,7 +1228,9 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
       moveName: data.moveNames?.[moveId] ?? moveId,
       category: move.category,
       hits,
+      minRolls,
       singleTarget,
+      crit: isCrit,
       weather,
       terrain,
       atkSide: calc.atkSide,
@@ -1006,6 +1239,9 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
       atkNature: calc.aNat,
       atkItem: atkItemEff,
       atkAbility: atkAbilityEff,
+      atkStatus: atkBurned ? 'brn' : '',
+      atkBoosts: { ...ZERO_BOOSTS, [atkStat]: atkBoost },
+      defBoosts: { ...ZERO_BOOSTS, [defStat]: myDefBoost },
       detail: mods.join(' · '),
     });
   };
@@ -1042,8 +1278,18 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
             {myStats && (
               <div className="shrink-0 flex flex-col gap-1 pl-2.5 border-l border-poke-accent/40 text-right font-mono text-xs">
                 <div><span className="text-gray-400">HP</span> <strong className="text-white">{myStats.hp}</strong></div>
-                <div><span className="text-gray-400">Def</span> <strong className="text-white">{myStats.def}</strong></div>
-                <div><span className="text-gray-400">SpD</span> <strong className="text-white">{myStats.spd}</strong></div>
+                <div>
+                  <span className="text-gray-400">Def</span>{' '}
+                  <strong className={move && defStat === 'def' && myDefBoost > 0 ? 'text-green-400' : move && defStat === 'def' && myDefBoost < 0 ? 'text-red-400' : 'text-white'}>
+                    {move && defStat === 'def' && myDefBoost ? Math.floor(myStats.def * boostMult(myDefBoost)) : myStats.def}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-gray-400">SpD</span>{' '}
+                  <strong className={move && defStat === 'spd' && myDefBoost > 0 ? 'text-green-400' : move && defStat === 'spd' && myDefBoost < 0 ? 'text-red-400' : 'text-white'}>
+                    {move && defStat === 'spd' && myDefBoost ? Math.floor(myStats.spd * boostMult(myDefBoost)) : myStats.spd}
+                  </strong>
+                </div>
               </div>
             )}
           </div>
@@ -1057,6 +1303,7 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
                 {t('Aguantar 2 golpes')}
               </ToggleChip>
             </div>
+            <RollsStepper label={t('Tiradas')} value={minRolls} onChange={setMinRolls} />
             <div>
               <div className="text-[11px] text-gray-400 uppercase mb-1 flex items-center gap-1.5">
                 {t('Mínimos')} (SP)
@@ -1072,6 +1319,7 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
                 <label className="text-[11px] text-gray-400 text-center">SpD<NumStepper value={spdMin} onChange={setSpdMin} /></label>
               </div>
             </div>
+            <StageStepper label={`${t('Subida/Bajada')} ${defBoostLabel}`} value={myDefBoost} onChange={setMyDefBoost} />
           </div>
         </div>
 
@@ -1139,6 +1387,14 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               />
             )}
           </div>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0">
+              <StageStepper variant="sky" label={`${t('Subida/Bajada')} ${atkBoostLabel}`} value={atkBoost} onChange={setAtkBoost} />
+            </div>
+            <ToggleChip variant="sky" active={atkBurned} onClick={() => setAtkBurned((v) => !v)} className="text-xs shrink-0">
+              {t('Quemado')}
+            </ToggleChip>
+          </div>
         </div>
       </div>
 
@@ -1160,8 +1416,14 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
             <ToggleChip active={myAuroraVeil} onClick={() => setMyAuroraVeil((v) => !v)} className="text-xs px-2.5 py-1">
               {t('Velo Aurora')}
             </ToggleChip>
+            <ToggleChip active={myFriendGuard} onClick={() => setMyFriendGuard((v) => !v)} className="text-xs px-2.5 py-1">
+              {t('Compiescolta')}
+            </ToggleChip>
             <ToggleChip variant="sky" active={rivalHH} onClick={() => setRivalHH((v) => !v)} className="text-xs px-2.5 py-1">
               {t('Refuerzo')} ({t('rival')})
+            </ToggleChip>
+            <ToggleChip variant="sky" active={isCrit} onClick={() => setIsCrit((v) => !v)} className="text-xs px-2.5 py-1">
+              {t('Crítico')} ({t('rival')})
             </ToggleChip>
           </>
         }
@@ -1203,13 +1465,20 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               </span>
             </div>
             {calc.natHint && (
-              <div className="text-[11px] text-amber-300/90 mt-1 inline-flex items-center gap-1">
+              <div className="text-[11px] text-amber-300/90 mt-1 flex flex-wrap items-center gap-1.5">
                 <Icon name="bulb" className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  {t('Con naturaleza')} <strong className="font-mono">+{defLabel}</strong>:{' '}
+                  {t('Con naturaleza')} <strong className="font-mono">{localizeName('natures', calc.natHint.nature, lang)} (+{defLabel})</strong>:{' '}
                   <strong className="font-mono">HP {calc.natHint.hp} / {defLabel} {calc.natHint.dv}</strong> ({calc.natHint.total} SP
                   {calc.natHint.saved != null ? ` · ${t('ahorras')} ${calc.natHint.saved} SP` : ''})
                 </span>
+                <button
+                  type="button"
+                  onClick={() => onApply({ hp: calc.natHint.hp, [defStat]: calc.natHint.dv }, { nature: calc.natHint.nature })}
+                  className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-400/15 border border-amber-400/40 text-amber-200 hover:bg-amber-400/25 transition-colors"
+                >
+                  {t('Aplicar nat. + SP')}
+                </button>
               </div>
             )}
           </div>
@@ -1247,14 +1516,20 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
   const [defNatureFav, setDefNatureFav] = useState(false);
   const [defItem, setDefItem] = usePersistedState('optimizer-off-item', '');
   const [defAbility, setDefAbility] = usePersistedState('optimizer-off-ability', '');
+  const [myAtkBoost, setMyAtkBoost] = useState(0);
+  const [myBurned, setMyBurned] = useState(false);
+  const [defBoost, setDefBoost] = useState(0);
   const [singleTarget, setSingleTarget] = usePersistedState('optimizer-off-single', true);
   const [weather, setWeather] = useState('');
   const [terrain, setTerrain] = useState('');
   const [myHH, setMyHH] = useState(false);
+  const [isCrit, setIsCrit] = useState(false);
   const [rivalReflect, setRivalReflect] = useState(false);
   const [rivalLightScreen, setRivalLightScreen] = useState(false);
   const [rivalAuroraVeil, setRivalAuroraVeil] = useState(false);
+  const [rivalFriendGuard, setRivalFriendGuard] = useState(false);
   const [goal, setGoal] = useState('ohko');
+  const [minRolls, setMinRolls] = useState(16);
   const [builds, setBuilds] = useState(null);
   useEffect(() => { loadMetaBuilds().then(setBuilds); }, []);
 
@@ -1296,18 +1571,21 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
     } else if (defNatureFav) {
       dNature = atkStat === 'atk' ? 'Bold' : 'Calm'; // sube la defensa relevante (+Def o +SpD)
     }
-    const def = makeTarget(target, dEvs, dNature, offItem, defAbilityEff);
-    const field = { ...FIELD, weather, terrain, singleTarget };
+    const defStat = move.category === 'Physical' ? 'def' : 'spd';
+    const def = {
+      ...makeTarget(target, dEvs, dNature, offItem, defAbilityEff),
+      boosts: { ...ZERO_BOOSTS, [defStat]: defBoost },
+    };
+    const field = { ...FIELD, weather, terrain, singleTarget, crit: isCrit };
     const atkSide = { ...SIDE, helpingHand: myHH };
-    const defSide = { ...SIDE, reflect: rivalReflect, lightScreen: rivalLightScreen, auroraVeil: rivalAuroraVeil };
-    const base = teamToCalc(mon);
-    const need = goal === 'ohko' ? 100 : 50; // pctMin garantizado
+    const defSide = { ...SIDE, reflect: rivalReflect, lightScreen: rivalLightScreen, auroraVeil: rivalAuroraVeil, friendGuard: rivalFriendGuard };
+    const base = { ...teamToCalc(mon), boosts: { ...ZERO_BOOSTS, [atkStat]: myAtkBoost }, status: myBurned ? 'brn' : '' };
 
     const solveFor = (monBase) => {
       for (let sp = 0; sp <= 32; sp++) {
         const me = { ...monBase, evs: { ...monBase.evs, [atkStat]: sp } };
         const r = calcMove(me, def, activeMoveId, field, atkSide, defSide);
-        if (r && r.pctMin >= need) return { ok: true, sp, pctMin: r.pctMin, pctMax: r.pctMax };
+        if (passesOffense(r, goal, minRolls)) return { ok: true, sp, pctMin: r.pctMin, pctMax: r.pctMax };
       }
       const best = calcMove({ ...monBase, evs: { ...monBase.evs, [atkStat]: 32 } }, def, activeMoveId, field, atkSide, defSide);
       return { ok: false, pctMin: best?.pctMin ?? 0, pctMax: best?.pctMax ?? 0 };
@@ -1316,15 +1594,18 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
     const res = solveFor(base);
     let natHint = null;
     if (getNatureMod(mon.nature, atkStat) <= 0) {
-      const altNat = atkStat === 'atk' ? NAT.atk : NAT.spa;
+      const altNat = pickBestNature(mon, atkStat);
       const alt = solveFor({ ...base, nature: altNat });
       if (alt.ok && (!res.ok || alt.sp < res.sp)) {
-        natHint = { sp: alt.sp, saved: res.ok ? res.sp - alt.sp : null };
+        natHint = { nature: altNat, sp: alt.sp, saved: res.ok ? res.sp - alt.sp : null };
       }
     }
     return { ...res, atkStat, natHint };
-  }, [target, activeMoveId, move, bulk, goal, defNatureFav, offItem, defAbilityEff, singleTarget, weather, terrain, myHH, rivalReflect, rivalLightScreen, rivalAuroraVeil, metaBuild, mon]);
+  }, [target, activeMoveId, move, bulk, goal, minRolls, defNatureFav, offItem, defAbilityEff, myAtkBoost, myBurned, defBoost, singleTarget, weather, terrain, myHH, isCrit, rivalReflect, rivalLightScreen, rivalAuroraVeil, rivalFriendGuard, metaBuild, mon]);
 
+  const offAtkStat = move?.category === 'Physical' ? 'atk' : 'spa';
+  const offAtkLabel = move ? (move.category === 'Physical' ? 'Atk' : 'SpA') : 'Atk/SpA';
+  const offDefLabel = move ? (move.category === 'Physical' ? 'Def' : 'SpD') : 'Def/SpD';
   const mySpecies = getSpecies(mon.speciesId);
   const myStats = useMemo(() => {
     if (!mySpecies) return null;
@@ -1340,15 +1621,21 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
       : bulk === 'spd' ? 'SpD máx'
       : bulk === 'hpdef' ? 'HP/Def máx' : 'HP/SpD máx';
     const mods = [goal.toUpperCase(), bulkLabel];
+    if (minRolls < 16) mods.push(`${minRolls}/16 (${rollsPct(minRolls)})`);
     if (!singleTarget) mods.push('Área');
     if (defNatureFav && bulk !== 'meta') mods.push('+nat');
+    if (myAtkBoost) mods.push(`${formatBoost(myAtkBoost)} ${offAtkLabel} tuyo`);
+    if (myBurned) mods.push('Quemado');
+    if (defBoost) mods.push(`${formatBoost(defBoost)} ${offDefLabel} rival`);
     if (offItem) mods.push(offItem);
     if (weather) mods.push(weather);
     if (terrain) mods.push(terrain);
     if (myHH) mods.push('Refuerzo');
+    if (isCrit) mods.push('Crítico');
     if (rivalReflect) mods.push('Reflejo rival');
     if (rivalLightScreen) mods.push('P. Luz rival');
     if (rivalAuroraVeil) mods.push('Velo Aurora rival');
+    if (rivalFriendGuard) mods.push('Compiescolta rival');
     onAddGoal({
       type: 'offense',
       targetId: target.id,
@@ -1397,8 +1684,18 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
             </div>
             {myStats && (
               <div className="shrink-0 flex flex-col gap-1 pl-2.5 border-l border-poke-accent/40 text-right font-mono text-xs">
-                <div><span className="text-gray-400">Atk</span> <strong className="text-white">{myStats.atk}</strong></div>
-                <div><span className="text-gray-400">SpA</span> <strong className="text-white">{myStats.spa}</strong></div>
+                <div>
+                  <span className="text-gray-400">Atk</span>{' '}
+                  <strong className={move && offAtkStat === 'atk' && myAtkBoost > 0 ? 'text-green-400' : move && offAtkStat === 'atk' && myAtkBoost < 0 ? 'text-red-400' : 'text-white'}>
+                    {move && offAtkStat === 'atk' && myAtkBoost ? Math.floor(myStats.atk * boostMult(myAtkBoost)) : myStats.atk}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-gray-400">SpA</span>{' '}
+                  <strong className={move && offAtkStat === 'spa' && myAtkBoost > 0 ? 'text-green-400' : move && offAtkStat === 'spa' && myAtkBoost < 0 ? 'text-red-400' : 'text-white'}>
+                    {move && offAtkStat === 'spa' && myAtkBoost ? Math.floor(myStats.spa * boostMult(myAtkBoost)) : myStats.spa}
+                  </strong>
+                </div>
               </div>
             )}
           </div>
@@ -1445,6 +1742,15 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               </ToggleChip>
               <ToggleChip active={!singleTarget} onClick={() => setSingleTarget((v) => !v)} title={t('Objetivo del ataque')} className="w-full text-xs">
                 {singleTarget ? t('Único') : t('Área')}
+              </ToggleChip>
+            </div>
+            <RollsStepper label={t('Tiradas')} value={minRolls} onChange={setMinRolls} />
+            <div className="flex items-center gap-2">
+              <div className="flex-1 min-w-0">
+                <StageStepper label={`${t('Subida/Bajada')} ${offAtkLabel}`} value={myAtkBoost} onChange={setMyAtkBoost} />
+              </div>
+              <ToggleChip active={myBurned} onClick={() => setMyBurned((v) => !v)} className="text-xs shrink-0">
+                {t('Quemado')}
               </ToggleChip>
             </div>
           </div>
@@ -1509,6 +1815,7 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               />
             )}
           </div>
+          <StageStepper variant="sky" label={`${t('Subida/Bajada')} ${offDefLabel}`} value={defBoost} onChange={setDefBoost} />
         </div>
       </div>
 
@@ -1524,6 +1831,9 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
             <ToggleChip active={myHH} onClick={() => setMyHH((v) => !v)} className="text-xs px-2.5 py-1">
               {t('Refuerzo')}
             </ToggleChip>
+            <ToggleChip active={isCrit} onClick={() => setIsCrit((v) => !v)} className="text-xs px-2.5 py-1">
+              {t('Crítico')}
+            </ToggleChip>
             <ToggleChip variant="sky" active={rivalReflect} onClick={() => setRivalReflect((v) => !v)} className="text-xs px-2.5 py-1">
               {t('Reflejo')} ({t('rival')})
             </ToggleChip>
@@ -1532,6 +1842,9 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
             </ToggleChip>
             <ToggleChip variant="sky" active={rivalAuroraVeil} onClick={() => setRivalAuroraVeil((v) => !v)} className="text-xs px-2.5 py-1">
               {t('Velo Aurora')} ({t('rival')})
+            </ToggleChip>
+            <ToggleChip variant="sky" active={rivalFriendGuard} onClick={() => setRivalFriendGuard((v) => !v)} className="text-xs px-2.5 py-1">
+              {t('Compiescolta')} ({t('rival')})
             </ToggleChip>
           </>
         }
@@ -1568,13 +1881,20 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               <div className="bg-red-600/70 transition-[width] duration-300 ease-out" style={{ width: `${redWidth}%` }} />
             </div>
             {calc.natHint && (
-              <div className="text-[11px] text-amber-300/90 mt-1 inline-flex items-center gap-1">
+              <div className="text-[11px] text-amber-300/90 mt-1 flex flex-wrap items-center gap-1.5">
                 <Icon name="bulb" className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  {t('Con naturaleza')} <strong className="font-mono">+{calc.atkStat === 'atk' ? 'Atk' : 'SpA'}</strong>:{' '}
+                  {t('Con naturaleza')} <strong className="font-mono">{localizeName('natures', calc.natHint.nature, lang)} (+{calc.atkStat === 'atk' ? 'Atk' : 'SpA'})</strong>:{' '}
                   <strong className="font-mono">{calc.natHint.sp} SP</strong>
                   {calc.natHint.saved != null && ` (${t('ahorras')} ${calc.natHint.saved} SP)`}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => onApply({ [calc.atkStat]: calc.natHint.sp }, { nature: calc.natHint.nature })}
+                  className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-400/15 border border-amber-400/40 text-amber-200 hover:bg-amber-400/25 transition-colors"
+                >
+                  {t('Aplicar nat. + SP')}
+                </button>
               </div>
             )}
           </div>
