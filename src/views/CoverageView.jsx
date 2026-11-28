@@ -74,26 +74,27 @@ function effLabel(m) {
   return String(Number(m.toFixed(2)));
 }
 
-// Defensiva: débil = rojo, resiste = verde, inmune = azul.
+// Defensiva (Heatmap): débil = rojo, resiste = verde, inmune = celeste.
 function effClassDef(m) {
-  if (m === 0) return 'bg-blue-900/70 text-blue-200';
-  if (m > 1) return m >= 4 ? 'bg-red-900 text-red-100' : 'bg-red-600/80 text-white';
-  if (m < 1) return m <= 0.25 ? 'bg-green-900 text-green-100' : 'bg-green-600/80 text-white';
-  return 'bg-poke-dark/30 text-gray-600';
+  if (m === 0) return 'bg-sky-500/25 text-sky-300 border border-sky-400/40';
+  if (m > 1) return m >= 4 ? 'bg-red-600/55 text-red-100 border border-red-400/50' : 'bg-red-500/25 text-red-200';
+  if (m < 1) return m <= 0.25 ? 'bg-emerald-600/45 text-emerald-100 border border-emerald-400/40' : 'bg-emerald-500/22 text-emerald-300';
+  return 'bg-white/[0.03] text-slate-600';
 }
 
-// Ofensiva: supereficaz = verde, poco eficaz/inmune = rojo/gris.
+// Ofensiva (Heatmap): supereficaz = verde, poco eficaz = rojo, inmune = celeste.
 function effClassOff(m) {
-  if (m === 0) return 'bg-blue-900/70 text-blue-200';
-  if (m > 1) return m >= 4 ? 'bg-green-900 text-green-100' : 'bg-green-600/80 text-white';
-  if (m < 1) return 'bg-red-600/80 text-white';
-  return 'bg-poke-dark/30 text-gray-600';
+  if (m === 0) return 'bg-sky-500/25 text-sky-300 border border-sky-400/40';
+  if (m > 1) return m >= 4 ? 'bg-emerald-600/45 text-emerald-100 border border-emerald-400/40' : 'bg-emerald-500/22 text-emerald-300';
+  if (m < 1) return 'bg-red-500/25 text-red-200';
+  return 'bg-white/[0.03] text-slate-600';
 }
 
 export function CoverageView({ data }) {
   const { activeTeam } = useTeam();
   const { t, lang } = useLang();
   const [mode, setMode] = useState('def');
+  const [activeType, setActiveType] = useState(null);
 
   const team = useMemo(() => {
     return (activeTeam?.pokemon ?? [])
@@ -177,57 +178,92 @@ export function CoverageView({ data }) {
         <div className="panel p-6 text-gray-400 text-center">{t('Añade Pokémon a tu equipo para ver la cobertura.')}</div>
       ) : (
         <>
-          {mode === 'def' && (analysis.weakTypes.length > 0 || analysis.noResistTypes.length > 0) && (
-            <div className="panel p-3 mb-4 space-y-2">
-              {analysis.weakTypes.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-sm text-red-400 font-semibold mr-1">{t('Debilidades comunes (3+):')}</span>
-                  {analysis.weakTypes.map(({ type, count }) => (
-                    <span key={type} className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium`}>{type} ×{count}</span>
-                  ))}
-                </div>
-              )}
-              {analysis.noResistTypes.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-sm text-amber-400 font-semibold mr-1">{t('Sin resistencia (0 res/inm):')}</span>
-                  {analysis.noResistTypes.map((type) => (
-                    <span key={type} className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium opacity-85`}>{type}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          {mode === 'off' && (
-            <div className="panel p-3 mb-4">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-sm text-amber-400 font-semibold mr-1">{t('Huecos ofensivos:')}</span>
-                {analysis.offGaps.length === 0 ? (
-                  <span className="text-xs text-green-400">{t('Golpeas supereficaz a todos los tipos')}</span>
+          {/* 3 Tarjetas de resumen (KPIs de Cobertura) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+            <div className="rounded-xl p-3.5 border border-red-500/35 bg-red-950/20">
+              <div className="text-[11px] uppercase tracking-wider font-bold text-red-300">{t('Debilidades críticas (3+)')}</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {analysis.weakTypes.length === 0 ? (
+                  <span className="text-xs font-semibold text-emerald-400">{t('Ninguna')}</span>
                 ) : (
-                  analysis.offGaps.map((type) => (
-                    <span key={type} className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium opacity-80`}>{type}</span>
+                  analysis.weakTypes.map(({ type, count }) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
+                      className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold cursor-pointer hover:brightness-110`}
+                    >
+                      {type} ×{count}
+                    </button>
                   ))
                 )}
               </div>
             </div>
-          )}
 
-          <div className="flex flex-wrap items-center gap-3 mb-3 text-xs text-gray-400">
-            {legend.map(({ v, t: label }) => (
-              <div key={v} className="flex items-center gap-1.5">
-                <div className={`w-7 rounded font-mono text-center py-0.5 ${effClass(v)}`}>{effLabel(v)}</div>
-                <span>{t(label)}</span>
+            <div className="rounded-xl p-3.5 border border-amber-500/35 bg-amber-950/20">
+              <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300">{t('Sin resistencia (0 res/inm)')}</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {analysis.noResistTypes.length === 0 ? (
+                  <span className="text-xs font-semibold text-emerald-400">{t('Todos resistidos')}</span>
+                ) : (
+                  analysis.noResistTypes.map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
+                      className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold cursor-pointer hover:brightness-110`}
+                    >
+                      {type}
+                    </button>
+                  ))
+                )}
               </div>
-            ))}
+            </div>
+
+            <div className={`rounded-xl p-3.5 border ${analysis.offGaps.length === 0 ? 'border-emerald-500/35 bg-emerald-950/20' : 'border-amber-500/35 bg-amber-950/15'}`}>
+              <div className={`text-[11px] uppercase tracking-wider font-bold ${analysis.offGaps.length === 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                {t('Cobertura ofensiva')}
+              </div>
+              <div className="mt-1.5 font-mono text-sm font-bold text-white">
+                <span className={analysis.offGaps.length === 0 ? 'text-emerald-400' : 'text-amber-300'}>{18 - analysis.offGaps.length} / 18</span>{' '}
+                <span className="font-sans text-xs font-normal text-slate-400">{t('tipos cubiertos')}</span>
+              </div>
+              {analysis.offGaps.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {analysis.offGaps.map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => { setMode('off'); setActiveType((cur) => (cur === type ? null : type)); }}
+                      className={`type-${type.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-semibold opacity-90 cursor-pointer`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="panel overflow-x-auto">
-            <table className="w-full table-fixed text-sm border-collapse">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-3">
+              {legend.map(({ v, t: label }) => (
+                <div key={v} className="flex items-center gap-1.5">
+                  <div className={`w-7 rounded font-mono text-center py-0.5 ${effClass(v)}`}>{effLabel(v)}</div>
+                  <span>{t(label)}</span>
+                </div>
+              ))}
+            </div>
+            <span className="text-[11px] text-slate-500">{t('Haz clic en cualquier fila para resaltar ese tipo')}</span>
+          </div>
+
+          <div className="panel p-2 overflow-x-auto">
+            <table className="w-full table-fixed text-sm border-separate border-spacing-y-1">
               <thead>
-                <tr className="border-b border-white/[0.08] bg-white/[0.02]">
-                  <th className="px-3 py-2.5 text-left text-xs uppercase tracking-wider text-slate-400 sticky left-0 bg-[#121722] z-10 w-24">{t('Tipo')}</th>
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-400 sticky left-0 bg-[#121722] z-10 w-24">{t('Tipo')}</th>
                   {team.map((m) => (
-                    <th key={m.speciesId} className="px-1 py-2.5 align-bottom">
+                    <th key={m.speciesId} className="px-1 py-2 align-bottom">
                       <div className="flex flex-col items-center gap-1">
                         <div className="relative flex items-center justify-center">
                           {m.types[0] && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${m.types[0].toLowerCase()}`} />}
@@ -237,9 +273,9 @@ export function CoverageView({ data }) {
                       </div>
                     </th>
                   ))}
-                  <th className="px-1 py-2.5 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{mode === 'def' ? t('Déb') : t('SE')}</th>
-                  <th className="px-1 py-2.5 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{mode === 'def' ? t('Res') : t('PE')}</th>
-                  <th className="px-1 py-2.5 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{t('Inm')}</th>
+                  <th className="px-1 py-2 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{mode === 'def' ? t('Déb') : t('SE')}</th>
+                  <th className="px-1 py-2 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{mode === 'def' ? t('Res') : t('PE')}</th>
+                  <th className="px-1 py-2 text-center text-[11px] uppercase tracking-wider text-slate-400 w-12">{t('Inm')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -248,19 +284,26 @@ export function CoverageView({ data }) {
                   const weak = vals.filter((v) => v > 1).length;
                   const resist = vals.filter((v) => v < 1 && v > 0).length;
                   const immune = vals.filter((v) => v === 0).length;
+                  const dimmed = activeType !== null && activeType !== type;
+                  const selectedRow = activeType === type;
                   return (
-                    <tr key={type} className="border-t border-white/[0.05] hover:bg-white/[0.03] group animate-fade-in-up" style={{ animationDelay: `${ti * 20}ms` }}>
-                      <td className="px-3 py-1.5 sticky left-0 bg-[#121722] z-10 group-hover:bg-[#171d2b] transition-colors">
+                    <tr
+                      key={type}
+                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
+                      className={`cursor-pointer group transition-opacity duration-150 animate-fade-in-up ${dimmed ? 'opacity-25 hover:opacity-60' : ''} ${selectedRow ? 'bg-poke-pink/[0.08]' : 'hover:bg-white/[0.03]'}`}
+                      style={{ animationDelay: `${ti * 15}ms` }}
+                    >
+                      <td className="px-3 py-1 sticky left-0 bg-[#121722] z-10 rounded-l-lg">
                         <span className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold`}>{type}</span>
                       </td>
                       {vals.map((v, i) => (
-                        <td key={i} className="px-1 py-1.5 text-center">
-                          <div className={`w-10 h-6 mx-auto rounded-md font-mono text-xs font-semibold flex items-center justify-center transition-colors duration-300 ${effClass(v)}`}>{effLabel(v)}</div>
+                        <td key={i} className="px-1 py-0.5 text-center">
+                          <div className={`w-full max-w-[52px] h-7 mx-auto rounded-md font-mono text-xs font-bold flex items-center justify-center transition-colors duration-200 ${effClass(v)}`}>{effLabel(v)}</div>
                         </td>
                       ))}
-                      <td className={`px-2 py-1.5 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-red-400' : 'text-green-400'}`}>{weak || ''}</td>
-                      <td className={`px-2 py-1.5 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-green-400' : 'text-red-400'}`}>{resist || ''}</td>
-                      <td className="px-2 py-1.5 text-center font-mono font-bold text-xs text-sky-300">{immune || ''}</td>
+                      <td className={`px-2 py-1 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-red-400' : 'text-emerald-400'}`}>{weak || ''}</td>
+                      <td className={`px-2 py-1 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-emerald-400' : 'text-red-400'}`}>{resist || ''}</td>
+                      <td className="px-2 py-1 text-center font-mono font-bold text-xs text-sky-300 rounded-r-lg">{immune || ''}</td>
                     </tr>
                   );
                 })}

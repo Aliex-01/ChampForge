@@ -545,93 +545,194 @@ export function TeamAnalysisView({ data }) {
   const effOn = (type, m) =>
     applyAbility(getTypeEffectiveness(type, m.sp.types, tc), type, m.ability);
 
+  const ringR = 38;
+  const ringC = 2 * Math.PI * ringR;
+  const ringOffset = ringC - (ringC * (barsReady ? analysis.total : 0)) / 100;
+  const ringStroke = analysis.total >= 75 ? '#22c55e' : analysis.total >= 50 ? '#f59e0b' : '#ef4444';
+  const avgBaseSpe = analysis.mons.length
+    ? Math.round(analysis.mons.reduce((s, m) => s + m.sp.baseStats.spe, 0) / analysis.mons.length)
+    : 0;
+  const radarCx = 115;
+  const radarCy = 96;
+  const radarRad = 66;
+  const radarVals = [
+    (barsReady ? analysis.scores.speed : 0) / 25,
+    (barsReady ? analysis.scores.offense : 0) / 25,
+    (barsReady ? analysis.scores.defense : 0) / 25,
+    (barsReady ? analysis.scores.utility : 0) / 25,
+  ];
+  const radarPts = [
+    [radarCx, radarCy - radarRad * radarVals[0]],
+    [radarCx + radarRad * radarVals[1], radarCy],
+    [radarCx, radarCy + radarRad * radarVals[2]],
+    [radarCx - radarRad * radarVals[3], radarCy],
+  ].map((p) => p.join(',')).join(' ');
+
   return (
     <div className="page-enter">
-      {/* Cabecera con arquetipo y puntuación */}
-      <div className="panel p-4 mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="text-2xl font-bold">{t('Análisis del Equipo')}</h2>
-          <InfoTooltip label={t('Más información')} side="bottom">
-            {lang === 'en'
-              ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
-              : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
-          </InfoTooltip>
-          <span
-            key={analysis.archetype.key}
-            className="pop-in px-3 py-1 rounded-full bg-poke-pink/15 text-sm font-semibold text-white border border-poke-pink/35"
-          >
-            {analysis.archetype.icon} {t(analysis.archetype.key)}
-          </span>
-          {analysis.archetypeSecondary && (
-            <span
-              key={analysis.archetypeSecondary.key}
-              className="pop-in inline-flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-white/[0.04] text-sm font-medium border border-dashed border-white/[0.18] text-slate-300"
-              title={t('Plan secundario del equipo')}
-            >
-              <span className="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-poke-pink/20 text-poke-pink leading-none">
-                {t('apoyo')}
-              </span>
-              {analysis.archetypeSecondary.icon} {t(analysis.archetypeSecondary.key)}
+      {/* Hero Banner: Anillo de puntuación + Arquetipo + Tira de sprites del equipo */}
+      <div className="rounded-2xl border border-poke-pink/30 bg-gradient-to-br from-poke-pink/[0.11] via-[#121722]/95 to-sky-500/[0.08] p-4 sm:p-5 mb-4 shadow-lg grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-5 items-center">
+        <div className="relative w-[92px] h-[92px] mx-auto md:mx-0 shrink-0">
+          <svg viewBox="0 0 92 92" className="w-[92px] h-[92px] -rotate-90">
+            <circle cx="46" cy="46" r={ringR} fill="none" stroke="rgba(148,163,184,0.16)" strokeWidth="8" />
+            <circle
+              cx="46"
+              cy="46"
+              r={ringR}
+              fill="none"
+              stroke={ringStroke}
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeDasharray={ringC}
+              strokeDashoffset={ringOffset}
+              style={{ transition: 'stroke-dashoffset 0.7s ease-out' }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className={`font-mono text-2xl font-extrabold leading-none ${analysis.total >= 75 ? 'text-green-400' : analysis.total >= 50 ? 'text-amber-300' : 'text-red-400'}`}>
+              <CountUp value={analysis.total} />
             </span>
-          )}
+            <span className="text-[10px] text-slate-400 font-mono">/100</span>
+          </div>
         </div>
-        <div className="ml-auto flex items-center gap-2.5 pl-3 border-l border-white/[0.08]">
-          <span className="text-xs uppercase tracking-wider text-slate-400 font-semibold">{t('Puntuación')}</span>
-          <span className={`font-mono text-2xl font-extrabold leading-none ${analysis.total >= 75 ? 'text-green-400' : analysis.total >= 50 ? 'text-amber-300' : 'text-red-400'}`}>
-            <CountUp value={analysis.total} /><span className="text-xs font-medium text-slate-500">/100</span>
-          </span>
+
+        <div className="text-center md:text-left min-w-0">
+          <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold flex items-center justify-center md:justify-start gap-1.5">
+            {t('Arquetipo detectado')}
+            <InfoTooltip label={t('Más información')} side="bottom">
+              {lang === 'en'
+                ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
+                : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
+            </InfoTooltip>
+          </div>
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-1">
+            <h2 className="text-2xl font-extrabold text-white leading-tight">{t(analysis.archetype.key)}</h2>
+            {analysis.archetypeSecondary && (
+              <span
+                key={analysis.archetypeSecondary.key}
+                className="pop-in inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full bg-poke-pink/15 text-xs font-semibold border border-poke-pink/35 text-poke-pink"
+                title={t('Plan secundario del equipo')}
+              >
+                <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-poke-pink/25 text-white leading-none">
+                  {t('apoyo')}
+                </span>
+                {t(analysis.archetypeSecondary.key)}
+              </span>
+            )}
+          </div>
+          <div className="text-xs text-slate-400 mt-1.5 flex flex-wrap items-center justify-center md:justify-start gap-x-2.5 gap-y-1">
+            <span>{t('Vel. base media')} <strong className="font-mono text-white">{avgBaseSpe}</strong></span>
+            <span>·</span>
+            <span>{t('Protección')} <strong className={`font-mono ${analysis.protect.length >= 3 ? 'text-green-400' : 'text-amber-300'}`}>{analysis.protect.length}/{analysis.mons.length}</strong></span>
+            <span>·</span>
+            <span>{t('Fís.')}/{t('Esp.')} <strong className="font-mono text-white">{analysis.attackBalance.physOnly} / {analysis.attackBalance.specOnly}</strong></span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap justify-center md:justify-end gap-2">
+          {analysis.mons.map((m, i) => {
+            const primary = m.sp.types?.[0]?.toLowerCase();
+            return (
+              <div
+                key={i}
+                title={m.name}
+                className="relative w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-xl bg-[#090d15]/85 border border-white/[0.08] flex items-center justify-center"
+              >
+                {primary && <div className={`absolute inset-1.5 rounded-full blur-md pointer-events-none type-glow-${primary}`} />}
+                <PokemonSprite speciesId={m.p.speciesId} className="relative w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow" />
+              </div>
+            );
+          })}
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 items-start">
-        {/* ── Resumen: puntuación + avisos ── */}
-        {/* Puntuación por categorías (#3) */}
+        {/* ── Resumen: Radar SVG + Puntuación por categoría ── */}
         <div className="panel p-4 animate-fade-in-up">
-          <h3 className="font-semibold mb-3 inline-flex items-center gap-1.5"><Icon name="barChart" className="w-4 h-4 text-poke-pink" />{t('Puntuación por categoría')}
+          <h3 className="font-semibold mb-2 inline-flex items-center gap-1.5"><Icon name="barChart" className="w-4 h-4 text-poke-pink" />{t('Perfil del equipo (Radar)')}
             <InfoTooltip label={t('Más información')} side="bottom">
               {lang === 'en'
                 ? 'Category score: your team rated out of 25 in each of Speed (speed control + priority), Offensive coverage (types you hit super-effectively), Defensive solidity (shared weaknesses and unresisted types) and Utility (Fake Out, redirection, recovery, screens…). They add up to the /100 total.'
                 : 'Puntuación por categoría: tu equipo valorado sobre 25 en Velocidad (control de velocidad + prioridad), Cobertura ofensiva (tipos que golpeas supereficaz), Solidez defensiva (debilidades compartidas y tipos sin resistir) y Utilidad (Fake Out, redirección, recuperación, pantallas…). Suman el total /100.'}
             </InfoTooltip>
           </h3>
-          <div className="space-y-2.5">
-            {(['speed', 'offense', 'defense', 'utility']).map((k, idx) => (
-              <div key={k}>
-                <div className="flex justify-between text-xs mb-1">
-                  <span className="text-gray-300">{t(SCORE_LABELS[k])}</span>
-                  <span className="text-gray-400"><CountUp value={analysis.scores[k]} />/25</span>
+          <div className="grid sm:grid-cols-[auto_1fr] gap-4 items-center">
+            <svg viewBox="0 0 230 192" className="w-full max-w-[230px] mx-auto">
+              {[0.33, 0.66, 1].map((f) => (
+                <polygon
+                  key={f}
+                  points={`${radarCx},${radarCy - radarRad * f} ${radarCx + radarRad * f},${radarCy} ${radarCx},${radarCy + radarRad * f} ${radarCx - radarRad * f},${radarCy}`}
+                  fill="none"
+                  stroke="rgba(148,163,184,0.20)"
+                  strokeWidth="1"
+                />
+              ))}
+              <line x1={radarCx} y1={radarCy - radarRad} x2={radarCx} y2={radarCy + radarRad} stroke="rgba(148,163,184,0.18)" />
+              <line x1={radarCx - radarRad} y1={radarCy} x2={radarCx + radarRad} y2={radarCy} stroke="rgba(148,163,184,0.18)" />
+              <polygon points={radarPts} fill="rgba(244,63,94,0.26)" stroke="#f43f5e" strokeWidth="2" />
+              <text x={radarCx} y="16" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Velocidad')} {analysis.scores.speed}</text>
+              <text x="224" y={radarCy + 3} textAnchor="end" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Ofensiva')} {analysis.scores.offense}</text>
+              <text x={radarCx} y="183" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Defensa')} {analysis.scores.defense}</text>
+              <text x="6" y={radarCy + 3} textAnchor="start" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Utilidad')} {analysis.scores.utility}</text>
+            </svg>
+
+            <div className="space-y-2.5">
+              {(['speed', 'offense', 'defense', 'utility']).map((k, idx) => (
+                <div key={k}>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-slate-300">{t(SCORE_LABELS[k])}</span>
+                    <span className="font-mono text-slate-400"><CountUp value={analysis.scores[k]} />/25</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-black/45 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${scoreColor(analysis.scores[k], 25)}`}
+                      style={{
+                        width: `${barsReady ? (analysis.scores[k] / 25) * 100 : 0}%`,
+                        transitionDelay: barsReady ? `${idx * 80}ms` : '0ms',
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="h-2.5 rounded-full bg-poke-dark/60 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${scoreColor(analysis.scores[k], 25)}`}
-                    style={{
-                      width: `${barsReady ? (analysis.scores[k] / 25) * 100 : 0}%`,
-                      transitionDelay: barsReady ? `${idx * 80}ms` : '0ms',
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Avisos */}
-        <div className="panel p-4 animate-fade-in-up" style={{ animationDelay: '40ms' }}>
-          <h3 className="font-semibold mb-2 text-poke-pink inline-flex items-center gap-1.5"><Icon name="alert" className="w-4 h-4" />{t('Avisos')}
+        {/* Avisos y Sinergias unificados */}
+        <div className="panel p-4 animate-fade-in-up space-y-3" style={{ animationDelay: '40ms' }}>
+          <h3 className="font-semibold text-poke-pink inline-flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4" />{t('Avisos y Sinergias')}
             <InfoTooltip label={t('Más información')} side="bottom">
               {lang === 'en'
-                ? 'Warnings: automatic checks that flag common gaps — no speed control, no priority, no redirection/area protection, no Fake Out, shared weaknesses, missing a physical or special attacker, no Protect, too many slow mons without Trick Room, or repeated items.'
-                : 'Avisos: comprobaciones automáticas que señalan huecos habituales — sin control de velocidad, sin prioridad, sin redirección/protección de área, sin Fake Out, debilidades compartidas, falta de atacante físico o especial, sin Protección, demasiados lentos sin Trick Room u objetos repetidos.'}
+                ? 'Automatic checks that flag common gaps and highlight ability/move combinations that reinforce each other.'
+                : 'Comprobaciones automáticas que señalan huecos habituales y destacan combinaciones de habilidades y movimientos que se refuerzan.'}
             </InfoTooltip>
           </h3>
-          {analysis.warnings.length === 0 ? (
-            <p className="text-sm text-green-400">{t('Sin huecos evidentes. ¡Buen equipo!')}</p>
+
+          {analysis.synergies.length > 0 && (
+            <ul className="space-y-1.5 text-sm">
+              {analysis.synergies.map((s, i) => (
+                <li key={`s${i}`} className="flex items-start gap-2 text-emerald-300 bg-emerald-500/[0.07] border border-emerald-500/20 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 40}ms` }}>
+                  <span className="text-emerald-400 font-bold shrink-0">✓</span>
+                  <span>{s}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {analysis.warnings.length === 0 && analysis.antiSynergies.length === 0 ? (
+            <p className="text-sm text-emerald-400">{t('Sin huecos evidentes. ¡Buen equipo!')}</p>
           ) : (
             <ul className="space-y-1.5 text-sm">
               {analysis.warnings.map((w, i) => (
-                <li key={i} className="flex items-start gap-2 text-amber-300 bg-amber-500/[0.06] border border-amber-500/15 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
+                <li key={`w${i}`} className="flex items-start gap-2 text-amber-300 bg-amber-500/[0.07] border border-amber-500/20 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 40}ms` }}>
                   <Icon name="alert" className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
                   <span>{t(w)}</span>
+                </li>
+              ))}
+              {analysis.antiSynergies.map((s, i) => (
+                <li key={`a${i}`} className="flex items-start gap-2 text-amber-300 bg-amber-500/[0.07] border border-amber-500/20 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${(analysis.warnings.length + i) * 40}ms` }}>
+                  <Icon name="alert" className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
+                  <span>{s}</span>
                 </li>
               ))}
             </ul>
@@ -792,36 +893,6 @@ export function TeamAnalysisView({ data }) {
               <UtilRow label={t('Terreno')} mons={analysis.terrainSetters} />
             </div>
           </div>
-        </div>
-
-        {/* ── Sinergias y contexto del meta ── */}
-        {/* Sinergias (#6) */}
-        <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-          <h3 className="font-semibold mb-2 inline-flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4 text-poke-pink" />{t('Sinergias')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Synergies: ability and move combinations that reinforce each other (weather + abusers, terrains, multiple Intimidate, redirection protecting your frailer mons). Anti-synergies flag things that cancel out, like two different weathers or terrains.'
-                : 'Sinergias: combinaciones de habilidades y movimientos que se refuerzan (clima + abusadores, terrenos, varios Intimidación, redirección que protege a tus frágiles). Las anti-sinergias avisan de lo que se anula, como dos climas o terrenos distintos.'}
-            </InfoTooltip>
-          </h3>
-          {analysis.synergies.length === 0 && analysis.antiSynergies.length === 0 ? (
-            <p className="text-sm text-gray-500">{t('No se detectaron sinergias de habilidad notables.')}</p>
-          ) : (
-            <ul className="space-y-1.5 text-sm">
-              {analysis.synergies.map((s, i) => (
-                <li key={`s${i}`} className="flex items-start gap-2 text-emerald-300 bg-emerald-500/[0.06] border border-emerald-500/15 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
-                  <span className="text-emerald-400 font-bold shrink-0">✓</span>
-                  <span>{s}</span>
-                </li>
-              ))}
-              {analysis.antiSynergies.map((s, i) => (
-                <li key={`a${i}`} className="flex items-start gap-2 text-amber-300 bg-amber-500/[0.06] border border-amber-500/15 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${(analysis.synergies.length + i) * 50}ms` }}>
-                  <Icon name="alert" className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400" />
-                  <span>{s}</span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
 
         {/* Amenazas del meta (#1) */}

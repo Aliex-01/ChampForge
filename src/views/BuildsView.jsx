@@ -1,15 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTeam } from '../store/teamStore';
 import { getSpecies, getSpeciesByName, localizeName } from '../lib/championsData';
-import { formatNatureLabel } from '../lib/stats';
+import { calcAllStats, formatNatureLabel, getNatureMod } from '../lib/stats';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { useLang } from '../lib/i18n';
 import { InfoTooltip } from '../components/InfoTooltip';
+import { DEFAULT_IVS } from '../types/pokemon';
+
+const STAT_KEYS = [
+  ['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'],
+  ['spa', 'SpA'], ['spd', 'SpD'], ['spe', 'Spe'],
+];
 
 function parseSpread(evs) {
   const [hp, atk, def, spa, spd, spe] = evs.split('/').map((n) => parseInt(n, 10) || 0);
   return { hp, atk, def, spa, spd, spe };
+}
+
+function formatSpreadSp(evs) {
+  if (!evs) return '—';
+  const labels = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+  const parts = evs.split('/').map((n, i) => {
+    const v = parseInt(n, 10) || 0;
+    return v > 0 ? `${v} ${labels[i]}` : null;
+  }).filter(Boolean);
+  return parts.length ? parts.join(' / ') : '0 SP';
 }
 
 export function BuildsView({ data }) {
@@ -99,6 +115,23 @@ export function BuildsView({ data }) {
     setSelMoves((cur) =>
       cur.includes(name) ? cur.filter((n) => n !== name) : cur.length < 4 ? [...cur, name] : cur
     );
+
+  const loadTop1 = () => {
+    if (!build) return;
+    setSelAbility(build.abilities[0]?.name ?? '');
+    setSelItem(build.items[0]?.name ?? '');
+    setSelNature(build.spreads[0]?.nature ?? build.natures[0]?.name ?? '');
+    setSelEvs(build.spreads[0]?.evs ?? '');
+    setSelMoves(build.moves.slice(0, 4).map((mv) => mv.name));
+  };
+
+  const slotSpecies = slotMon?.speciesId ? getSpecies(slotMon.speciesId) : null;
+  const previewStats = useMemo(() => {
+    if (!slotSpecies) return null;
+    const evs = selEvs ? parseSpread(selEvs) : { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+    const nat = selNature || slotMon?.nature || 'Docile';
+    return calcAllStats(slotSpecies.baseStats, evs, slotMon?.ivs ?? DEFAULT_IVS, nat, 50, 'champions');
+  }, [slotSpecies, selEvs, selNature, slotMon]);
 
   const applySelection = (slot) => {
     const moves = selMoves.map((name) => {
@@ -209,62 +242,74 @@ export function BuildsView({ data }) {
           ) : !build ? (
             <div className="panel p-4 text-gray-400">{t('Sin datos de uso para')} {slotMon.speciesName} {t('en este formato.')}</div>
           ) : (
-            <div className="panel p-4 relative">
+            <div className="panel p-4 relative space-y-4">
               {applyKey > 0 && (
                 <div key={`flash-${applyKey}`} className="green-flash pointer-events-none absolute inset-0 rounded-xl" />
               )}
-              <div className="flex flex-wrap items-center gap-3.5 mb-4 pb-4 border-b border-white/[0.07]">
+
+              {/* Hero Card con sprite, tipo, ranking y stats finales al Nv. 50 en vivo */}
+              <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.10] via-[#0d121d]/95 to-sky-500/[0.06] p-4 sm:p-5 flex flex-wrap items-center gap-5">
                 <div className="relative shrink-0 flex items-center justify-center">
-                  {getSpecies(slotMon.speciesId)?.types?.[0] && (
-                    <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${getSpecies(slotMon.speciesId).types[0].toLowerCase()}`} />
+                  {slotSpecies?.types?.[0] && (
+                    <div className={`absolute inset-1 rounded-full blur-xl pointer-events-none type-glow-${slotSpecies.types[0].toLowerCase()}`} />
                   )}
-                  <PokemonSprite speciesId={slotMon.speciesId} className="relative w-16 h-16 object-contain drop-shadow" />
+                  <PokemonSprite speciesId={slotMon.speciesId} className="relative w-20 h-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]" />
                 </div>
-                <div className="flex-1 min-w-0">
+
+                <div className="flex-1 min-w-[230px]">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-xl font-bold tracking-tight truncate">{slotMon.speciesName}</h3>
-                    {getSpecies(slotMon.speciesId)?.types?.map((tp) => (
-                      <span key={tp} className={`type-${tp.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none`}>{t(tp)}</span>
+                    <h3 className="text-2xl font-extrabold tracking-tight truncate text-white">{slotMon.speciesName}</h3>
+                    {slotSpecies?.types?.map((tp) => (
+                      <span key={tp} className={`type-${tp.toLowerCase()} px-2 py-0.5 rounded text-[10px] font-bold leading-none`}>{t(tp)}</span>
                     ))}
+                    <span className="font-mono text-xs font-bold text-poke-pink px-2.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/30">
+                      {buildId && rankById.has(buildId) ? `#${rankById.get(buildId)} Meta · ` : ''}
+                      {build.usage}% {t('de uso')}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 mt-1 text-xs">
-                    {buildId && rankById.has(buildId) && (
-                      <span className="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] font-mono text-slate-300">
-                        #{rankById.get(buildId)}
-                      </span>
-                    )}
-                    <span className="font-mono font-semibold text-poke-pink">{build.usage}% {t('de uso')}</span>
-                  </div>
+
+                  {previewStats && (
+                    <>
+                      <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-3">
+                        {t('Stats finales al Nv. 50')} ({localizeName('natures', selNature || slotMon.nature || 'Docile', lang)} · {formatSpreadSp(selEvs)})
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 mt-1.5 font-mono">
+                        {STAT_KEYS.map(([k, lbl]) => {
+                          const mod = getNatureMod(selNature || slotMon.nature || 'Docile', k);
+                          const pillCls = mod > 0
+                            ? 'border-emerald-500/45 bg-emerald-950/35 text-emerald-300'
+                            : mod < 0
+                              ? 'border-red-500/40 bg-red-950/25 text-red-300'
+                              : 'border-white/[0.08] bg-black/30 text-white';
+                          return (
+                            <div key={k} className={`rounded-lg border px-2 py-1.5 text-center transition-colors ${pillCls}`}>
+                              <div className="text-[10px] text-slate-400 font-sans font-semibold">{lbl}</div>
+                              <div className="text-sm font-bold leading-tight mt-0.5">{previewStats[k]}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                 </div>
-                <button type="button" className="btn-primary text-sm" onClick={() => applySelection(selectedSlot)}>
-                  {t('Aplicar selección')}
-                </button>
+
+                <div className="flex sm:flex-col gap-2 shrink-0 w-full sm:w-auto">
+                  <button type="button" className="btn-primary text-xs sm:text-sm flex-1 sm:flex-none whitespace-nowrap" onClick={() => applySelection(selectedSlot)}>
+                    {t('Aplicar selección')}
+                  </button>
+                  <button type="button" className="btn-secondary text-xs sm:text-sm flex-1 sm:flex-none whitespace-nowrap" onClick={loadTop1}>
+                    {t('Cargar Top #1')}
+                  </button>
+                </div>
               </div>
+
               <div key={selectedSlot} className="grid sm:grid-cols-2 gap-4 rounded-lg">
-                <PickSection title={t('Habilidad')} items={build.abilities} isSelected={(n) => n === selAbility} onPick={setSelAbility} label={(n) => localizeName('abilities', n, lang)} delay={0} />
-                <PickSection
-                  title={t('Objeto')}
-                  items={build.items}
-                  isSelected={(n) => n === selItem}
-                  onPick={setSelItem}
-                  icon={(n) => <ItemSprite item={n} size={18} />}
-                  label={(n) => localizeName('items', n, lang)}
-                  delay={60}
-                />
-                <PickSection title={t('Naturaleza')} items={build.natures} isSelected={(n) => n === selNature} onPick={setSelNature} label={(n) => formatNatureLabel(n, localizeName('natures', n, lang))} delay={120} />
-                <PickSection
-                  title={`${t('Movimientos')} (${selMoves.length}/4)`}
-                  items={build.moves}
-                  isSelected={(n) => selMoves.includes(n)}
-                  onPick={toggleMove}
-                  tooltip={moveTooltip}
-                  label={(n) => localizeName('moves', n, lang)}
-                  delay={180}
-                />
                 {build.spreads.length > 0 && (
-                  <div className="rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 pb-2 border-b border-white/[0.06]">{t('Spread (EVs en stat points)')}</h4>
-                    <ul className="space-y-1">
+                  <div className="rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 pb-2 border-b border-white/[0.06]">
+                      {t('Spread (EVs en stat points)')}
+                    </h4>
+                    <ul className="space-y-1.5">
                       {build.spreads.map((s, i) => {
                         const sel = s.nature === selNature && s.evs === selEvs;
                         return (
@@ -272,16 +317,21 @@ export function BuildsView({ data }) {
                             <button
                               type="button"
                               onClick={() => { setSelNature(s.nature); setSelEvs(s.evs); }}
-                              className={`w-full flex justify-between items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm transition-colors ${
-                                sel ? 'bg-poke-pink/15 text-white ring-1 ring-poke-pink/40' : 'text-slate-200 hover:bg-white/[0.05]'
+                              className={`w-full flex justify-between items-center gap-2 px-2.5 py-2 rounded-lg text-left transition-colors border ${
+                                sel
+                                  ? 'bg-poke-pink/15 text-white border-poke-pink/50'
+                                  : 'bg-white/[0.02] text-slate-200 border-white/[0.05] hover:border-poke-pink/35 hover:bg-white/[0.04]'
                               }`}
                             >
-                              <span className="truncate font-mono text-xs">{localizeName('natures', s.nature, lang)} · {s.evs}</span>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-semibold text-white truncate">{localizeName('natures', s.nature, lang)}</div>
+                                <div className="font-mono text-[11px] text-slate-400 truncate">{formatSpreadSp(s.evs)}</div>
+                              </div>
                               <div className="flex items-center gap-2 shrink-0">
-                                <div className="w-20 h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
+                                <div className="w-16 h-1.5 bg-white/[0.07] rounded-full overflow-hidden hidden sm:block">
                                   <div className="h-full bg-gradient-to-r from-poke-pink to-rose-400 rounded-full grow-x" style={{ width: `${Math.min(100, s.pct)}%` }} />
                                 </div>
-                                <span className="text-poke-pink w-11 text-right font-mono text-xs font-semibold">{s.pct}%</span>
+                                <span className="text-poke-pink w-11 text-right font-mono text-xs font-bold">{s.pct}%</span>
                               </div>
                             </button>
                           </li>
@@ -290,17 +340,66 @@ export function BuildsView({ data }) {
                     </ul>
                   </div>
                 )}
+
                 <PickSection
-                  title={t('Compañeros (info)')}
-                  items={build.teammates}
-                  isSelected={() => false}
-                  onPick={() => {}}
-                  delay={300}
-                  icon={(n) => {
-                    const sp = getSpeciesByName(n);
-                    return sp ? <PokemonSprite speciesId={sp.id} className="w-6 h-6 object-contain" /> : null;
+                  title={`${t('Movimientos')} (${selMoves.length}/4)`}
+                  items={build.moves}
+                  isSelected={(n) => selMoves.includes(n)}
+                  onPick={toggleMove}
+                  tooltip={moveTooltip}
+                  badge={(n) => {
+                    const id = moveIdByName.get(n.toLowerCase().replace(/[^a-z0-9]/g, '')) ?? '';
+                    const mType = data.moveData?.[id]?.type;
+                    return mType ? <span className={`type-${mType.toLowerCase()} px-1.5 py-0.5 rounded text-[9px] font-bold leading-none shrink-0`}>{mType}</span> : null;
                   }}
+                  label={(n) => localizeName('moves', n, lang)}
+                  delay={60}
                 />
+
+                <PickSection title={t('Habilidad')} items={build.abilities} isSelected={(n) => n === selAbility} onPick={setSelAbility} label={(n) => localizeName('abilities', n, lang)} delay={120} />
+
+                <PickSection
+                  title={t('Objeto')}
+                  items={build.items}
+                  isSelected={(n) => n === selItem}
+                  onPick={setSelItem}
+                  icon={(n) => <ItemSprite item={n} size={18} />}
+                  label={(n) => localizeName('items', n, lang)}
+                  delay={180}
+                />
+
+                <PickSection title={t('Naturaleza')} items={build.natures} isSelected={(n) => n === selNature} onPick={setSelNature} label={(n) => formatNatureLabel(n, localizeName('natures', n, lang))} delay={240} />
+
+                {build.teammates.length > 0 && (
+                  <div className="sm:col-span-2 rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up" style={{ animationDelay: '280ms' }}>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 pb-2 border-b border-white/[0.06]">
+                      {t('Compañeros más frecuentes')}
+                    </h4>
+                    <div className="flex flex-wrap gap-2.5">
+                      {build.teammates.map((tm) => {
+                        const sp = getSpeciesByName(tm.name);
+                        const primary = sp?.types?.[0]?.toLowerCase();
+                        return (
+                          <div
+                            key={tm.name}
+                            className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-poke-pink/40 transition-colors"
+                          >
+                            {sp && (
+                              <div className="relative flex items-center justify-center shrink-0">
+                                {primary && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${primary}`} />}
+                                <PokemonSprite speciesId={sp.id} className="relative w-9 h-9 object-contain" />
+                              </div>
+                            )}
+                            <div className="leading-tight">
+                              <div className="text-xs font-semibold text-white">{tm.name}</div>
+                              <div className="font-mono text-[11px] font-bold text-poke-pink">{tm.pct}%</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -316,6 +415,7 @@ function PickSection({
   isSelected,
   onPick,
   icon,
+  badge,
   label,
   tooltip,
   delay = 0,
@@ -341,7 +441,8 @@ function PickSection({
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 {icon?.(item.name)}
-                {label ? label(item.name) : <span className="truncate">{item.name}</span>}
+                <span className="truncate">{label ? label(item.name) : item.name}</span>
+                {badge?.(item.name)}
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <div className="w-20 h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
