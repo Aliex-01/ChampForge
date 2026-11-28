@@ -96,6 +96,7 @@ export function TournamentTeamsView({ data }) {
   const [onlyCode, setOnlyCode] = useState(false);
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [favs, setFavs] = useState(loadFavs);
+  const [burstId, setBurstId] = useState(null);
   const [qPlayer, setQPlayer] = useState('');
   const [qEvent, setQEvent] = useState('');
   const [qMon, setQMon] = useState('');
@@ -304,14 +305,34 @@ export function TournamentTeamsView({ data }) {
                     type="button"
                     aria-label={t('Favoritos')}
                     title={favSet.has(tm.id) ? t('Quitar de favoritos') : t('Añadir a favoritos')}
-                    onClick={(e) => { e.stopPropagation(); toggleFav(tm.id); }}
-                    className={`p-1.5 rounded-lg transition-all active:scale-90 shrink-0 ${
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const adding = !favSet.has(tm.id);
+                      toggleFav(tm.id);
+                      if (adding) {
+                        setBurstId(tm.id);
+                        setTimeout(() => setBurstId((cur) => (cur === tm.id ? null : cur)), 480);
+                      }
+                    }}
+                    className={`relative p-1.5 rounded-lg transition-all active:scale-90 shrink-0 ${
+                      burstId === tm.id ? 'fav-burst' : ''
+                    } ${
                       favSet.has(tm.id)
                         ? 'text-amber-400 hover:bg-amber-400/10'
                         : 'text-slate-500 hover:text-amber-300 hover:bg-white/5'
                     }`}
                   >
                     <StarIcon filled={favSet.has(tm.id)} className="w-4 h-4" />
+                    {burstId === tm.id && (
+                      <>
+                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '0px', '--ty': '-18px' }} aria-hidden />
+                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '16px', '--ty': '-10px' }} aria-hidden />
+                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '16px', '--ty': '10px' }} aria-hidden />
+                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '0px', '--ty': '18px' }} aria-hidden />
+                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '-16px', '--ty': '10px' }} aria-hidden />
+                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '-16px', '--ty': '-10px' }} aria-hidden />
+                      </>
+                    )}
                   </button>
                 </div>
 

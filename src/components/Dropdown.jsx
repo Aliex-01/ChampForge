@@ -40,7 +40,7 @@ export function Dropdown({
         </svg>
       </button>
       {open && (
-        <ul className={`absolute z-20 w-full mt-1 bg-poke-panel border border-poke-accent rounded-lg shadow-xl ${expand ? '' : 'max-h-60 overflow-auto'}`}>
+        <ul className={`dropdown-unfold absolute z-20 w-full mt-1 bg-poke-panel border border-poke-accent rounded-lg shadow-xl ${expand ? '' : 'max-h-60 overflow-auto'}`}>
           {options.map((o) => (
             <li key={o}>
               <button

@@ -420,9 +420,10 @@ export function DamageCalcView({ data }) {
               key={rOhko ? `y-hit-${yourCalc.speciesId}-${rBest.moveId}-${rBest.pctMin}` : 'y-steady'}
               className={`flex items-center gap-3 min-w-0 ${rOhko ? 'hit-shake' : ''}`}
             >
-              <div className="relative shrink-0 flex items-center justify-center">
+              <div key={yourCalc.speciesId} className="relative shrink-0 flex items-center justify-center">
                 {ySp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${ySp.types[0].toLowerCase()}`} />}
-                <PokemonSprite speciesId={yourCalc.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
+                <span className="spawn-ring" aria-hidden />
+                <PokemonSprite speciesId={yourCalc.speciesId} className="mon-spawn relative w-14 h-14 object-contain drop-shadow" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-bold text-white truncate">{yourCalc.speciesName}</div>
@@ -458,9 +459,10 @@ export function DamageCalcView({ data }) {
               key={yOhko ? `r-hit-${rival.speciesId}-${yBest.moveId}-${yBest.pctMin}` : 'r-steady'}
               className={`flex items-center md:flex-row-reverse gap-3 min-w-0 ${yOhko ? 'hit-shake' : ''}`}
             >
-              <div className="relative shrink-0 flex items-center justify-center">
+              <div key={rival.speciesId} className="relative shrink-0 flex items-center justify-center">
                 {rSp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${rSp.types[0].toLowerCase()}`} />}
-                <PokemonSprite speciesId={rival.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
+                <span className="spawn-ring" aria-hidden />
+                <PokemonSprite speciesId={rival.speciesId} className="mon-spawn relative w-14 h-14 object-contain drop-shadow" />
               </div>
               <div className="min-w-0 flex-1 md:text-right">
                 <div className="text-sm font-bold text-white truncate">{rival.speciesName}</div>

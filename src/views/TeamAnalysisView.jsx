@@ -660,7 +660,7 @@ export function TeamAnalysisView({ data }) {
               ))}
               <line x1={radarCx} y1={radarCy - radarRad} x2={radarCx} y2={radarCy + radarRad} stroke="rgba(148,163,184,0.18)" />
               <line x1={radarCx - radarRad} y1={radarCy} x2={radarCx + radarRad} y2={radarCy} stroke="rgba(148,163,184,0.18)" />
-              <polygon points={radarPts} fill="rgba(244,63,94,0.26)" stroke="#f43f5e" strokeWidth="2" />
+              <polygon points={radarPts} className="radar-poly" fill="rgba(244,63,94,0.26)" stroke="#f43f5e" strokeWidth="2" />
               <text x={radarCx} y="16" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Velocidad')} {analysis.scores.speed}</text>
               <text x="224" y={radarCy + 3} textAnchor="end" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Ofensiva')} {analysis.scores.offense}</text>
               <text x={radarCx} y="183" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Defensa')} {analysis.scores.defense}</text>

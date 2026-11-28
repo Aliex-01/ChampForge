@@ -243,11 +243,12 @@ export function BuildsView({ data }) {
 
               {/* Hero Card con sprite, tipo, ranking y stats finales al Nv. 50 en vivo */}
               <div className="rounded-xl border border-poke-accent/60 bg-poke-dark/60 p-4 sm:p-5 flex flex-wrap items-center gap-5">
-                <div className="relative shrink-0 flex items-center justify-center">
+                <div key={slotMon.speciesId} className="relative shrink-0 flex items-center justify-center">
                   {slotSpecies?.types?.[0] && (
                     <div className={`absolute inset-1 rounded-full blur-xl pointer-events-none type-glow-${slotSpecies.types[0].toLowerCase()}`} />
                   )}
-                  <PokemonSprite speciesId={slotMon.speciesId} className="relative w-20 h-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]" />
+                  <span className="spawn-ring" aria-hidden />
+                  <PokemonSprite speciesId={slotMon.speciesId} className="mon-spawn relative w-20 h-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]" />
                 </div>
 
                 <div className="flex-1 min-w-[230px]">

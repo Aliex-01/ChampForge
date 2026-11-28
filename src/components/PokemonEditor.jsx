@@ -458,7 +458,7 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
                   className={`rounded-lg py-2 px-2 ${getStatNatureClass(pokemon.nature, stat) || 'bg-poke-dark/50'}`}
                 >
                   <div className="text-gray-400 text-xs uppercase">{stat}</div>
-                  <div key={stats[stat]} className="font-bold text-lg animate-fade-in-up">{stats[stat]}</div>
+                  <div key={stats[stat]} className="font-bold text-lg stat-bump">{stats[stat]}</div>
                   <div className="h-1.5 mt-1 rounded-full bg-black/30 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-[width] duration-300 ease-out ${statBarColor(stats[stat])}`}

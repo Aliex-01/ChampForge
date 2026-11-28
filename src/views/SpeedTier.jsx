@@ -509,11 +509,13 @@ export function SpeedTierView({ data }) {
                   { label: 'Scarf / TW (171+)', left: 78, width: 22, last: true },
                 ];
             return (
-              <div className="relative h-20 rounded-xl bg-poke-dark/70 border border-poke-accent/50 overflow-hidden mb-3">
+              <div className={`relative h-20 rounded-xl bg-poke-dark/70 border overflow-hidden mb-3 transition-[border-color,box-shadow] duration-300 ${
+                trickRoom ? 'border-purple-500/60 ring-2 ring-purple-500/20' : 'border-poke-accent/50'
+              }`}>
                 {zones.map((z) => (
                   <div
                     key={z.label}
-                    className={`absolute top-0 bottom-0 px-1.5 py-1 text-[9px] font-bold uppercase tracking-wide text-gray-500 truncate ${z.last ? '' : 'border-r border-dashed border-poke-accent/50'}`}
+                    className={`absolute top-0 bottom-0 px-1.5 py-1 text-[9px] font-bold uppercase tracking-wide text-gray-500 truncate transition-[left,width] duration-500 ease-out ${z.last ? '' : 'border-r border-dashed border-poke-accent/50'}`}
                     style={{ left: `${z.left}%`, width: `${z.width}%` }}
                   >
                     {z.label}
@@ -535,11 +537,13 @@ export function SpeedTierView({ data }) {
                         }
                       }}
                       title={`${t(s.name)}: ${s.speed} Spe`}
-                      className="absolute bottom-1.5 -translate-x-1/2 flex flex-col items-center group cursor-pointer transition-transform hover:scale-110 hover:z-20"
+                      className="absolute bottom-1.5 -translate-x-1/2 flex flex-col items-center group cursor-pointer transition-[left,transform] duration-500 ease-out hover:scale-110 hover:z-20"
                       style={{ left: `${pct}%`, zIndex: 10 + idx }}
                     >
                       <PokemonSprite speciesId={s.speciesId} className="w-9 h-9 object-contain drop-shadow" />
-                      <span className="font-mono text-[10px] font-bold bg-poke-pink text-white px-1.5 py-0 rounded-full -mt-1 leading-tight">
+                      <span className={`font-mono text-[10px] font-bold text-white px-1.5 py-0 rounded-full -mt-1 leading-tight transition-colors duration-300 ${
+                        trickRoom ? 'bg-purple-500' : 'bg-poke-pink'
+                      }`}>
                         {s.speed}
                       </span>
                     </button>

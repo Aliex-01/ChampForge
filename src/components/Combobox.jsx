@@ -25,7 +25,7 @@ export function Combobox({ items, value, getLabel, renderOption, onPick, placeho
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && (results.length > 0 || clearable) && (
-        <ul className="absolute z-20 w-full mt-1 max-h-56 overflow-auto bg-poke-panel border border-poke-accent rounded-lg shadow-xl">
+        <ul className="dropdown-unfold absolute z-20 w-full mt-1 max-h-56 overflow-auto bg-poke-panel border border-poke-accent rounded-lg shadow-xl">
           {clearable && (
             <li>
               <button type="button" className="w-full text-left px-3 py-2 hover:bg-poke-accent/50 text-sm text-gray-400" onMouseDown={() => { onPick(''); setOpen(false); }}>— —</button>
