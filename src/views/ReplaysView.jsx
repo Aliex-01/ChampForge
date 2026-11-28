@@ -1152,7 +1152,7 @@ function MoveUsage({ rows, lang, t }) {
             : 'Para cada uno de tus Pokémon, el porcentaje de partidas en que usó cada movimiento (un gráfico por Pokémon). Revela tus elecciones reales de movimientos en las repeticiones, útil para detectar opciones predecibles o que no usas.'}
         </InfoTooltip>
       </h3>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {rows.map((mon, i) => (
         <div key={mon.id} className="panel p-4 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
           <div className="flex items-center gap-2.5 mb-3 pb-2.5 border-b border-poke-accent/30">
@@ -1192,9 +1192,9 @@ function MovePie({ mon, lang, t }) {
   const activeSlice = hi !== null ? slices[hi] : null;
 
   return (
-    <div className="grid sm:grid-cols-[132px_1fr] gap-4 items-center">
+    <div className="grid sm:grid-cols-[104px_1fr] gap-3 items-center">
       {/* Donut interactivo con total en el centro */}
-      <div className="relative w-32 h-32 mx-auto shrink-0">
+      <div className="relative w-24 h-24 mx-auto shrink-0">
         <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
           <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(15, 52, 96, 0.5)" strokeWidth="15" />
           {slices.map((s) => (
