@@ -495,6 +495,65 @@ body {
   animation: dropdown-unfold 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Clima ambiental discreto en Hero Banner VS (Calculadora) */
+@keyframes weather-rain {
+  to { transform: translate(-10px, 110px); opacity: 0; }
+}
+@keyframes weather-snow {
+  50% { transform: translate(8px, 55px); }
+  100% { transform: translate(-4px, 110px); opacity: 0; }
+}
+@keyframes weather-sun {
+  0%, 100% { transform: scale(1); opacity: 0.38; }
+  50% { transform: scale(1.22); opacity: 0.72; }
+}
+@keyframes weather-sand {
+  to { transform: translate(900px, 18px); opacity: 0; }
+}
+.fx-rain-drop {
+  position: absolute; top: -14px; width: 2px; height: 13px; border-radius: 9999px;
+  background: rgb(56 189 248 / 0.48);
+  animation: weather-rain 0.8s linear infinite;
+}
+.fx-snow-flake {
+  position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 9999px;
+  background: rgb(224 242 254 / 0.65);
+  animation: weather-snow 2.4s linear infinite;
+}
+.fx-sun-glow {
+  position: absolute; top: -26px; right: 24px; width: 84px; height: 84px; border-radius: 9999px;
+  background: rgb(251 146 60 / 0.28); filter: blur(16px);
+  animation: weather-sun 2.4s ease-in-out infinite;
+}
+.fx-sand-grain {
+  position: absolute; left: -12px; width: 6px; height: 2px; border-radius: 9999px;
+  background: rgb(245 158 11 / 0.48);
+  animation: weather-sand 1.3s linear infinite;
+}
+
+/* Pulso VGC válido y alerta en cabecera de Equipo */
+@keyframes vgc-ok-ring {
+  0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.55); transform: scale(0.95); }
+  60% { transform: scale(1.04); }
+  100% { box-shadow: 0 0 0 11px rgb(52 211 153 / 0); transform: scale(1); }
+}
+@keyframes vgc-err-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+.vgc-ok-pulse { animation: vgc-ok-ring 0.65s ease-out; }
+.vgc-err-shake { animation: vgc-err-shake 0.34s ease-out; }
+
+/* Pop de veredicto en Optimizador */
+@keyframes verdict-pop {
+  0% { transform: scale(0.86); opacity: 0.5; }
+  65% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.verdict-pop { display: inline-block; animation: verdict-pop 0.28s ease-out; }
+
 /* Respeta a quien prefiere menos movimiento */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
@@ -519,7 +578,14 @@ body {
   .mon-spawn,
   .spawn-ring,
   .radar-poly,
-  .dropdown-unfold {
+  .dropdown-unfold,
+  .fx-rain-drop,
+  .fx-snow-flake,
+  .fx-sun-glow,
+  .fx-sand-grain,
+  .vgc-ok-pulse,
+  .vgc-err-shake,
+  .verdict-pop {
     animation: none;
   }
   .poke-hover-card:hover .poke-sprite-hop { animation: none; }

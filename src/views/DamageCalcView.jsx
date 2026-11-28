@@ -414,12 +414,32 @@ export function DamageCalcView({ data }) {
         const hpBarColor = (rem) => (rem > 50 ? 'bg-emerald-400' : rem > 20 ? 'bg-amber-400' : 'bg-red-500');
         const yOhko = !!yBest && yBest.pctMin >= 100;
         const rOhko = !!rBest && rBest.pctMin >= 100;
+        const weatherBorder =
+          field.weather === 'Rain' ? 'border-sky-400/45'
+          : field.weather === 'Sun' ? 'border-orange-400/50'
+          : field.weather === 'Snow' ? 'border-cyan-300/45'
+          : field.weather === 'Sand' ? 'border-amber-500/50'
+          : '';
         return (
-          <div className="panel p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center">
+          <div className={`panel relative overflow-hidden p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center transition-colors duration-300 ${weatherBorder}`}>
+            {field.weather && (
+              <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
+                {field.weather === 'Rain' && Array.from({ length: 14 }).map((_, i) => (
+                  <span key={i} className="fx-rain-drop" style={{ left: `${i * 7.2 + 2}%`, animationDelay: `${(i * 0.11) % 0.8}s` }} />
+                ))}
+                {field.weather === 'Snow' && Array.from({ length: 10 }).map((_, i) => (
+                  <span key={i} className="fx-snow-flake" style={{ left: `${i * 10 + 3}%`, animationDelay: `${(i * 0.35) % 2.4}s` }} />
+                ))}
+                {field.weather === 'Sun' && <span className="fx-sun-glow" />}
+                {field.weather === 'Sand' && Array.from({ length: 10 }).map((_, i) => (
+                  <span key={i} className="fx-sand-grain" style={{ top: `${10 + i * 8}px`, animationDelay: `${(i * 0.14) % 1.3}s` }} />
+                ))}
+              </div>
+            )}
             {/* Tu lado */}
             <div
               key={rOhko ? `y-hit-${yourCalc.speciesId}-${rBest.moveId}-${rBest.pctMin}` : 'y-steady'}
-              className={`flex items-center gap-3 min-w-0 ${rOhko ? 'hit-shake' : ''}`}
+              className={`relative flex items-center gap-3 min-w-0 ${rOhko ? 'hit-shake' : ''}`}
             >
               <div key={yourCalc.speciesId} className="relative shrink-0 flex items-center justify-center">
                 {ySp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${ySp.types[0].toLowerCase()}`} />}

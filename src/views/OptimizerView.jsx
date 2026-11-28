@@ -1425,13 +1425,13 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
                   ? <><strong className="text-white">HP {calc.hp} / {defLabel} {calc.dv}</strong> {t('para sobrevivir')}</>
                   : t('No sobrevive ni con inversión máxima')}
               </span>
-              <span className={`font-mono text-xs font-bold shrink-0 ${calc.ok ? 'text-green-400' : 'text-red-400'}`}>
+              <span key={calc.ok ? 'def-ok' : 'def-ko'} className={`verdict-pop font-mono text-xs font-bold shrink-0 ${calc.ok ? 'text-green-400' : 'text-red-400'}`}>
                 {Math.round(calc.pct)}% {t('máx')}
               </span>
             </div>
             <div className="flex h-2.5 rounded-full overflow-hidden bg-black/45">
-              <div className="bg-green-600 transition-[width] duration-300 ease-out" style={{ width: `${keepPct}%` }} />
-              <div className="bg-red-600/70 transition-[width] duration-300 ease-out" style={{ width: `${dmgPct}%` }} />
+              <div className="bg-green-600 transition-[width] duration-500 ease-out" style={{ width: `${keepPct}%` }} />
+              <div className="bg-red-600/70 transition-[width] duration-500 ease-out" style={{ width: `${dmgPct}%` }} />
             </div>
             <div className="flex items-center justify-between text-[11px] text-gray-400 mt-1">
               <span>{t('HP restante mín')}: <strong className="font-mono text-gray-200">{keepPct}%</strong></span>
@@ -1841,14 +1841,14 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
                   ? <><strong className="text-white">{goal.toUpperCase()}</strong> ({calc.atkStat === 'atk' ? 'Atk' : 'SpA'}) · {localizeName('moves', data.moveNames?.[activeMoveId] ?? activeMoveId, lang)}</>
                   : t('No se logra ni con 32 SP')}
               </span>
-              <span className={`font-mono text-xs font-bold shrink-0 ${calc.ok ? 'text-green-400' : 'text-red-400'}`}>
+              <span key={calc.ok ? 'off-ok' : 'off-ko'} className={`verdict-pop font-mono text-xs font-bold shrink-0 ${calc.ok ? 'text-green-400' : 'text-red-400'}`}>
                 {calc.pctMin}–{calc.pctMax}%
               </span>
             </div>
             <div className="flex h-2.5 rounded-full overflow-hidden bg-black/45">
-              <div className="bg-green-600 transition-[width] duration-300 ease-out" style={{ width: `${remainMin}%` }} />
-              <div className="bg-yellow-500/70 transition-[width] duration-300 ease-out" style={{ width: `${yellowWidth}%` }} />
-              <div className="bg-red-600/70 transition-[width] duration-300 ease-out" style={{ width: `${redWidth}%` }} />
+              <div className="bg-green-600 transition-[width] duration-500 ease-out" style={{ width: `${remainMin}%` }} />
+              <div className="bg-yellow-500/70 transition-[width] duration-500 ease-out" style={{ width: `${yellowWidth}%` }} />
+              <div className="bg-red-600/70 transition-[width] duration-500 ease-out" style={{ width: `${redWidth}%` }} />
             </div>
             {calc.natHint && (
               <div className="text-[11px] text-amber-300/90 mt-1 flex flex-wrap items-center gap-1.5">

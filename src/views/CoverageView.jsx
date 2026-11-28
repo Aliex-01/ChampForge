@@ -214,7 +214,7 @@ export function CoverageView({ data }) {
                       </td>
                       {vals.map((v, i) => (
                         <td key={i} className="px-1 py-0.5 text-center">
-                          <div className={`w-full max-w-[52px] h-7 mx-auto rounded-md font-mono text-xs font-bold flex items-center justify-center transition-colors duration-200 ${effClass(v)}`}>{effLabel(v)}</div>
+                          <div className={`w-full max-w-[52px] h-7 mx-auto rounded-md font-mono text-xs font-bold flex items-center justify-center transition-[transform,background-color,color] duration-150 ${v !== 1 ? 'group-hover:scale-110' : ''} ${effClass(v)}`}>{effLabel(v)}</div>
                         </td>
                       ))}
                       <td className={`px-2 py-1 text-center font-mono font-bold text-xs ${mode === 'def' ? 'text-red-400' : 'text-emerald-400'}`}>{weak || ''}</td>

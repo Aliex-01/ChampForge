@@ -116,16 +116,17 @@ export function TeamBuilder({ data }) {
           </span>
           {validation.filledCount > 0 && (
             validation.issues.length === 0 && validation.filledCount === 6 ? (
-              <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/40 rounded-full px-2.5 py-0.5">
+              <span key="vgc-valid" className="vgc-ok-pulse text-xs font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/40 rounded-full px-2.5 py-0.5">
                 ✓ {t('VGC válido')}
               </span>
             ) : validation.issues.length > 0 ? (
               <button
+                key={`vgc-issues-${validation.ruleErrors}`}
                 type="button"
                 onClick={() => setShowChecks((s) => !s)}
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 transition-colors ${
                   validation.ruleErrors > 0
-                    ? 'bg-red-950/50 border-red-500/50 text-red-300 hover:bg-red-900/50'
+                    ? 'vgc-err-shake bg-red-950/50 border-red-500/50 text-red-300 hover:bg-red-900/50'
                     : 'bg-amber-950/40 border-amber-500/40 text-amber-200 hover:border-amber-400/60'
                 }`}
               >

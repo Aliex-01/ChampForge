@@ -464,7 +464,7 @@ export function PokedexView({ data }) {
                 <div key={k} className="grid grid-cols-[1fr_44px_1fr] gap-2.5 items-center">
                   <div className="flex items-center justify-end gap-2">
                     <div className="flex-1 h-2 rounded-full bg-black/40 overflow-hidden flex justify-end">
-                      <div className={`h-full rounded-full ${va >= vb ? 'bg-poke-pink' : 'bg-gray-600'}`} style={{ width: `${Math.min(100, (va / 200) * 100)}%` }} />
+                      <div className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${va >= vb ? 'bg-poke-pink' : 'bg-gray-600'}`} style={{ width: `${Math.min(100, (va / 200) * 100)}%` }} />
                     </div>
                     <span className={`font-mono text-xs w-7 text-right font-bold ${va >= vb ? 'text-white' : 'text-gray-500'}`}>{va}</span>
                   </div>
@@ -472,7 +472,7 @@ export function PokedexView({ data }) {
                   <div className="flex items-center gap-2">
                     <span className={`font-mono text-xs w-7 font-bold ${vb >= va ? 'text-white' : 'text-gray-500'}`}>{vb}</span>
                     <div className="flex-1 h-2 rounded-full bg-black/40 overflow-hidden">
-                      <div className={`h-full rounded-full ${vb >= va ? 'bg-sky-400' : 'bg-gray-600'}`} style={{ width: `${Math.min(100, (vb / 200) * 100)}%` }} />
+                      <div className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${vb >= va ? 'bg-sky-400' : 'bg-gray-600'}`} style={{ width: `${Math.min(100, (vb / 200) * 100)}%` }} />
                     </div>
                   </div>
                 </div>
