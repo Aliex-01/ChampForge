@@ -831,9 +831,12 @@ function MatchByMatch({ sets, lang, t }) {
       </div>
       <div className="space-y-3">
         {sets.map((s, si) => {
-          const color = s.result === 'win' ? 'border-green-500/40' : s.result === 'loss' ? 'border-red-500/40' : 'border-poke-accent/30';
-          const badge = s.result === 'win' ? 'bg-green-600/30 text-green-300' : s.result === 'loss' ? 'bg-red-600/30 text-red-300' : 'bg-poke-accent/50 text-gray-300';
-          const label = s.result === 'win' ? `${t('Ganado')} ${s.myWins}-${s.oppWins}` : s.result === 'loss' ? `${t('Perdido')} ${s.myWins}-${s.oppWins}` : `${s.myWins}-${s.oppWins}`;
+          const borderCls = s.result === 'win' ? 'border-emerald-500/40 border-l-emerald-500' : s.result === 'loss' ? 'border-red-500/40 border-l-red-500' : 'border-poke-accent/40 border-l-poke-accent';
+          const scoreCls = s.result === 'win'
+            ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+            : s.result === 'loss'
+              ? 'bg-red-500/20 text-red-400 border-red-500/40'
+              : 'bg-poke-accent/40 text-gray-300 border-poke-accent';
           // Coloca cada juego en su posición (por nº si lo hay, si no en orden).
           const ordered = [];
           for (const g of s.games) {
@@ -841,39 +844,73 @@ function MatchByMatch({ sets, lang, t }) {
             ordered[idx] = g;
           }
           const expected = Math.max(s.bestOf ?? 0, ordered.length, s.games.length);
+          const gridCols = expected >= 4 ? 'md:grid-cols-2 xl:grid-cols-4' : expected === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
           return (
-            <div key={s.key} className={`panel border border-l-4 ${color} p-3 animate-fade-in-up transition-transform duration-150 hover:-translate-y-0.5`} style={{ animationDelay: `${si * 50}ms` }}>
-              <div className="flex items-center gap-3 mb-3">
-                <span className={`text-xs font-bold px-2 py-0.5 rounded ${badge}`}>{label}</span>
-                <span className="font-medium text-sm">vs {s.oppName}</span>
-                <span className="text-xs text-gray-500 ml-auto inline-flex items-center gap-1"><Icon name="trophy" className="w-3.5 h-3.5" />{s.games.length} {t('partidas')}</span>
+            <div key={s.key} className={`panel border border-l-4 ${borderCls} p-4 animate-fade-in-up`} style={{ animationDelay: `${si * 50}ms` }}>
+              {/* Cabecera marcador estilo torneo + equipo rival */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-poke-accent/35">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className={`font-mono text-lg font-extrabold px-3 py-1 rounded-lg border leading-none shrink-0 ${scoreCls}`}>
+                    {s.myWins} – {s.oppWins}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-white truncate">vs {s.oppName}</div>
+                    <div className="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
+                      <Icon name="trophy" className="w-3 h-3 shrink-0" />
+                      <span>Bo{expected} · {s.games.length} {t('partidas')}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 bg-poke-dark/70 border border-poke-accent/50 rounded-lg px-2 py-1">
+                  <TeamRow ids={s.games[0].oppTeam} size="w-8 h-8" />
+                </div>
               </div>
-              <div className="grid lg:grid-cols-[1fr_auto] gap-4">
-                <div className="space-y-2">
-                  {Array.from({ length: expected }).map((_, i) => {
-                    const g = ordered[i];
-                    return (
-                      <div key={i} className="bg-poke-dark/30 rounded p-2">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-medium">{t('Partida')} {i + 1}{' '}
-                            {g ? <span className={g.win === true ? 'text-green-400' : g.win === false ? 'text-red-400' : 'text-gray-400'}>{g.win === true ? t('Victoria') : g.win === false ? t('Derrota') : '—'}</span> : <span className="text-gray-600">{t('Sin jugar')}</span>}
-                          </span>
-                          {g && <a href={`https://replay.pokemonshowdown.com/${g.id}`} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs py-1 px-2.5 shrink-0">{t('Ver repetición')}</a>}
-                        </div>
-                        {g && (
-                          <div className="flex flex-wrap gap-x-6 gap-y-1">
-                            <div><span className="text-xs text-sky-400 mr-1">{t('Tus picks')}</span><PicksRow ids={g.myBrought} leads={g.myLeads} ring="ring-poke-pink" /></div>
-                            <div><span className="text-xs text-red-400 mr-1">{t('Sus picks')}</span><PicksRow ids={g.oppBrought} leads={g.oppLeads} ring="ring-sky-400" /></div>
+
+              {/* Evolución G1 → G2 → G3 en columnas */}
+              <div className={`grid grid-cols-1 ${gridCols} gap-2.5`}>
+                {Array.from({ length: expected }).map((_, i) => {
+                  const g = ordered[i];
+                  const gBorder = !g
+                    ? 'border-poke-accent/25 opacity-60'
+                    : g.win === true
+                      ? 'border-emerald-500/35'
+                      : g.win === false
+                        ? 'border-red-500/35'
+                        : 'border-poke-accent/40';
+                  return (
+                    <div key={i} className={`bg-poke-dark/55 border ${gBorder} rounded-xl p-2.5 flex flex-col gap-2`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-white">Game {i + 1}</span>
+                        {g ? (
+                          <div className="flex items-center gap-1.5">
+                            <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+                              g.win === true ? 'bg-emerald-500/20 text-emerald-400' : g.win === false ? 'bg-red-500/20 text-red-400' : 'bg-poke-accent/50 text-gray-300'
+                            }`}>
+                              {g.win === true ? 'WIN' : g.win === false ? 'LOSS' : '—'}{g.turns > 0 ? ` · ${g.turns}t` : ''}
+                            </span>
+                            <a href={`https://replay.pokemonshowdown.com/${g.id}`} target="_blank" rel="noopener noreferrer" className="text-[11px] text-sky-400 hover:text-sky-300 font-medium">
+                              Replay →
+                            </a>
                           </div>
+                        ) : (
+                          <span className="text-[11px] text-gray-500">{t('Sin jugar')}</span>
                         )}
                       </div>
-                    );
-                  })}
-                </div>
-                <div>
-                  <div className="text-xs uppercase text-gray-400 mb-1">{t('Equipo rival')}</div>
-                  <TeamRow ids={s.games[0].oppTeam} />
-                </div>
+                      {g && (
+                        <>
+                          <div>
+                            <div className="text-[10px] uppercase tracking-wide text-poke-pink font-semibold mb-1">{t('Tus picks')}</div>
+                            <PicksRow ids={g.myBrought} leads={g.myLeads} ring="ring-poke-pink" />
+                          </div>
+                          <div>
+                            <div className="text-[10px] uppercase tracking-wide text-sky-400 font-semibold mb-1">{t('Sus picks')}</div>
+                            <PicksRow ids={g.oppBrought} leads={g.oppLeads} ring="ring-sky-400" />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
@@ -1103,14 +1140,17 @@ function MoveUsage({ rows, lang, t }) {
             : 'Para cada uno de tus Pokémon, el porcentaje de partidas en que usó cada movimiento (un gráfico por Pokémon). Revela tus elecciones reales de movimientos en las repeticiones, útil para detectar opciones predecibles o que no usas.'}
         </InfoTooltip>
       </h3>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
       {rows.map((mon, i) => (
-        <div key={mon.id} className="panel p-4 animate-fade-in-up transition-transform duration-150 hover:-translate-y-0.5" style={{ animationDelay: `${i * 60}ms` }}>
-          <div className="flex items-center gap-2 mb-3">
+        <div key={mon.id} className="panel p-4 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
+          <div className="flex items-center gap-2.5 mb-3 pb-2.5 border-b border-poke-accent/30">
             <PokemonSprite speciesId={mon.id} className="w-9 h-9 object-contain" />
-            <div><div className="font-semibold">{spName(mon.id)}</div><div className="text-xs text-gray-500">{mon.total} {t('usos')}</div></div>
+            <div className="min-w-0 flex-1">
+              <div className="font-bold text-white truncate">{spName(mon.id)}</div>
+              <div className="text-xs font-mono text-gray-400">{mon.total} {t('usos')}</div>
+            </div>
           </div>
-          {mon.total === 0 ? <p className="text-xs text-gray-500 text-center py-6">{t('Sin datos de movimientos')}</p> : <MovePie mon={mon} lang={lang} />}
+          {mon.total === 0 ? <p className="text-xs text-gray-500 text-center py-6">{t('Sin datos de movimientos')}</p> : <MovePie mon={mon} lang={lang} t={t} />}
         </div>
       ))}
       </div>
@@ -1118,74 +1158,91 @@ function MoveUsage({ rows, lang, t }) {
   );
 }
 
-function MovePie({ mon, lang }) {
+function MovePie({ mon, lang, t }) {
   const [hi, setHi] = useState(null);
-  const cx = 50, cy = 50, r = 46;
-  const single = mon.moves.length === 1;
+  const r = 44;
+  const circ = 2 * Math.PI * r;
 
-  // Una porción (path de arco) por movimiento; guardamos el desplazamiento
-  // hacia fuera (dx,dy) para "sacar" la porción al destacarla.
-  let acc = 0;
-  const slices = mon.moves.map((mv, i) => {
-    const a0 = (acc / mon.total) * 2 * Math.PI - Math.PI / 2;
-    acc += mv.count;
-    const a1 = (acc / mon.total) * 2 * Math.PI - Math.PI / 2;
-    const large = a1 - a0 > Math.PI ? 1 : 0;
-    const mid = (a0 + a1) / 2;
-    const d = `M${cx} ${cy} L${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)} Z`;
-    return { mv, i, d, dx: Math.cos(mid) * 4, dy: Math.sin(mid) * 4, color: PIE_COLORS[i % PIE_COLORS.length] };
-  });
+  const slices = mon.moves.reduce((list, mv, i) => {
+    const prevEnd = list.length ? list[list.length - 1].end : 0;
+    const len = (mv.count / mon.total) * circ;
+    list.push({
+      mv,
+      i,
+      len,
+      offset: -prevEnd,
+      end: prevEnd + len,
+      color: PIE_COLORS[i % PIE_COLORS.length],
+    });
+    return list;
+  }, []);
+
+  const activeSlice = hi !== null ? slices[hi] : null;
 
   return (
-    <div className="flex items-center gap-4">
-      <div className="relative w-28 h-28 shrink-0">
-        <div className="absolute inset-0 pie-reveal rounded-full">
-          <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible">
-            {single ? (
-              <circle
-                cx={cx} cy={cy} r={r} fill={slices[0].color}
-                onMouseEnter={() => setHi(0)}
-                onMouseLeave={() => setHi(null)}
-                style={{
-                  transformBox: 'fill-box', transformOrigin: 'center',
-                  transform: hi === 0 ? 'scale(1.06)' : 'none',
-                  filter: hi === 0 ? 'brightness(1.15)' : 'none',
-                  transition: 'transform 0.15s ease, filter 0.15s ease',
-                  cursor: 'pointer',
-                }}
-              />
-            ) : slices.map((s) => (
-              <path
-                key={s.mv.name}
-                d={s.d}
-                fill={s.color}
-                onMouseEnter={() => setHi(s.i)}
-                onMouseLeave={() => setHi(null)}
-                style={{
-                  transform: hi === s.i ? `translate(${s.dx}px, ${s.dy}px)` : 'none',
-                  opacity: hi === null || hi === s.i ? 1 : 0.45,
-                  transition: 'transform 0.15s ease, opacity 0.15s ease',
-                  cursor: 'pointer',
-                }}
-              />
-            ))}
-          </svg>
+    <div className="grid sm:grid-cols-[132px_1fr] gap-4 items-center">
+      {/* Donut interactivo con total en el centro */}
+      <div className="relative w-32 h-32 mx-auto shrink-0">
+        <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+          <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(15, 52, 96, 0.5)" strokeWidth="15" />
+          {slices.map((s) => (
+            <circle
+              key={s.mv.name}
+              cx="60"
+              cy="60"
+              r={r}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={hi === s.i ? 19 : 15}
+              strokeDasharray={`${s.len} ${circ - s.len}`}
+              strokeDashoffset={s.offset}
+              opacity={hi === null || hi === s.i ? 1 : 0.25}
+              onMouseEnter={() => setHi(s.i)}
+              onMouseLeave={() => setHi(null)}
+              style={{ transition: 'stroke-width 0.15s ease, opacity 0.15s ease', cursor: 'pointer' }}
+            />
+          ))}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
+          <span className="font-mono text-lg font-extrabold text-white leading-none">
+            {activeSlice ? `${Math.round((activeSlice.mv.count / mon.total) * 100)}%` : mon.total}
+          </span>
+          <span className="text-[10px] text-gray-400 truncate max-w-full mt-0.5">
+            {activeSlice ? `${activeSlice.mv.count} ${t('usos')}` : t('usos')}
+          </span>
         </div>
       </div>
-      <div className="space-y-1 min-w-0">
-        {mon.moves.map((mv, i) => (
-          <div
-            key={mv.name}
-            className="flex items-center gap-2 text-sm animate-fade-in-up rounded px-1 -mx-1 transition-colors cursor-default"
-            style={{ animationDelay: `${300 + i * 80}ms`, background: hi === i ? 'rgb(233 69 96 / 0.15)' : 'transparent' }}
-            onMouseEnter={() => setHi(i)}
-            onMouseLeave={() => setHi(null)}
-          >
-            <span className="w-3 h-3 rounded-sm shrink-0" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
-            <span className="truncate">{localizeName('moves', mv.name, lang)}</span>
-            <span className="text-gray-500 ml-auto">{Math.round((mv.count / mon.total) * 100)}%</span>
-          </div>
-        ))}
+
+      {/* Lista de movimientos con barra de porcentaje */}
+      <div className="space-y-1.5 min-w-0">
+        {slices.map((s) => {
+          const p = Math.round((s.mv.count / mon.total) * 100);
+          const isHi = hi === s.i;
+          return (
+            <div
+              key={s.mv.name}
+              onMouseEnter={() => setHi(s.i)}
+              onMouseLeave={() => setHi(null)}
+              className={`rounded-lg px-2.5 py-1.5 border transition-colors cursor-default ${
+                isHi ? 'bg-poke-pink/15 border-poke-pink/60' : 'bg-poke-dark/55 border-poke-accent/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-xs mb-1">
+                <span className="flex items-center gap-2 min-w-0 font-medium text-white">
+                  <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: s.color }} />
+                  <span className="truncate">{localizeName('moves', s.mv.name, lang)}</span>
+                </span>
+                <span className="font-mono shrink-0">
+                  <strong className="text-white">{s.mv.count}</strong>{' '}
+                  <span className="text-gray-400">({p}%)</span>
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-black/45 overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: `${p}%`, background: s.color }} />
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
