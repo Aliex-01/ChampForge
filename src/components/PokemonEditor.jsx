@@ -179,7 +179,7 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
       <button
         type="button"
         onClick={onSelect}
-        className={`relative panel p-3 text-left w-full h-full transition-all active:scale-[0.98] hover:-translate-y-0.5 ${
+        className={`poke-hover-card relative panel p-3 text-left w-full h-full transition-all active:scale-[0.98] hover:-translate-y-0.5 ${
           isSelected
             ? 'border-poke-pink ring-2 ring-poke-pink/60 shadow-lg shadow-poke-pink/20'
             : 'hover:border-poke-pink/50'
@@ -200,9 +200,9 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
           <div className="flex items-center gap-3">
             <div className="relative shrink-0 flex items-center justify-center">
               {species?.types?.[0] && (
-                <div className={`absolute inset-0.5 rounded-full blur-md pointer-events-none type-glow-${species.types[0].toLowerCase()}`} />
+                <div className={`poke-glow-boost absolute inset-0.5 rounded-full blur-md pointer-events-none type-glow-${species.types[0].toLowerCase()}`} />
               )}
-              <PokemonSprite speciesId={pokemon.speciesId} className="relative w-12 h-12 object-contain drop-shadow" />
+              <PokemonSprite speciesId={pokemon.speciesId} className="poke-sprite-hop relative w-12 h-12 object-contain drop-shadow" />
               {(() => {
                 const heldItem = pokemon.item || (isMega ? species?.megaStone : '') || '';
                 return heldItem ? (
@@ -260,7 +260,7 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
             title={t('Aplica habilidad, objeto, naturaleza, reparto y movimientos más usados en Smogon')}
             onClick={applyMetaBuild}
           >
-            {appliedMeta ? `✓ ${t('Aplicado')}` : t('Cargar build meta')}
+            {appliedMeta ? <><span className="check-pop mr-1">✓</span>{t('Aplicado')}</> : t('Cargar build meta')}
           </button>
         )}
         {species && (

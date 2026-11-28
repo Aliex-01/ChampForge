@@ -5,7 +5,9 @@ import { getSpecies, localizeName } from '../lib/championsData';
 import { PokemonSprite } from '../components/PokemonSprite';
 import { Logo } from '../components/Logo';
 import { InfoTooltip } from '../components/InfoTooltip';
+import { SegmentedControl } from '../components/SegmentedControl';
 import { Icon } from '../components/Icons';
+import { useFlip } from '../lib/useFlip';
 import { parseReplayId, fetchReplay, parseReplay, userInReplay, searchUserReplays } from '../lib/replay';
 import { computeStats, matchSavedTeam, computeUsage, computeMatchups, computeMoveUsageByMon, computeLeads, groupSets } from '../lib/replayStats';
 
@@ -330,11 +332,12 @@ export function ReplaysView(_props) {
           </div>
 
           {!allTeams && (
-            <div className="inline-flex gap-1 mb-4 p-1 rounded-xl bg-poke-dark/50 border border-poke-accent/40 overflow-x-auto max-w-full">
-              {TABS.map((tb) => (
-                <button key={tb.id} type="button" onClick={() => setTab(tb.id)} className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition-all active:scale-95 ${tab === tb.id ? 'bg-poke-pink text-white shadow-sm' : 'text-gray-400 hover:bg-poke-accent/40 hover:text-gray-200'}`}>{t(tb.label)}</button>
-              ))}
-            </div>
+            <SegmentedControl
+              className="mb-4 overflow-x-auto max-w-full"
+              value={tab}
+              onChange={setTab}
+              options={TABS.map((tb) => ({ value: tb.id, label: t(tb.label) }))}
+            />
           )}
 
           {filtered.length === 0 ? (
@@ -959,6 +962,8 @@ function UsageStats({ rows, leads, total, t }) {
     return list;
   }, [rows, total, sort]);
 
+  const flipRef = useFlip(sortedRows);
+
   const common = [...leads].sort((a, b) => b.total - a.total).slice(0, 5);
   const best = [...leads].sort((a, b) => (b.wins / b.total) - (a.wins / a.total) || b.total - a.total).slice(0, 5);
 
@@ -1005,12 +1010,12 @@ function UsageStats({ rows, leads, total, t }) {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody ref={flipRef}>
               {sortedRows.map((r) => {
                 const leadPct = total ? Math.round((r.led / total) * 100) : 0;
                 const megaPct = r.brought ? Math.round((r.mega / r.brought) * 100) : 0;
                 return (
-                  <tr key={r.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.035] transition-colors">
+                  <tr key={r.id} data-flip-id={r.id} className="border-b border-white/5 last:border-b-0 hover:bg-white/[0.035] transition-colors">
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
                         <GlowSprite speciesId={r.id} size="w-8 h-8" />

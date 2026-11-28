@@ -321,9 +321,9 @@ export function TournamentTeamsView({ data }) {
                     const spId = spriteId(m);
                     const primary = getSpecies(spId)?.types?.[0]?.toLowerCase();
                     return (
-                      <div key={j} title={m} className="relative flex items-center justify-center py-0.5">
-                        {primary && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none opacity-65 group-hover:opacity-95 transition-opacity type-glow-${primary}`} />}
-                        <PokemonSprite speciesId={spId} skeleton className="relative w-11 h-11 object-contain drop-shadow transition-transform duration-200 group-hover:scale-110" />
+                      <div key={j} title={m} className="poke-hover-card relative flex items-center justify-center py-0.5">
+                        {primary && <div className={`poke-glow-boost absolute inset-1 rounded-full blur-md pointer-events-none opacity-65 type-glow-${primary}`} />}
+                        <PokemonSprite speciesId={spId} skeleton className="poke-sprite-hop relative w-11 h-11 object-contain drop-shadow" />
                       </div>
                     );
                   })}

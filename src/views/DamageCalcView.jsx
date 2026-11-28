@@ -408,10 +408,18 @@ export function DamageCalcView({ data }) {
             ? 'border-red-500/40 bg-red-950/35 text-red-300'
             : 'border-amber-500/40 bg-amber-950/35 text-amber-300';
         const speTxt = ySpe > rSpe ? `${t('Más rápido')} (${ySpe} vs ${rSpe})` : ySpe < rSpe ? `${t('Más lento')} (${ySpe} vs ${rSpe})` : `Speed tie (${ySpe})`;
+        const yRem = yBest ? Math.max(0, Math.round(100 - yBest.pctMin)) : 100;
+        const rRem = rBest ? Math.max(0, Math.round(100 - rBest.pctMin)) : 100;
+        const hpBarColor = (rem) => (rem > 50 ? 'bg-emerald-400' : rem > 20 ? 'bg-amber-400' : 'bg-red-500');
+        const yOhko = !!yBest && yBest.pctMin >= 100;
+        const rOhko = !!rBest && rBest.pctMin >= 100;
         return (
           <div className="panel p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center">
             {/* Tu lado */}
-            <div className="flex items-center gap-3 min-w-0">
+            <div
+              key={rOhko ? `y-hit-${yourCalc.speciesId}-${rBest.moveId}-${rBest.pctMin}` : 'y-steady'}
+              className={`flex items-center gap-3 min-w-0 ${rOhko ? 'hit-shake' : ''}`}
+            >
               <div className="relative shrink-0 flex items-center justify-center">
                 {ySp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${ySp.types[0].toLowerCase()}`} />}
                 <PokemonSprite speciesId={yourCalc.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
@@ -419,11 +427,16 @@ export function DamageCalcView({ data }) {
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-bold text-white truncate">{yourCalc.speciesName}</div>
                 {yBest ? (
-                  <div className="text-xs text-slate-300 truncate mt-0.5">
-                    <span className="text-poke-pink font-semibold">→</span> {localizeName('moves', data.moveNames?.[yBest.moveId] ?? yBest.moveId, lang)}{' '}
-                    <span className={`font-mono font-bold ${pctClass(yBest.pctMax)}`}>{yBest.pctMin}–{yBest.pctMax}%</span>{' '}
-                    <span className="text-slate-400">({t(yBest.koChance)})</span>
-                  </div>
+                  <>
+                    <div className="text-xs text-slate-300 truncate mt-0.5">
+                      <span className="text-poke-pink font-semibold">→</span> {localizeName('moves', data.moveNames?.[yBest.moveId] ?? yBest.moveId, lang)}{' '}
+                      <span className={`font-mono font-bold ${pctClass(yBest.pctMax)}`}>{yBest.pctMin}–{yBest.pctMax}%</span>{' '}
+                      <span className="text-slate-400">({t(yBest.koChance)})</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 rounded-full bg-black/50 overflow-hidden border border-white/[0.06]" title={`${t('HP restante rival')}: ${yRem}%`}>
+                      <div className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${hpBarColor(yRem)}`} style={{ width: `${yRem}%` }} />
+                    </div>
+                  </>
                 ) : (
                   <div className="text-xs text-slate-500 mt-0.5">—</div>
                 )}
@@ -441,7 +454,10 @@ export function DamageCalcView({ data }) {
             </div>
 
             {/* Lado rival */}
-            <div className="flex items-center md:flex-row-reverse gap-3 min-w-0">
+            <div
+              key={yOhko ? `r-hit-${rival.speciesId}-${yBest.moveId}-${yBest.pctMin}` : 'r-steady'}
+              className={`flex items-center md:flex-row-reverse gap-3 min-w-0 ${yOhko ? 'hit-shake' : ''}`}
+            >
               <div className="relative shrink-0 flex items-center justify-center">
                 {rSp?.types?.[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${rSp.types[0].toLowerCase()}`} />}
                 <PokemonSprite speciesId={rival.speciesId} className="relative w-14 h-14 object-contain drop-shadow" />
@@ -449,11 +465,16 @@ export function DamageCalcView({ data }) {
               <div className="min-w-0 flex-1 md:text-right">
                 <div className="text-sm font-bold text-white truncate">{rival.speciesName}</div>
                 {rBest ? (
-                  <div className="text-xs text-slate-300 truncate mt-0.5">
-                    <span className="text-sky-400 font-semibold">←</span> {localizeName('moves', data.moveNames?.[rBest.moveId] ?? rBest.moveId, lang)}{' '}
-                    <span className={`font-mono font-bold ${pctClass(rBest.pctMax)}`}>{rBest.pctMin}–{rBest.pctMax}%</span>{' '}
-                    <span className="text-slate-400">({t(rBest.koChance)})</span>
-                  </div>
+                  <>
+                    <div className="text-xs text-slate-300 truncate mt-0.5">
+                      <span className="text-sky-400 font-semibold">←</span> {localizeName('moves', data.moveNames?.[rBest.moveId] ?? rBest.moveId, lang)}{' '}
+                      <span className={`font-mono font-bold ${pctClass(rBest.pctMax)}`}>{rBest.pctMin}–{rBest.pctMax}%</span>{' '}
+                      <span className="text-slate-400">({t(rBest.koChance)})</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 rounded-full bg-black/50 overflow-hidden border border-white/[0.06]" title={`${t('Tu HP restante')}: ${rRem}%`}>
+                      <div className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out md:ml-auto ${hpBarColor(rRem)}`} style={{ width: `${rRem}%` }} />
+                    </div>
+                  </>
                 ) : (
                   <div className="text-xs text-slate-500 mt-0.5">—</div>
                 )}

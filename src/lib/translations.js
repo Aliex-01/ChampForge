@@ -707,4 +707,6 @@ export const TRANSLATIONS = {
   'Pasa el ratón por un tipo de Debilidades o Sin Resistir para resaltar qué Pokémon se ven afectados.': 'Hover a Weakness or Unresisted type to highlight affected Pokémon.',
   'herramientas cubiertas': 'tools covered',
   'Sin cobertura': 'Uncovered',
+  'HP restante rival': 'Rival remaining HP',
+  'Tu HP restante': 'Your remaining HP',
 };

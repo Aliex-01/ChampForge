@@ -90,11 +90,20 @@ body {
 }
 
 .btn-primary {
-  @apply px-4 py-2 bg-poke-pink hover:bg-poke-pink/80 text-white rounded-lg font-medium transition-colors cursor-pointer;
+  @apply px-4 py-2 bg-poke-pink hover:bg-poke-pink/80 text-white rounded-lg font-medium transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] cursor-pointer;
 }
 
 .btn-secondary {
-  @apply px-4 py-2 bg-poke-accent hover:bg-poke-accent/80 text-white rounded-lg font-medium transition-colors cursor-pointer;
+  @apply px-4 py-2 bg-poke-accent hover:bg-poke-accent/80 text-white rounded-lg font-medium transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] cursor-pointer;
+}
+
+/* Elevación suave para tarjetas interactivas */
+.card-lift {
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.55);
 }
 
 .input-field {
@@ -351,6 +360,57 @@ body {
   animation: shimmer 1.5s infinite;
 }
 
+/* Saltito Pokémon + realce de halo al hacer hover en tarjetas */
+@keyframes poke-hop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-6px) scale(1.08); }
+  72% { transform: translateY(-1.5px) scale(1.04); }
+  100% { transform: translateY(-3px) scale(1.06); }
+}
+.poke-glow-boost {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.poke-hover-card:hover .poke-sprite-hop {
+  animation: poke-hop 0.36s ease-out forwards;
+}
+.poke-hover-card:hover .poke-glow-boost {
+  opacity: 0.85;
+  transform: scale(1.22);
+}
+
+/* Sacudida corta de impacto en OHKO garantizado (Calculadora) */
+@keyframes hit-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.hit-shake {
+  animation: hit-shake 0.32s ease-out;
+}
+
+/* Check con rebote al confirmar acción (copiar / aplicar) */
+@keyframes check-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  65% { transform: scale(1.22); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.check-pop {
+  display: inline-block;
+  animation: check-pop 0.28s ease-out both;
+}
+
+/* Barra de autocierre en Toast */
+@keyframes toast-drain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-progress {
+  transform-origin: left;
+  animation: toast-drain 2.5s linear forwards;
+}
+
 /* Respeta a quien prefiere menos movimiento */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
@@ -364,9 +424,14 @@ body {
   .tooltip-in,
   .drop-pop,
   .pie-in,
-  .pie-reveal {
+  .pie-reveal,
+  .hit-shake,
+  .check-pop,
+  .toast-progress {
     animation: none;
   }
+  .poke-hover-card:hover .poke-sprite-hop { animation: none; }
+  .card-lift:hover { transform: none; }
   .skeleton::after,
   .mega-badge::after { animation: none; }
 }

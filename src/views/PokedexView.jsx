@@ -143,13 +143,13 @@ const PokedexCard = memo(function PokedexCard({ s, isMega, usage, onSelect }) {
       tabIndex={0}
       onClick={() => onSelect(s)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(s); } }}
-      className="cv-card panel p-3 flex items-center gap-3 group cursor-pointer transition-all duration-150 hover:-translate-y-0.5 hover:border-poke-pink/40 hover:shadow-[0_8px_24px_-8px_rgba(244,63,94,0.25)] focus:outline-none focus-visible:ring-2 focus-visible:ring-poke-pink/60"
+      className="cv-card poke-hover-card card-lift panel p-3 flex items-center gap-3 group cursor-pointer hover:border-poke-pink/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-poke-pink/60"
     >
       <div className="relative shrink-0 flex items-center justify-center">
         {s.types?.[0] && (
-          <div className={`absolute inset-1 rounded-full blur-md pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity type-glow-${s.types[0].toLowerCase()}`} />
+          <div className={`poke-glow-boost absolute inset-1 rounded-full blur-md pointer-events-none opacity-80 type-glow-${s.types[0].toLowerCase()}`} />
         )}
-        <PokemonSprite speciesId={s.id} skeleton className="relative w-14 h-14 object-contain drop-shadow transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3" alt={s.name} />
+        <PokemonSprite speciesId={s.id} skeleton className="poke-sprite-hop relative w-14 h-14 object-contain drop-shadow" alt={s.name} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">

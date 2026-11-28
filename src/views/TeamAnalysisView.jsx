@@ -177,8 +177,8 @@ function GlowSprite({ speciesId, types, size = 'w-9 h-9' }) {
   const primary = (types ?? getSpecies(speciesId)?.types)?.[0]?.toLowerCase();
   return (
     <div className="relative shrink-0 flex items-center justify-center">
-      {primary && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${primary}`} />}
-      <PokemonSprite speciesId={speciesId} className={`relative ${size} object-contain drop-shadow`} />
+      {primary && <div className={`poke-glow-boost absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${primary}`} />}
+      <PokemonSprite speciesId={speciesId} className={`poke-sprite-hop relative ${size} object-contain drop-shadow`} />
     </div>
   );
 }
@@ -748,7 +748,7 @@ export function TeamAnalysisView({ data }) {
               return (
                 <div
                   key={i}
-                  className={`rounded-xl border p-3 animate-fade-in-up transition-all duration-150 ${hl}`}
+                  className={`poke-hover-card card-lift rounded-xl border p-3 animate-fade-in-up ${hl}`}
                   style={{ animationDelay: `${i * 40}ms` }}
                 >
                   <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-white/[0.06]">
@@ -1027,7 +1027,7 @@ export function TeamAnalysisView({ data }) {
                 return (
                   <div
                     key={th.id}
-                    className={`pop-in flex items-center gap-3 bg-poke-dark/55 rounded-xl px-3 py-2.5 border border-white/10 !border-l-4 hover:bg-white/[0.035] transition-colors ${
+                    className={`pop-in poke-hover-card card-lift flex items-center gap-3 bg-poke-dark/55 rounded-xl px-3 py-2.5 border border-white/10 !border-l-4 hover:bg-white/[0.035] ${
                       high ? '!border-l-red-500' : '!border-l-amber-500'
                     }`}
                     style={{ animationDelay: `${i * 35}ms` }}
