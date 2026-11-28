@@ -173,6 +173,16 @@ function CountUp({ value, className }) {
   return <span className={className}>{v}</span>;
 }
 
+function GlowSprite({ speciesId, types, size = 'w-9 h-9' }) {
+  const primary = (types ?? getSpecies(speciesId)?.types)?.[0]?.toLowerCase();
+  return (
+    <div className="relative shrink-0 flex items-center justify-center">
+      {primary && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${primary}`} />}
+      <PokemonSprite speciesId={speciesId} className={`relative ${size} object-contain drop-shadow`} />
+    </div>
+  );
+}
+
 export function TeamAnalysisView({ data }) {
   const { activeTeam } = useTeam();
   const { t, lang } = useLang();
@@ -517,22 +527,6 @@ export function TeamAnalysisView({ data }) {
     );
   }
 
-  // Fila de utilidad: etiqueta + lista de sprites de quién lo aporta.
-  const UtilRow = ({ label, mons }) => (
-    <div className="flex items-center gap-2 py-1.5 border-t border-poke-accent/20 first:border-0">
-      <span className="text-sm text-gray-300 w-40 shrink-0">{label}</span>
-      {mons.length === 0 ? (
-        <span className="text-xs text-red-400/80">—</span>
-      ) : (
-        <div className="flex flex-wrap gap-1">
-          {mons.map((m, i) => (
-            <PokemonSprite key={i} speciesId={(m).p?.speciesId ?? m.speciesId ?? ''} className="w-7 h-7 object-contain" />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-
   const scoreColor = (v, max) => {
     const r = v / max;
     if (r >= 0.75) return 'bg-green-500';
@@ -752,7 +746,7 @@ export function TeamAnalysisView({ data }) {
         </div>
 
         {/* ── Composición del equipo ── */}
-        {/* Roles */}
+        {/* Roles (Tarjetas 3×2) */}
         <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '80ms' }}>
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h3 className="font-semibold inline-flex items-center gap-1.5"><Icon name="grid" className="w-4 h-4 text-poke-pink" />{t('Roles')}
@@ -762,37 +756,61 @@ export function TeamAnalysisView({ data }) {
                   : 'Roles: etiquetas de lo que hace cada Pokémon, agrupadas por color — Ofensiva, Defensa, Velocidad y Apoyo. Se deducen de las estadísticas base, la inversión de EVs, el objeto, la habilidad y los movimientos (p. ej. Físico, Setup, Muro, Fake Out, Redirección, Pivote).'}
               </InfoTooltip>
             </h3>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {(Object.keys(ROLE_KIND_LABEL)).map((k) => (
-                <span key={k} className="inline-flex items-center gap-1 text-[10px] text-gray-400">
+                <span key={k} className="inline-flex items-center gap-1.5 text-[11px] text-gray-400">
                   <span className={`w-2.5 h-2.5 rounded-sm border ${ROLE_KIND_CLASS[k]}`} />
                   {t(ROLE_KIND_LABEL[k])}
                 </span>
               ))}
             </div>
           </div>
-          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {analysis.roles.map((r, i) => {
-              const mult = hoverType ? effOn(hoverType, analysis.mons[i]) : 1;
-              const hl = hoverType ? (mult > 1 ? 'ring-1 ring-red-400/60 bg-red-900/15 rounded-lg' : 'opacity-30') : '';
+              const mon = analysis.mons[i];
+              const mult = hoverType ? effOn(hoverType, mon) : 1;
+              const hl = hoverType
+                ? (mult > 1 ? 'border-red-400/70 bg-red-950/25' : 'opacity-30 border-white/10 bg-poke-dark/55')
+                : 'border-white/10 bg-poke-dark/55';
               return (
-              <div key={i} className={`flex items-start gap-2 animate-fade-in-up py-1 px-1 -mx-1 border-t border-poke-accent/15 first:border-0 sm:[&:nth-child(2)]:border-0 transition-all duration-150 ${hl}`} style={{ animationDelay: `${i * 50}ms` }}>
-                <PokemonSprite speciesId={r.speciesId} className="w-7 h-7 object-contain shrink-0 mt-0.5" />
-                <span className="text-sm w-24 truncate shrink-0 mt-1">{r.name}</span>
-                <div className="flex flex-wrap gap-1">
-                  {r.tags.length === 0 ? <span className="text-xs text-gray-500 mt-1">—</span> :
-                    r.tags.map((tag) => (
-                      <span key={tag.label} className={`text-[10px] px-1.5 py-0.5 rounded border ${ROLE_KIND_CLASS[tag.kind]}`}>{t(tag.label)}</span>
-                    ))}
+                <div
+                  key={i}
+                  className={`rounded-xl border p-3 animate-fade-in-up transition-all duration-150 ${hl}`}
+                  style={{ animationDelay: `${i * 40}ms` }}
+                >
+                  <div className="flex items-center gap-2.5 pb-2.5 mb-2.5 border-b border-white/[0.06]">
+                    <GlowSprite speciesId={r.speciesId} types={mon.sp.types} size="w-9 h-9" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-white truncate">{r.name}</div>
+                      {mon.p.item && <div className="text-[11px] text-gray-400 truncate">{mon.p.item}</div>}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {mon.sp.types.map((tp) => (
+                        <span key={tp} className={`type-${tp.toLowerCase()} text-[10px] font-bold px-1.5 py-0.5 rounded`}>
+                          {tp}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {r.tags.length === 0 ? (
+                      <span className="text-xs text-gray-500">—</span>
+                    ) : (
+                      r.tags.map((tag) => (
+                        <span key={tag.label} className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${ROLE_KIND_CLASS[tag.kind]}`}>
+                          {t(tag.label)}
+                        </span>
+                      ))
+                    )}
+                  </div>
                 </div>
-              </div>
               );
             })}
           </div>
         </div>
 
         {/* ── Análisis de tipos y utilidad ── */}
-        {/* Cobertura resumida */}
+        {/* Cobertura resumida (3 sub-tarjetas con severidad y contador) */}
         <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
           <h3 className="font-semibold mb-3 inline-flex items-center gap-1.5"><Icon name="shield" className="w-4 h-4 text-poke-pink" />{t('Cobertura de Tipos')}
             <InfoTooltip label={t('Más información')}>
@@ -801,114 +819,220 @@ export function TeamAnalysisView({ data }) {
                 : 'Cobertura de tipos: debilidades compartidas (tipos de ataque que golpean supereficaz a 2+ de tus Pokémon), tipos que nadie del equipo resiste ni es inmune, y huecos ofensivos (tipos que ningún movimiento tuyo golpea supereficaz). Pasa el ratón por un tipo para resaltar a quién le hace débil.'}
             </InfoTooltip>
           </h3>
-          <div className="grid sm:grid-cols-3 gap-4 text-sm">
-            <div>
-              <div className="text-gray-400 mb-1.5">{t('Debilidades compartidas (2+):')}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {analysis.weakByType.length === 0 ? <span className="text-green-400 text-xs">{t('Ninguna')}</span> :
-                  analysis.weakByType.map(({ type, count }, i) => (
-                    <span key={type} onMouseEnter={() => setHoverType(type)} onMouseLeave={() => setHoverType(null)} className={`pop-in cursor-help type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium ${count >= 3 ? 'ring-2 ring-red-400' : ''}`} style={{ animationDelay: `${i * 40}ms` }}>{type} ×{count}</span>
-                  ))}
-              </div>
-            </div>
-            <div>
-              <div className="text-gray-400 mb-1.5">{t('Tipos que nadie resiste:')}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {analysis.unresisted.length === 0 ? <span className="text-green-400 text-xs">{t('Ninguno')}</span> :
-                  analysis.unresisted.map((type, i) => (
-                    <span key={type} onMouseEnter={() => setHoverType(type)} onMouseLeave={() => setHoverType(null)} className={`pop-in cursor-help type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium opacity-80`} style={{ animationDelay: `${i * 40}ms` }}>{type}</span>
-                  ))}
-              </div>
-            </div>
-            <div>
-              <div className="text-gray-400 mb-1.5">{t('Huecos ofensivos:')}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {analysis.offGaps.length === 0 ? <span className="text-green-400 text-xs">{t('Ninguno')}</span> :
-                  analysis.offGaps.map((type, i) => (
-                    <span key={type} className={`pop-in type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium opacity-80`} style={{ animationDelay: `${i * 40}ms` }}>{type}</span>
-                  ))}
-              </div>
-            </div>
-          </div>
+          {(() => {
+            const hasCritWeak = analysis.weakByType.some((w) => w.count >= 3);
+            const weakTone = analysis.weakByType.length === 0 ? 'ok' : hasCritWeak ? 'bad' : 'warn';
+            const unresTone = analysis.unresisted.length === 0 ? 'ok' : analysis.unresisted.length >= 4 ? 'bad' : 'warn';
+            const offTone = analysis.offGaps.length === 0 ? 'ok' : analysis.offGaps.length >= 3 ? 'bad' : 'warn';
+            const toneBorder = { ok: 'border-t-emerald-500', warn: 'border-t-amber-500', bad: 'border-t-red-500' };
+            const toneText = { ok: 'text-emerald-400', warn: 'text-amber-400', bad: 'text-red-400' };
+            const hoverWeakMons = hoverType ? analysis.mons.filter((m) => effOn(hoverType, m) > 1) : [];
+            return (
+              <>
+                <div className="grid sm:grid-cols-3 gap-3 text-sm">
+                  <div className={`rounded-xl bg-poke-dark/55 border border-white/10 border-t-2 ${toneBorder[weakTone]} p-3.5`}>
+                    <div className="flex items-baseline justify-between gap-2 mb-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">{t('Debilidades compartidas (2+)')}</span>
+                      <span className={`text-xl font-extrabold tabular-nums ${toneText[weakTone]}`}>{analysis.weakByType.length}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {analysis.weakByType.length === 0 ? (
+                        <span className="text-emerald-400 text-xs font-medium">{t('Ninguna')}</span>
+                      ) : (
+                        analysis.weakByType.map(({ type, count }, i) => (
+                          <span
+                            key={type}
+                            onMouseEnter={() => setHoverType(type)}
+                            onMouseLeave={() => setHoverType(null)}
+                            className={`pop-in cursor-help inline-flex items-center gap-1 type-${type.toLowerCase()} px-2 py-0.5 rounded-md text-xs font-bold border border-white/15 ${count >= 3 ? 'ring-2 ring-red-400' : ''}`}
+                            style={{ animationDelay: `${i * 35}ms` }}
+                          >
+                            {type}
+                            <span className="bg-black/35 px-1 rounded text-[10px] tabular-nums">×{count}</span>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={`rounded-xl bg-poke-dark/55 border border-white/10 border-t-2 ${toneBorder[unresTone]} p-3.5`}>
+                    <div className="flex items-baseline justify-between gap-2 mb-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">{t('Tipos que nadie resiste')}</span>
+                      <span className={`text-xl font-extrabold tabular-nums ${toneText[unresTone]}`}>{analysis.unresisted.length}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {analysis.unresisted.length === 0 ? (
+                        <span className="text-emerald-400 text-xs font-medium">{t('Ninguno')}</span>
+                      ) : (
+                        analysis.unresisted.map((type, i) => (
+                          <span
+                            key={type}
+                            onMouseEnter={() => setHoverType(type)}
+                            onMouseLeave={() => setHoverType(null)}
+                            className={`pop-in cursor-help type-${type.toLowerCase()} px-2 py-0.5 rounded-md text-xs font-bold border border-white/15 opacity-90`}
+                            style={{ animationDelay: `${i * 35}ms` }}
+                          >
+                            {type}
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={`rounded-xl bg-poke-dark/55 border border-white/10 border-t-2 ${toneBorder[offTone]} p-3.5`}>
+                    <div className="flex items-baseline justify-between gap-2 mb-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">{t('Huecos ofensivos')}</span>
+                      <span className={`text-xl font-extrabold tabular-nums ${toneText[offTone]}`}>{analysis.offGaps.length}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {analysis.offGaps.length === 0 ? (
+                        <span className="text-emerald-400 text-xs font-medium">{t('Ninguno')}</span>
+                      ) : (
+                        analysis.offGaps.map((type, i) => (
+                          <span
+                            key={type}
+                            className={`pop-in type-${type.toLowerCase()} px-2 py-0.5 rounded-md text-xs font-bold border border-white/15 opacity-90`}
+                            style={{ animationDelay: `${i * 35}ms` }}
+                          >
+                            {type}
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-400 mt-2.5 min-h-[18px]">
+                  {hoverType ? (
+                    <>
+                      {t('Débiles a')} <strong className="text-white">{hoverType}</strong>:{' '}
+                      {hoverWeakMons.length > 0 ? hoverWeakMons.map((m) => m.name).join(', ') : t('Ninguno')}
+                    </>
+                  ) : (
+                    t('Pasa el ratón por un tipo de Debilidades o Sin Resistir para resaltar qué Pokémon se ven afectados.')
+                  )}
+                </p>
+              </>
+            );
+          })()}
         </div>
 
-        {/* Utilidad */}
+        {/* Utilidad y Control (fichas de herramientas) */}
         <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '160ms' }}>
-          <h3 className="font-semibold mb-3 inline-flex items-center gap-1.5"><Icon name="sliders" className="w-4 h-4 text-poke-pink" />{t('Utilidad y Control')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Utility and control: physical/special balance, Protect count, and which Pokémon provide each key doubles tool — Fake Out, redirection, area protection, Intimidate, ally support, Tailwind, Trick Room, speed lowering, weather and terrain.'
-                : 'Utilidad y control: balance físico/especial, conteo de Protección y qué Pokémon aportan cada herramienta clave en dobles — Fake Out, redirección, protección de área, Intimidación, apoyo a aliado, Tailwind, Trick Room, ralentizar, clima y terreno.'}
-            </InfoTooltip>
-          </h3>
-
-          {/* Balance Físico / Especial + Protección */}
           {(() => {
+            const tools = [
+              { label: t('Fake Out'), mons: analysis.fakeOut },
+              { label: t('Intimidación'), mons: analysis.intimidate },
+              { label: t('Redirección'), mons: analysis.redirection },
+              { label: t('Protección de Área'), mons: analysis.protectArea },
+              { label: t('Apoyo a Aliado'), mons: analysis.allySupport },
+              { label: t('Tailwind'), mons: analysis.tailwind },
+              { label: t('Trick Room'), mons: analysis.trickRoom },
+              { label: t('Ralentizar'), mons: analysis.speedCtrl },
+              { label: t('Clima'), mons: analysis.weatherSetters },
+              { label: t('Terreno'), mons: analysis.terrainSetters },
+            ];
+            const coveredTools = tools.filter((tl) => tl.mons.length > 0).length;
             const { physOnly, specOnly, mixedCount } = analysis.attackBalance;
             const totalAtk = physOnly + specOnly + mixedCount;
             const physPct = totalAtk ? (physOnly / totalAtk) * 100 : 0;
             const mixedPct = totalAtk ? (mixedCount / totalAtk) * 100 : 0;
             const specPct = totalAtk ? (specOnly / totalAtk) * 100 : 0;
             return (
-              <div className="grid sm:grid-cols-2 gap-3 mb-3 pb-3 border-b border-poke-accent/30">
-                <div className="bg-poke-dark/40 rounded-lg px-3 py-2 border border-poke-accent/30">
-                  <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="text-gray-400 uppercase font-semibold">{t('Balance Físico / Especial')}</span>
-                    <span className="font-mono text-[11px] text-gray-300">
-                      <span className="text-orange-300">{physOnly} {t('Fís.')}</span>
-                      {mixedCount > 0 && <> · <span className="text-purple-300">{mixedCount} {t('Mix.')}</span></>}
-                      {' · '}
-                      <span className="text-sky-300">{specOnly} {t('Esp.')}</span>
-                    </span>
-                  </div>
-                  <div className="flex h-2 rounded-full overflow-hidden bg-black/40">
-                    <div className="bg-orange-500/80 transition-[width] duration-300" style={{ width: `${physPct}%` }} />
-                    <div className="bg-purple-500/80 transition-[width] duration-300" style={{ width: `${mixedPct}%` }} />
-                    <div className="bg-sky-500/80 transition-[width] duration-300" style={{ width: `${specPct}%` }} />
-                  </div>
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="font-semibold inline-flex items-center gap-1.5"><Icon name="sliders" className="w-4 h-4 text-poke-pink" />{t('Utilidad y Control')}
+                    <InfoTooltip label={t('Más información')}>
+                      {lang === 'en'
+                        ? 'Utility and control: physical/special balance, Protect count, and which Pokémon provide each key doubles tool — Fake Out, redirection, area protection, Intimidate, ally support, Tailwind, Trick Room, speed lowering, weather and terrain.'
+                        : 'Utilidad y control: balance físico/especial, conteo de Protección y qué Pokémon aportan cada herramienta clave en dobles — Fake Out, redirección, protección de área, Intimidación, apoyo a aliado, Tailwind, Trick Room, ralentizar, clima y terreno.'}
+                    </InfoTooltip>
+                  </h3>
+                  <span className="text-xs text-gray-400 font-semibold tabular-nums">
+                    <strong className="text-emerald-400">{coveredTools}</strong> / {tools.length} {t('herramientas cubiertas')}
+                  </span>
                 </div>
 
-                <div className="bg-poke-dark/40 rounded-lg px-3 py-2 border border-poke-accent/30 flex items-center justify-between gap-2">
-                  <div className="shrink-0">
-                    <div className="text-xs text-gray-400 uppercase font-semibold">{t('Protección')}</div>
-                    <div className={`font-mono text-sm font-bold ${analysis.protect.length >= 3 ? 'text-green-400' : analysis.protect.length >= 1 ? 'text-amber-300' : 'text-red-400'}`}>
-                      {analysis.protect.length} / {analysis.mons.length}
+                {/* Balance Físico / Especial + Protección */}
+                <div className="grid sm:grid-cols-2 gap-3 mb-3.5">
+                  <div className="bg-poke-dark/55 rounded-xl px-3.5 py-2.5 border border-white/10">
+                    <div className="flex items-center justify-between text-xs mb-2">
+                      <span className="text-[11px] text-gray-400 uppercase font-bold tracking-wider">{t('Balance Físico / Especial')}</span>
+                      <span className="font-mono text-[11px] text-gray-300">
+                        <span className="text-orange-300">{physOnly} {t('Fís.')}</span>
+                        {mixedCount > 0 && <> · <span className="text-purple-300">{mixedCount} {t('Mix.')}</span></>}
+                        {' · '}
+                        <span className="text-sky-300">{specOnly} {t('Esp.')}</span>
+                      </span>
+                    </div>
+                    <div className="flex h-2 rounded-full overflow-hidden bg-black/40">
+                      <div className="bg-orange-500/85 transition-[width] duration-300" style={{ width: `${physPct}%` }} />
+                      <div className="bg-purple-500/85 transition-[width] duration-300" style={{ width: `${mixedPct}%` }} />
+                      <div className="bg-sky-500/85 transition-[width] duration-300" style={{ width: `${specPct}%` }} />
                     </div>
                   </div>
-                  <div className="flex flex-wrap justify-end gap-1">
-                    {analysis.protect.length === 0 ? (
-                      <span className="text-xs text-red-400/80">—</span>
-                    ) : (
-                      analysis.protect.map((m, i) => (
-                        <PokemonSprite key={i} speciesId={m.p.speciesId} className="w-7 h-7 object-contain" />
-                      ))
-                    )}
+
+                  <div className="bg-poke-dark/55 rounded-xl px-3.5 py-2.5 border border-white/10 flex items-center justify-between gap-2">
+                    <div className="shrink-0">
+                      <div className="text-[11px] text-gray-400 uppercase font-bold tracking-wider">{t('Protección')}</div>
+                      <div className={`font-mono text-base font-extrabold ${analysis.protect.length >= 3 ? 'text-emerald-400' : analysis.protect.length >= 1 ? 'text-amber-300' : 'text-red-400'}`}>
+                        {analysis.protect.length} / {analysis.mons.length}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      {analysis.protect.length === 0 ? (
+                        <span className="text-xs text-red-400/80">—</span>
+                      ) : (
+                        analysis.protect.map((m, i) => (
+                          <GlowSprite key={i} speciesId={m.p.speciesId} types={m.sp.types} size="w-7 h-7" />
+                        ))
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
+
+                {/* Grid de fichas de herramientas */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                  {tools.map((tl) => {
+                    const has = tl.mons.length > 0;
+                    return (
+                      <div
+                        key={tl.label}
+                        className={`rounded-xl p-2.5 border flex flex-col justify-between gap-2 min-h-[74px] ${
+                          has
+                            ? 'border-emerald-500/30 bg-emerald-500/[0.05]'
+                            : 'border-white/10 border-dashed bg-poke-dark/45 opacity-55'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs font-semibold text-white truncate">{tl.label}</span>
+                          <span
+                            className={`w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                              has ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/15 text-red-400'
+                            }`}
+                          >
+                            {has ? '✓' : '—'}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5 min-h-[28px]">
+                          {has ? (
+                            tl.mons.map((m, idx) => (
+                              <GlowSprite key={idx} speciesId={m.p?.speciesId ?? m.speciesId ?? ''} types={m.sp?.types} size="w-7 h-7" />
+                            ))
+                          ) : (
+                            <span className="text-[11px] text-gray-500">{t('Sin cobertura')}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             );
           })()}
-
-          <div className="grid sm:grid-cols-2 gap-x-6">
-            <div>
-              <UtilRow label={t('Fake Out')} mons={analysis.fakeOut} />
-              <UtilRow label={t('Redirección')} mons={analysis.redirection} />
-              <UtilRow label={t('Protección de Área')} mons={analysis.protectArea} />
-              <UtilRow label={t('Intimidación')} mons={analysis.intimidate} />
-              <UtilRow label={t('Apoyo a Aliado')} mons={analysis.allySupport} />
-            </div>
-            <div>
-              <UtilRow label={t('Tailwind')} mons={analysis.tailwind} />
-              <UtilRow label={t('Trick Room')} mons={analysis.trickRoom} />
-              <UtilRow label={t('Ralentizar')} mons={analysis.speedCtrl} />
-              <UtilRow label={t('Clima')} mons={analysis.weatherSetters} />
-              <UtilRow label={t('Terreno')} mons={analysis.terrainSetters} />
-            </div>
-          </div>
         </div>
 
-        {/* Amenazas del meta (#1) */}
-        <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '240ms' }}>
+        {/* Amenazas del meta (Tarjetas con prioridad y barra de uso) */}
+        <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '200ms' }}>
           <h3 className="font-semibold mb-1 inline-flex items-center gap-1.5"><Icon name="target" className="w-4 h-4 text-poke-pink" />{t('Amenazas del meta')}
             <InfoTooltip label={t('Más información')}>
               {lang === 'en'
@@ -921,31 +1045,54 @@ export function TeamAnalysisView({ data }) {
             {meta?.month && <span> · {meta.month}</span>}
           </p>
           {!meta ? (
-            <div className="flex flex-wrap gap-2">
-              {/* Skeleton: chips de amenaza (imita las tarjetas reales) */}
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="flex items-center gap-2 bg-poke-dark/40 rounded-lg pl-1 pr-2.5 py-1 border border-red-500/20">
-                  <div className="skeleton w-8 h-8 rounded" />
-                  <div className="space-y-1">
-                    <div className="skeleton h-2.5 w-16" />
-                    <div className="skeleton h-2 w-8" />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 bg-poke-dark/55 rounded-xl p-3 border border-white/10">
+                  <div className="skeleton w-10 h-10 rounded-lg shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="skeleton h-3 w-24" />
+                    <div className="skeleton h-1.5 w-full" />
                   </div>
                 </div>
               ))}
             </div>
           ) : threats.length === 0 ? (
-            <p className="text-sm text-green-400">{t('Tu equipo tiene respuesta para las amenazas más usadas.')}</p>
+            <p className="text-sm text-emerald-400">{t('Tu equipo tiene respuesta para las amenazas más usadas.')}</p>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              {threats.map((th, i) => (
-                <div key={th.id} className="pop-in flex items-center gap-2 bg-poke-dark/40 rounded-lg pl-1 pr-2.5 py-1 border border-red-500/30 transition-transform hover:scale-105 hover:border-red-400/60" style={{ animationDelay: `${i * 50}ms` }}>
-                  <PokemonSprite speciesId={th.id} className="w-8 h-8 object-contain" />
-                  <div className="leading-tight">
-                    <div className="text-xs font-medium">{th.name}</div>
-                    <div className="text-[10px] text-gray-400">{th.usage.toFixed(1)}%</div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+              {threats.map((th, i) => {
+                const high = th.usage >= 15;
+                const barW = Math.min(100, Math.round((th.usage / 35) * 100));
+                return (
+                  <div
+                    key={th.id}
+                    className={`pop-in flex items-center gap-3 bg-poke-dark/55 rounded-xl px-3 py-2.5 border border-white/10 !border-l-4 hover:bg-white/[0.035] transition-colors ${
+                      high ? '!border-l-red-500' : '!border-l-amber-500'
+                    }`}
+                    style={{ animationDelay: `${i * 35}ms` }}
+                  >
+                    <GlowSprite speciesId={th.id} types={th.types} size="w-10 h-10" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-white truncate">{th.name}</span>
+                        <span className={`text-xs font-bold tabular-nums shrink-0 ${high ? 'text-red-400' : 'text-amber-400'}`}>
+                          {th.usage.toFixed(1)}%
+                        </span>
+                      </div>
+                      <div className="h-1 rounded-full bg-white/10 my-1.5 overflow-hidden">
+                        <div className={`h-full rounded-full ${high ? 'bg-red-500' : 'bg-amber-500'}`} style={{ width: `${barW}%` }} />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {th.types.map((tp) => (
+                          <span key={tp} className={`type-${tp.toLowerCase()} text-[10px] font-bold px-1.5 py-0.5 rounded`}>
+                            {tp}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

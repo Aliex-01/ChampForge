@@ -700,4 +700,11 @@ export const TRANSLATIONS = {
   Enfrentamientos: 'Games',
   'Ningún Pokémon rival coincide con el filtro.': 'No opposing Pokémon matches the filter.',
   'Ver partidas': 'View games',
+  'Debilidades compartidas (2+)': 'Shared weaknesses (2+)',
+  'Tipos que nadie resiste': 'Unresisted types',
+  'Huecos ofensivos': 'Offensive gaps',
+  'Débiles a': 'Weak to',
+  'Pasa el ratón por un tipo de Debilidades o Sin Resistir para resaltar qué Pokémon se ven afectados.': 'Hover a Weakness or Unresisted type to highlight affected Pokémon.',
+  'herramientas cubiertas': 'tools covered',
+  'Sin cobertura': 'Uncovered',
 };
