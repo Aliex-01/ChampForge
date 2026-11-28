@@ -659,6 +659,42 @@ function Overview({ matches, lang, t }) {
   );
 }
 
+function MatchSidePicks({ team = [], brought = [], leads = [], leadBorder, t }) {
+  // Ordena los 4 elegidos poniendo primero los 2 leads, y deja al final los del banquillo atenuados.
+  const leadSet = new Set(leads);
+  const broughtOrdered = [
+    ...brought.filter((id) => leadSet.has(id)),
+    ...brought.filter((id) => !leadSet.has(id)),
+  ];
+  const broughtSet = new Set(brought);
+  const bench = team.filter((id) => !broughtSet.has(id));
+  return (
+    <div className="flex items-center gap-1 flex-wrap">
+      {broughtOrdered.map((id, idx) => {
+        const isLead = leadSet.has(id);
+        return (
+          <div
+            key={`b-${id}-${idx}`}
+            title={`${spName(id)}${isLead ? ' (Lead)' : ''}`}
+            className={`p-0.5 rounded-lg border bg-poke-dark/70 ${isLead ? leadBorder : 'border-poke-accent/60'}`}
+          >
+            <PokemonSprite speciesId={id} className="w-9 h-9 object-contain" />
+          </div>
+        );
+      })}
+      {bench.length > 0 && (
+        <div className="flex items-center gap-0.5 pl-1 ml-0.5 border-l border-poke-accent/30">
+          {bench.map((id, idx) => (
+            <div key={`bn-${id}-${idx}`} title={`${spName(id)} (${t('Banquillo')})`} className="opacity-35">
+              <PokemonSprite speciesId={id} className="w-7 h-7 object-contain" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Partida a partida ────────────────────────────────────────────────────────
 function GameByGame({ matches, query: q, onQuery: setQ, onDelete, onNote, lang, t }) {
   const [resultFilter, setResultFilter] = useState('all');
@@ -723,29 +759,30 @@ function GameByGame({ matches, query: q, onQuery: setQ, onDelete, onNote, lang, 
           const label = m.win === true ? t('Victoria') : m.win === false ? t('Derrota') : t('Empate');
           return (
             <div key={m.id} className={`panel border border-l-4 ${cls} p-3 animate-fade-in-up transition-transform duration-150 hover:-translate-y-0.5`} style={{ animationDelay: `${i * 40}ms` }}>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                 <div className="w-32 shrink-0">
                   <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded ${badge}`}>{label}</span>
                   <div className="text-sm font-medium mt-1 truncate">vs {m.oppName}</div>
                   <div className="text-xs text-gray-500">{timeAgo(m.uploadtime, lang)}</div>
                 </div>
-                <div>
-                  <div className="text-xs uppercase text-gray-400 mb-1">{t('Equipo rival')}</div>
-                  <TeamRow ids={m.oppTeam} />
+                <div className="flex flex-wrap items-center gap-3">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-poke-pink font-semibold mb-1">{t('Tus picks')}</div>
+                    <MatchSidePicks team={m.myTeam} brought={m.myBrought} leads={m.myLeads} leadBorder="border-poke-pink" t={t} />
+                  </div>
+                  <span className="text-[11px] font-extrabold text-gray-500 px-1.5 py-0.5 rounded-full bg-poke-dark border border-poke-accent/50 mt-3.5">VS</span>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wide text-sky-400 font-semibold mb-1">{t('Sus picks')}</div>
+                    <MatchSidePicks team={m.oppTeam} brought={m.oppBrought} leads={m.oppLeads} leadBorder="border-sky-400" t={t} />
+                  </div>
                 </div>
-                <div>
-                  <div className="text-xs uppercase text-sky-400 mb-1">{t('Tus picks')}</div>
-                  <PicksRow ids={m.myBrought} leads={m.myLeads} ring="ring-poke-pink" />
-                </div>
-                <div>
-                  <div className="text-xs uppercase text-red-400 mb-1">{t('Sus picks')}</div>
-                  <PicksRow ids={m.oppBrought} leads={m.oppLeads} ring="ring-sky-400" />
-                </div>
-                <div>
-                  <div className="text-xs uppercase text-gray-400 mb-1">{t('Mega')}</div>
-                  <MegaCell id={m.myMega} label={t('Tú')} />
-                  <MegaCell id={m.oppMega} label={t('Riv')} />
-                </div>
+                {(m.myMega || m.oppMega) && (
+                  <div className="shrink-0">
+                    <div className="text-[10px] uppercase tracking-wide text-gray-400 font-semibold mb-1">{t('Mega')}</div>
+                    <MegaCell id={m.myMega} label={t('Tú')} />
+                    <MegaCell id={m.oppMega} label={t('Riv')} />
+                  </div>
+                )}
                 <div className="ml-auto flex items-center gap-3 text-xs text-gray-400">
                   <span>{m.turns} {t('turnos')}</span>
                   {m.teamName && <span className="text-poke-pink/80">{m.teamName}</span>}

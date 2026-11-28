@@ -344,6 +344,7 @@ export const TRANSLATIONS = {
   'Comparador A vs B': 'A vs B Comparator',
   'Racha reciente': 'Recent form',
   'Matchups más difíciles': 'Hardest matchups',
+  Banquillo: 'Bench',
   'Más lento que': 'Slower than',
   'Sobran': 'Over by',
   'Crítico': 'Crit',
