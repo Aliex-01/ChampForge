@@ -641,12 +641,12 @@ export function SpeedTierView({ data }) {
       <div className="panel overflow-hidden">
         <div ref={tableScrollRef} className="max-h-[72vh] overflow-auto">
         <table className="w-full text-sm">
-          <thead className="bg-poke-accent sticky top-0 z-10">
+          <thead className="bg-poke-dark border-b border-poke-accent/70 sticky top-0 z-10 text-[11px] uppercase tracking-wider text-gray-400">
             <tr>
-              <th className="text-left px-3 py-2 w-12">#</th>
-              <th className="text-left px-3 py-2">{t('Pokémon')}</th>
-              <th className="text-right px-3 py-2 w-16">{t('Vel.')}</th>
-              <th className="text-left px-3 py-2 w-[28%]"></th>
+              <th className="text-left px-3 py-2.5 w-12 font-semibold">#</th>
+              <th className="text-left px-3 py-2.5 font-semibold">{t('Pokémon')}</th>
+              <th className="text-right px-3 py-2.5 w-20 font-semibold">{t('Vel.')}</th>
+              <th className="text-left px-3 py-2.5 w-[28%] font-semibold"></th>
             </tr>
           </thead>
           <tbody ref={flipBodyRef}>
@@ -656,28 +656,43 @@ export function SpeedTierView({ data }) {
                   {t('Ningún Pokémon coincide con los filtros.')}
                 </td>
               </tr>
-            ) : visibleGroups.map((g, i) => (
+            ) : visibleGroups.map((g, i) => {
+              const barColor = g.hasTeam
+                ? 'bg-poke-pink'
+                : g.items[0].boostItem
+                  ? 'bg-sky-400'
+                  : g.items[0].boostAbility
+                    ? 'bg-amber-400/80'
+                    : 'bg-sky-500/45';
+              return (
               <tr
                 key={g.key}
                 id={rowId(g.key)}
                 data-flip-id={g.key}
-                className={`border-t border-poke-accent/30 ${g.hasTeam ? 'bg-poke-pink/15 border-l-4 border-l-poke-pink' : i % 2 ? 'bg-white/[0.02]' : ''}`}
+                className={`border-t border-poke-accent/30 transition-colors hover:bg-white/[0.03] ${g.hasTeam ? 'bg-poke-pink/10 border-l-4 border-l-poke-pink' : i % 2 ? 'bg-white/[0.015]' : ''}`}
               >
-                <td className="px-3 py-1.5 text-gray-400 align-top">{i + 1}</td>
-                <td className="px-3 py-1.5">
-                  <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <td className="px-3 py-2 text-xs font-mono text-gray-500 align-top pt-3">{i + 1}</td>
+                <td className="px-3 py-2">
+                  <div className="flex flex-wrap gap-2">
                     {g.items.map((e) => (
-                      <div key={e.key} className="flex items-center gap-2 min-w-0">
+                      <div
+                        key={e.key}
+                        className={`flex items-center gap-2 min-w-0 rounded-lg px-2 py-1 border ${
+                          e.isTeam
+                            ? 'bg-poke-pink/15 border-poke-pink/50'
+                            : 'bg-poke-dark/60 border-poke-accent/40'
+                        }`}
+                      >
                         <PokemonSprite speciesId={e.speciesId} className="w-8 h-8 object-contain shrink-0" />
                         <div className="min-w-0">
-                          <div className="font-medium truncate flex items-center gap-1.5">
+                          <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
                             {t(e.name)}
-                            {e.isTeam && <span className="text-[10px] text-poke-pink">{t('(equipo)')}</span>}
+                            {e.isTeam && <span className="text-[10px] font-medium text-poke-pink">{t('(equipo)')}</span>}
                           </div>
                           <div className="flex gap-1 mt-0.5">
-                            {e.types.map((t) => (
-                              <span key={t} className={`type-${t.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-medium`}>
-                                {t}
+                            {e.types.map((tp) => (
+                              <span key={tp} className={`type-${tp.toLowerCase()} px-1.5 py-0.5 rounded text-[9px] font-medium leading-none`}>
+                                {tp}
                               </span>
                             ))}
                           </div>
@@ -686,31 +701,44 @@ export function SpeedTierView({ data }) {
                     ))}
                   </div>
                 </td>
-                <td className="px-3 py-1.5 text-right align-top">
-                  <span className="inline-block px-2 py-0.5 rounded-md bg-poke-dark font-mono font-bold">{g.speed}</span>
+                <td className="px-3 py-2 text-right align-top pt-2.5">
+                  <span className={`inline-block px-2.5 py-0.5 rounded-md font-mono font-bold text-sm ${
+                    g.hasTeam
+                      ? 'bg-poke-pink text-white'
+                      : 'bg-poke-dark text-gray-100 border border-poke-accent/50'
+                  }`}>
+                    {g.speed}
+                  </span>
                 </td>
-                <td className="px-3 py-1.5 align-top">
-                  <div className="h-2 rounded-full bg-black/30 overflow-hidden mt-1.5">
+                <td className="px-3 py-2 align-top pt-2.5">
+                  <div className="h-2 rounded-full bg-black/35 overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-[width] duration-700 ease-out ${g.hasTeam ? 'bg-poke-pink' : 'bg-poke-accent'}`}
+                      className={`h-full rounded-full transition-[width] duration-700 ease-out ${barColor}`}
                       style={{
                         width: `${barsReady ? (g.speed / maxSpeed) * 100 : 0}%`,
                         transitionDelay: barsReady ? `${Math.min(i * 12, 400)}ms` : '0ms',
                       }}
                     />
                   </div>
-                  <div className={`text-[10px] mt-0.5 truncate ${BENCHMARK_COLOR[g.items[0].variant] ?? 'text-gray-500'}`}>
-                    {[...new Set(g.items.map((e) => t(e.variant)))].join(' / ')}
+                  <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                    <span className={`px-1.5 py-0.5 rounded bg-poke-dark/70 border border-poke-accent/40 text-[10px] leading-none truncate max-w-full ${BENCHMARK_COLOR[g.items[0].variant] ?? 'text-gray-400'}`}>
+                      {[...new Set(g.items.map((e) => t(e.variant)))].join(' / ')}
+                    </span>
                     {g.items[0].boostAbility && (
-                      <span className="text-poke-pink"> · {localizeName('abilities', g.items[0].boostAbility, lang)}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-medium leading-none">
+                        {localizeName('abilities', g.items[0].boostAbility, lang)}
+                      </span>
                     )}
                     {g.items[0].boostItem && (
-                      <span className="text-sky-400"> · {localizeName('items', g.items[0].boostItem, lang)}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[10px] font-medium leading-none">
+                        {localizeName('items', g.items[0].boostItem, lang)}
+                      </span>
                     )}
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
         </div>
