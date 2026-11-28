@@ -21,7 +21,7 @@ export function SegmentedControl({ value, options, onChange, className = '', flu
   }, [value, options]);
 
   return (
-    <div ref={ref} className={`relative ${fluid ? 'flex' : 'inline-flex'} p-1 rounded-xl bg-[#090c12]/80 border border-white/[0.08] shadow-inner ${className}`}>
+    <div ref={ref} className={`relative ${fluid ? 'flex' : 'inline-flex'} p-1 rounded-xl bg-poke-dark/60 border border-white/[0.08] shadow-inner ${className}`}>
       <span
         aria-hidden
         className="absolute top-1 bottom-1 rounded-lg bg-gradient-to-b from-[#fb5572] to-[#e11d48] shadow-[0_2px_10px_-2px_rgba(244,63,94,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-out"

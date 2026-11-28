@@ -414,7 +414,7 @@ export function DamageCalcView({ data }) {
             : 'border-amber-500/40 bg-amber-950/35 text-amber-300';
         const speTxt = ySpe > rSpe ? `${t('Más rápido')} (${ySpe} vs ${rSpe})` : ySpe < rSpe ? `${t('Más lento')} (${ySpe} vs ${rSpe})` : `Speed tie (${ySpe})`;
         return (
-          <div className="rounded-2xl border border-white/[0.10] bg-gradient-to-r from-poke-pink/[0.10] via-[#121722]/95 to-sky-500/[0.10] p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center shadow-lg">
+          <div className="rounded-2xl border border-poke-accent/60 bg-gradient-to-r from-poke-pink/[0.10] via-poke-panel/95 to-sky-500/[0.10] p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center shadow-lg">
             {/* Tu lado */}
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative shrink-0 flex items-center justify-center">
@@ -437,7 +437,7 @@ export function DamageCalcView({ data }) {
 
             {/* Centro: VS + Velocidad */}
             <div className="flex flex-col items-center gap-1.5 shrink-0">
-              <div className="w-8 h-8 rounded-full bg-[#090c12] border border-white/[0.12] flex items-center justify-center text-[10px] font-extrabold tracking-wider text-slate-400">
+              <div className="w-8 h-8 rounded-full bg-poke-dark border border-poke-accent flex items-center justify-center text-[10px] font-extrabold tracking-wider text-slate-400">
                 VS
               </div>
               <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono font-semibold whitespace-nowrap ${speCls}`}>

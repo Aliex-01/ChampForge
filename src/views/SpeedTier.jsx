@@ -545,7 +545,7 @@ export function SpeedTierView({ data }) {
                     }
                   }}
                   title={t('Ver en la tabla')}
-                  className="group bg-[#090d15]/80 border border-white/[0.07] hover:border-poke-pink/45 rounded-xl p-2.5 text-left w-full transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+                  className="group bg-poke-dark/55 border border-white/[0.07] hover:border-poke-pink/45 rounded-xl p-2.5 text-left w-full transition-all hover:-translate-y-0.5 active:scale-[0.98]"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="relative shrink-0 flex items-center justify-center">

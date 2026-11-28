@@ -354,7 +354,7 @@ export function PokedexView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.08] via-[#121722]/95 to-sky-500/[0.06] p-4 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.08] via-poke-panel/95 to-sky-500/[0.06] p-4 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="flex items-center gap-1.5 text-2xl font-extrabold tracking-tight text-white">
             {t('Pokédex del formato')}

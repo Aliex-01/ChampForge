@@ -104,7 +104,7 @@ function NavLinks({ t, onNavigate }) {
     <div ref={ref} className="relative flex flex-col gap-1">
       <span
         aria-hidden
-        className={`absolute left-0 right-0 z-0 rounded-lg bg-gradient-to-r from-poke-pink/20 via-poke-pink/10 to-transparent border border-poke-pink/30 shadow-[inset_3px_0_0_var(--color-poke-pink)] transition-all duration-300 ease-out ${ind.show ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute left-0 right-0 z-0 rounded-lg bg-poke-pink/20 border border-poke-pink/30 transition-all duration-300 ease-out ${ind.show ? 'opacity-100' : 'opacity-0'}`}
         style={{ top: ind.top, height: ind.height }}
       />
       {visibleNavItems(!!user?.isAdmin).map(({ to, label, icon, end }) => (
@@ -129,16 +129,16 @@ function NavLinks({ t, onNavigate }) {
 function SidebarContent({ t, onNavigate }) {
   return (
     <div className="flex flex-col h-full">
-      <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 px-4 h-16 border-b border-white/[0.07] hover:bg-white/[0.03] transition-colors">
-        <Logo className="w-8 h-8 shrink-0 drop-shadow-[0_0_10px_rgba(244,63,94,0.35)]" />
-        <span className="text-sm font-bold text-white leading-tight tracking-tight">
+      <Link to="/" onClick={onNavigate} className="flex items-center gap-2 px-4 h-16 border-b border-poke-accent/40 hover:bg-poke-accent/20 transition-colors">
+        <Logo className="w-8 h-8 shrink-0" />
+        <span className="text-sm font-bold text-white leading-tight">
           Pokémon Champions<br /><span className="text-poke-pink">Team Lab</span>
         </span>
       </Link>
       <nav className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1">
         <NavLinks t={t} onNavigate={onNavigate} />
       </nav>
-      <div className="border-t border-white/[0.07] p-3">
+      <div className="border-t border-poke-accent/40 p-3">
         <AccountMenu />
       </div>
     </div>
@@ -200,15 +200,15 @@ export function Layout() {
   return (
     <div className="min-h-screen flex">
       {/* Menú lateral (escritorio) */}
-      <aside className="hidden lg:flex flex-col w-56 shrink-0 bg-[#0d111a]/90 backdrop-blur-xl border-r border-white/[0.07] sticky top-0 h-screen">
+      <aside className="hidden lg:flex flex-col w-56 shrink-0 bg-poke-panel border-r border-poke-accent/50 sticky top-0 h-screen">
         <SidebarContent t={t} />
       </aside>
 
       {/* Drawer lateral (pantallas pequeñas) */}
       {navOpen && (
         <>
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs lg:hidden" onClick={() => setNavOpen(false)} />
-          <aside className="fixed left-0 top-0 z-50 h-full w-64 bg-[#0d111a]/95 backdrop-blur-xl border-r border-white/[0.08] lg:hidden">
+          <div className="fixed inset-0 z-50 bg-black/50 lg:hidden" onClick={() => setNavOpen(false)} />
+          <aside className="fixed left-0 top-0 z-50 h-full w-64 bg-poke-panel border-r border-poke-accent/50 lg:hidden">
             <SidebarContent t={t} onNavigate={() => setNavOpen(false)} />
           </aside>
         </>
@@ -216,8 +216,8 @@ export function Layout() {
 
       {/* Columna principal */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-40 bg-[#0d111a]/80 backdrop-blur-xl">
-          <div className="px-4 py-3 lg:py-0 min-h-16 lg:h-16 flex items-center gap-3 flex-wrap border-b border-white/[0.07]">
+        <header className="sticky top-0 z-40 bg-poke-panel/95 backdrop-blur">
+          <div className="px-4 py-3 lg:py-0 min-h-16 lg:h-16 flex items-center gap-3 flex-wrap border-b border-poke-accent/50">
             {/* Móvil: hamburguesa + marca compacta */}
             <button
               type="button"

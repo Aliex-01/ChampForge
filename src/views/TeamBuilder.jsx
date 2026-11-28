@@ -107,7 +107,7 @@ export function TeamBuilder({ data }) {
   return (
     <div className="page-enter">
       {/* Cabecera Hero del Equipo: estado VGC + etiquetas + accesos rápidos */}
-      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.09] via-[#121722]/95 to-sky-500/[0.06] p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.09] via-poke-panel/95 to-sky-500/[0.06] p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white flex items-center gap-2 truncate">
             {activeTeam.name || t('Constructor de Equipo')}

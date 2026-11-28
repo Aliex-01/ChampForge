@@ -423,7 +423,7 @@ function Overview({ matches, lang, t }) {
   }, [matches]);
   return (
     <div className="grid gap-4 md:grid-cols-2 items-stretch">
-      <div className="panel p-4 animate-fade-in-up bg-gradient-to-br from-poke-pink/[0.08] via-[#121722]/95 to-emerald-500/[0.05]">
+      <div className="panel p-4 animate-fade-in-up bg-gradient-to-br from-poke-pink/[0.08] via-poke-panel/95 to-emerald-500/[0.05]">
           <h3 className="font-semibold mb-3 flex items-center gap-1.5">
             <Icon name="trendingUp" className="w-4 h-4 text-poke-pink" />
             {t('Resumen')}
@@ -437,9 +437,9 @@ function Overview({ matches, lang, t }) {
             <WinRing winrate={stats.winrate} />
             <div className="flex-1 min-w-0">
               <div className="grid grid-cols-3 gap-2 mb-2.5">
-                <div className="bg-[#090d15]/75 border border-emerald-500/20 rounded-lg py-2 px-1 text-center"><div className="font-mono text-xl font-extrabold text-emerald-400 leading-none"><CountUp value={stats.wins} /></div><div className="text-[10px] uppercase text-slate-400 mt-1">{t('Ganadas')}</div></div>
-                <div className="bg-[#090d15]/75 border border-white/[0.08] rounded-lg py-2 px-1 text-center"><div className="font-mono text-xl font-extrabold text-white leading-none"><CountUp value={stats.total} /></div><div className="text-[10px] uppercase text-slate-400 mt-1">{t('partidas')}</div></div>
-                <div className="bg-[#090d15]/75 border border-red-500/20 rounded-lg py-2 px-1 text-center"><div className="font-mono text-xl font-extrabold text-red-400 leading-none"><CountUp value={stats.losses} /></div><div className="text-[10px] uppercase text-slate-400 mt-1">{t('Perdidas')}</div></div>
+                <div className="bg-poke-dark/55 border border-emerald-500/20 rounded-lg py-2 px-1 text-center"><div className="font-mono text-xl font-extrabold text-emerald-400 leading-none"><CountUp value={stats.wins} /></div><div className="text-[10px] uppercase text-slate-400 mt-1">{t('Ganadas')}</div></div>
+                <div className="bg-poke-dark/55 border border-white/[0.08] rounded-lg py-2 px-1 text-center"><div className="font-mono text-xl font-extrabold text-white leading-none"><CountUp value={stats.total} /></div><div className="text-[10px] uppercase text-slate-400 mt-1">{t('partidas')}</div></div>
+                <div className="bg-poke-dark/55 border border-red-500/20 rounded-lg py-2 px-1 text-center"><div className="font-mono text-xl font-extrabold text-red-400 leading-none"><CountUp value={stats.losses} /></div><div className="text-[10px] uppercase text-slate-400 mt-1">{t('Perdidas')}</div></div>
               </div>
               <div className="flex h-2 rounded-full overflow-hidden bg-black/50">
                 <div className="bg-emerald-500 grow-x" style={{ width: `${stats.winrate}%` }} />
@@ -459,15 +459,15 @@ function Overview({ matches, lang, t }) {
             </InfoTooltip>
           </h3>
           <div className="grid grid-cols-3 gap-2.5 text-center flex-1">
-            <div className="bg-[#090d15]/75 rounded-xl py-3 px-2 border border-emerald-500/20 flex flex-col items-center justify-center">
+            <div className="bg-poke-dark/55 rounded-xl py-3 px-2 border border-emerald-500/20 flex flex-col items-center justify-center">
               <div className="font-mono text-2xl font-extrabold text-emerald-400 leading-none">{turnStats.winAvg}</div>
               <div className="text-[11px] uppercase text-slate-400 mt-1.5">{t('Ganadas')}</div>
             </div>
-            <div className="bg-[#090d15]/75 rounded-xl py-3 px-2 border border-white/[0.08] flex flex-col items-center justify-center">
+            <div className="bg-poke-dark/55 rounded-xl py-3 px-2 border border-white/[0.08] flex flex-col items-center justify-center">
               <div className="font-mono text-2xl font-extrabold text-white leading-none">{turnStats.allAvg}</div>
               <div className="text-[11px] uppercase text-slate-400 mt-1.5">{t('Total')}</div>
             </div>
-            <div className="bg-[#090d15]/75 rounded-xl py-3 px-2 border border-red-500/20 flex flex-col items-center justify-center">
+            <div className="bg-poke-dark/55 rounded-xl py-3 px-2 border border-red-500/20 flex flex-col items-center justify-center">
               <div className="font-mono text-2xl font-extrabold text-red-400 leading-none">{turnStats.lossAvg}</div>
               <div className="text-[11px] uppercase text-slate-400 mt-1.5">{t('Perdidas')}</div>
             </div>
@@ -534,7 +534,7 @@ function Overview({ matches, lang, t }) {
               {stats.leads.map((l) => {
                 const wr = pct(l.wins, l.total);
                 return (
-                  <div key={l.ids.join('+')} className="bg-[#090d15]/75 border border-white/[0.07] rounded-xl p-2 space-y-1.5">
+                  <div key={l.ids.join('+')} className="bg-poke-dark/55 border border-white/[0.07] rounded-xl p-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex -space-x-1">
                         {l.ids.map((id) => <PokemonSprite key={id} speciesId={id} className="w-8 h-8 object-contain drop-shadow" />)}

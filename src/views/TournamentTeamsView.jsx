@@ -322,7 +322,7 @@ export function TournamentTeamsView({ data }) {
                 </div>
 
                 {/* Escaparate de los 6 Pokémon */}
-                <div className="grid grid-cols-6 gap-1.5 bg-[#090c12]/80 border border-white/[0.07] rounded-xl p-2">
+                <div className="grid grid-cols-6 gap-1.5 bg-poke-dark/55 border border-white/[0.07] rounded-xl p-2">
                   {tm.mons.map((m, j) => {
                     const spId = spriteId(m);
                     const primary = getSpecies(spId)?.types?.[0]?.toLowerCase();
@@ -390,7 +390,7 @@ export function TournamentTeamsView({ data }) {
                   const moves = p.moves.filter(Boolean);
                   const evLine = EV_KEYS.filter((k) => p.evs[k] > 0).map((k) => `${p.evs[k]} ${t(EV_LABEL[k])}`).join(' / ');
                   return (
-                    <div key={j} className="rounded-xl border border-white/[0.08] bg-[#090d15]/75 p-2.5 flex flex-col items-center gap-1.5">
+                    <div key={j} className="rounded-xl border border-white/[0.08] bg-poke-dark/55 p-2.5 flex flex-col items-center gap-1.5">
                       <div className="relative flex items-center justify-center">
                         {types[0] && <div className={`absolute inset-1 rounded-full blur-md pointer-events-none type-glow-${types[0].toLowerCase()}`} />}
                         <PokemonSprite speciesId={p.speciesId} skeleton className="relative w-20 h-20 object-contain drop-shadow" />

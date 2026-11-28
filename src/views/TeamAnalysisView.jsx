@@ -571,7 +571,7 @@ export function TeamAnalysisView({ data }) {
   return (
     <div className="page-enter">
       {/* Hero Banner: Anillo de puntuación + Arquetipo + Tira de sprites del equipo */}
-      <div className="rounded-2xl border border-poke-pink/30 bg-gradient-to-br from-poke-pink/[0.11] via-[#121722]/95 to-sky-500/[0.08] p-4 sm:p-5 mb-4 shadow-lg grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-5 items-center">
+      <div className="rounded-2xl border border-poke-pink/30 bg-gradient-to-br from-poke-pink/[0.11] via-poke-panel/95 to-sky-500/[0.08] p-4 sm:p-5 mb-4 shadow-lg grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-5 items-center">
         <div className="relative w-[92px] h-[92px] mx-auto md:mx-0 shrink-0">
           <svg viewBox="0 0 92 92" className="w-[92px] h-[92px] -rotate-90">
             <circle cx="46" cy="46" r={ringR} fill="none" stroke="rgba(148,163,184,0.16)" strokeWidth="8" />
@@ -636,7 +636,7 @@ export function TeamAnalysisView({ data }) {
               <div
                 key={i}
                 title={m.name}
-                className="relative w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-xl bg-[#090d15]/85 border border-white/[0.08] flex items-center justify-center"
+                className="relative w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-xl bg-poke-dark/65 border border-white/[0.08] flex items-center justify-center"
               >
                 {primary && <div className={`absolute inset-1.5 rounded-full blur-md pointer-events-none type-glow-${primary}`} />}
                 <PokemonSprite speciesId={m.p.speciesId} className="relative w-10 h-10 sm:w-11 sm:h-11 object-contain drop-shadow" />

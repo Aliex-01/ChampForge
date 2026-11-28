@@ -261,7 +261,7 @@ export function CoverageView({ data }) {
             <table className="w-full table-fixed text-sm border-separate border-spacing-y-1">
               <thead>
                 <tr>
-                  <th className="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-400 sticky left-0 bg-[#121722] z-10 w-24">{t('Tipo')}</th>
+                  <th className="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-400 sticky left-0 bg-poke-panel z-10 w-24">{t('Tipo')}</th>
                   {team.map((m) => (
                     <th key={m.speciesId} className="px-1 py-2 align-bottom">
                       <div className="flex flex-col items-center gap-1">
@@ -293,7 +293,7 @@ export function CoverageView({ data }) {
                       className={`cursor-pointer group transition-opacity duration-150 animate-fade-in-up ${dimmed ? 'opacity-25 hover:opacity-60' : ''} ${selectedRow ? 'bg-poke-pink/[0.08]' : 'hover:bg-white/[0.03]'}`}
                       style={{ animationDelay: `${ti * 15}ms` }}
                     >
-                      <td className="px-3 py-1 sticky left-0 bg-[#121722] z-10 rounded-l-lg">
+                      <td className="px-3 py-1 sticky left-0 bg-poke-panel z-10 rounded-l-lg">
                         <span className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold`}>{type}</span>
                       </td>
                       {vals.map((v, i) => (

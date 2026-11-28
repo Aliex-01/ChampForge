@@ -248,7 +248,7 @@ export function BuildsView({ data }) {
               )}
 
               {/* Hero Card con sprite, tipo, ranking y stats finales al Nv. 50 en vivo */}
-              <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.10] via-[#0d121d]/95 to-sky-500/[0.06] p-4 sm:p-5 flex flex-wrap items-center gap-5">
+              <div className="rounded-2xl border border-poke-pink/30 bg-gradient-to-br from-poke-pink/[0.10] via-poke-panel/95 to-sky-500/[0.06] p-4 sm:p-5 flex flex-wrap items-center gap-5">
                 <div className="relative shrink-0 flex items-center justify-center">
                   {slotSpecies?.types?.[0] && (
                     <div className={`absolute inset-1 rounded-full blur-xl pointer-events-none type-glow-${slotSpecies.types[0].toLowerCase()}`} />
@@ -305,7 +305,7 @@ export function BuildsView({ data }) {
 
               <div key={selectedSlot} className="grid sm:grid-cols-2 gap-4 rounded-lg">
                 {build.spreads.length > 0 && (
-                  <div className="rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up">
+                  <div className="rounded-xl border border-white/[0.07] bg-poke-dark/55 p-3.5 animate-fade-in-up">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 pb-2 border-b border-white/[0.06]">
                       {t('Spread (EVs en stat points)')}
                     </h4>
@@ -371,7 +371,7 @@ export function BuildsView({ data }) {
                 <PickSection title={t('Naturaleza')} items={build.natures} isSelected={(n) => n === selNature} onPick={setSelNature} label={(n) => formatNatureLabel(n, localizeName('natures', n, lang))} delay={240} />
 
                 {build.teammates.length > 0 && (
-                  <div className="sm:col-span-2 rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up" style={{ animationDelay: '280ms' }}>
+                  <div className="sm:col-span-2 rounded-xl border border-white/[0.07] bg-poke-dark/55 p-3.5 animate-fade-in-up" style={{ animationDelay: '280ms' }}>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 pb-2 border-b border-white/[0.06]">
                       {t('Compañeros más frecuentes')}
                     </h4>
@@ -422,7 +422,7 @@ function PickSection({
 }) {
   if (!items.length) return null;
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-[#090d15]/70 p-3.5 animate-fade-in-up" style={{ animationDelay: `${delay}ms` }}>
+    <div className="rounded-xl border border-white/[0.07] bg-poke-dark/55 p-3.5 animate-fade-in-up" style={{ animationDelay: `${delay}ms` }}>
       <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 pb-2 border-b border-white/[0.06]">{title}</h4>
       <ul className="space-y-1">
         {items.map((item) => (
