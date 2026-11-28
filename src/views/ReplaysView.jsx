@@ -1153,18 +1153,32 @@ function MoveUsage({ rows, lang, t }) {
         </InfoTooltip>
       </h3>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {rows.map((mon, i) => (
-        <div key={mon.id} className="panel p-4 animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
-          <div className="flex items-center gap-2.5 mb-3 pb-2.5 border-b border-poke-accent/30">
-            <PokemonSprite speciesId={mon.id} className="w-9 h-9 object-contain" />
-            <div className="min-w-0 flex-1">
-              <div className="font-bold text-white truncate">{spName(mon.id)}</div>
-              <div className="text-xs font-mono text-gray-400">{mon.total} {t('usos')}</div>
+      {rows.map((mon, i) => {
+        const primary = getSpecies(mon.id)?.types?.[0]?.toLowerCase();
+        return (
+          <div key={mon.id} className="panel p-4 flex flex-col animate-fade-in-up" style={{ animationDelay: `${i * 50}ms` }}>
+            <div className="flex items-center gap-2.5 mb-3 pb-2.5 border-b border-poke-accent/30">
+              <div className="relative shrink-0 flex items-center justify-center">
+                {primary && <div className={`absolute inset-0.5 rounded-full blur-sm pointer-events-none type-glow-${primary}`} />}
+                <PokemonSprite speciesId={mon.id} className="relative w-10 h-10 object-contain drop-shadow" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-bold text-white truncate">{spName(mon.id)}</div>
+              </div>
+              <span className="font-mono text-[11px] text-gray-400 shrink-0">
+                {mon.moves.length} {mon.moves.length === 1 ? t('mov.') : t('movs')}
+              </span>
             </div>
+            {mon.total === 0 ? (
+              <p className="text-xs text-gray-500 text-center py-6 flex-1 flex items-center justify-center">{t('Sin datos de movimientos')}</p>
+            ) : (
+              <div className="flex-1 flex items-center">
+                <MovePie mon={mon} lang={lang} t={t} />
+              </div>
+            )}
           </div>
-          {mon.total === 0 ? <p className="text-xs text-gray-500 text-center py-6">{t('Sin datos de movimientos')}</p> : <MovePie mon={mon} lang={lang} t={t} />}
-        </div>
-      ))}
+        );
+      })}
       </div>
     </>
   );
@@ -1192,7 +1206,7 @@ function MovePie({ mon, lang, t }) {
   const activeSlice = hi !== null ? slices[hi] : null;
 
   return (
-    <div className="grid sm:grid-cols-[104px_1fr] gap-3 items-center">
+    <div className="w-full grid sm:grid-cols-[104px_1fr] gap-3 items-center">
       {/* Donut interactivo con total en el centro */}
       <div className="relative w-24 h-24 mx-auto shrink-0">
         <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
