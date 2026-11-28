@@ -2,68 +2,78 @@
 
 @theme {
   --color-poke-red: #ee1515;
-  --color-poke-dark: #1a1a2e;
-  --color-poke-panel: #16213e;
-  --color-poke-accent: #0f3460;
-  --color-poke-pink: #e94560;
+  --color-poke-dark: #0b0e14;
+  --color-poke-panel: #121722;
+  --color-poke-accent: #222d42;
+  --color-poke-pink: #f43f5e;
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
-  @apply bg-poke-dark text-gray-100 min-h-screen;
+  @apply bg-poke-dark text-slate-100 min-h-screen antialiased;
   font-family: var(--font-sans);
   /* Cifras tabulares: todos los dígitos con el mismo ancho → columnas de stats
      perfectamente alineadas y números que no "bailan" al cambiar. */
   font-variant-numeric: tabular-nums;
   background-image:
-    radial-gradient(ellipse 75% 40% at 50% -10%, rgba(233, 69, 96, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 35% at 88% 0%, rgba(56, 189, 248, 0.06), transparent 60%);
+    radial-gradient(ellipse 70% 42% at 50% -12%, rgba(244, 63, 94, 0.11), transparent 62%),
+    radial-gradient(ellipse 52% 38% at 92% -4%, rgba(56, 189, 248, 0.08), transparent 58%),
+    radial-gradient(ellipse 45% 35% at 8% 100%, rgba(99, 102, 241, 0.06), transparent 60%);
   background-attachment: fixed;
+}
+
+h2 {
+  letter-spacing: -0.02em;
 }
 
 /* Barra de scroll personalizada (en lugar de la blanca por defecto) */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-poke-accent) transparent;
+  scrollbar-color: rgb(148 163 184 / 0.25) transparent;
 }
 *::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background-color: var(--color-poke-accent);
+  background-color: rgb(148 163 184 / 0.22);
   border-radius: 9999px;
-  /* Borde transparente + clip para separar el pulgar del borde redondeado */
-  border: 4px solid transparent;
+  border: 3px solid transparent;
   background-clip: padding-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-poke-pink);
+  background-color: rgb(244 63 94 / 0.7);
   background-clip: padding-box;
 }
 
-.type-normal { @apply bg-gray-400 text-gray-900; }
+.type-normal, .type-fire, .type-water, .type-electric, .type-grass, .type-ice,
+.type-fighting, .type-poison, .type-ground, .type-flying, .type-psychic, .type-bug,
+.type-rock, .type-ghost, .type-dragon, .type-dark, .type-steel, .type-fairy {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1px 2px rgb(0 0 0 / 0.35);
+  letter-spacing: 0.015em;
+}
+.type-normal { @apply bg-slate-400 text-slate-950; }
 .type-fire { @apply bg-orange-500 text-white; }
 .type-water { @apply bg-blue-500 text-white; }
-.type-electric { @apply bg-yellow-400 text-gray-900; }
-.type-grass { @apply bg-green-500 text-white; }
-.type-ice { @apply bg-cyan-300 text-gray-900; }
-.type-fighting { @apply bg-red-700 text-white; }
+.type-electric { @apply bg-yellow-400 text-slate-950; }
+.type-grass { @apply bg-emerald-500 text-white; }
+.type-ice { @apply bg-cyan-300 text-slate-950; }
+.type-fighting { @apply bg-red-600 text-white; }
 .type-poison { @apply bg-purple-500 text-white; }
-.type-ground { @apply bg-amber-700 text-white; }
+.type-ground { @apply bg-amber-600 text-white; }
 .type-flying { @apply bg-indigo-400 text-white; }
 .type-psychic { @apply bg-pink-500 text-white; }
-.type-bug { @apply bg-lime-500 text-gray-900; }
-.type-rock { @apply bg-yellow-700 text-white; }
-.type-ghost { @apply bg-purple-700 text-white; }
-.type-dragon { @apply bg-indigo-700 text-white; }
-.type-dark { @apply bg-gray-700 text-white; }
-.type-steel { @apply bg-gray-400 text-gray-900; }
-.type-fairy { @apply bg-pink-300 text-gray-900; }
+.type-bug { @apply bg-lime-500 text-slate-950; }
+.type-rock { @apply bg-amber-700 text-white; }
+.type-ghost { @apply bg-violet-700 text-white; }
+.type-dragon { @apply bg-indigo-600 text-white; }
+.type-dark { @apply bg-slate-700 text-white; }
+.type-steel { @apply bg-slate-400 text-slate-950; }
+.type-fairy { @apply bg-pink-300 text-slate-950; }
 
 /* Halo sutil del tipo principal detrás de sprites */
 .type-glow-normal   { background: rgba(156, 163, 175, 0.22); }
@@ -86,19 +96,49 @@ body {
 .type-glow-fairy    { background: rgba(249, 168, 212, 0.26); }
 
 .panel {
-  @apply bg-poke-panel rounded-xl border border-poke-accent/50 shadow-lg transition-colors duration-200;
+  @apply rounded-xl transition-all duration-200;
+  background: linear-gradient(180deg, rgb(20 26 39 / 0.92), rgb(15 20 30 / 0.95));
+  border: 1px solid rgb(148 163 184 / 0.13);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 10px 30px -12px rgb(0 0 0 / 0.65);
 }
 
 .btn-primary {
-  @apply px-4 py-2 bg-poke-pink hover:bg-poke-pink/80 text-white rounded-lg font-medium transition-colors cursor-pointer;
+  @apply px-4 py-2 text-white rounded-lg font-medium transition-all duration-150 cursor-pointer active:scale-[0.98];
+  background: linear-gradient(180deg, #fb5572 0%, #e11d48 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 4px 14px -3px rgb(244 63 94 / 0.45);
+}
+.btn-primary:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 6px 18px -3px rgb(244 63 94 / 0.55);
 }
 
 .btn-secondary {
-  @apply px-4 py-2 bg-poke-accent hover:bg-poke-accent/80 text-white rounded-lg font-medium transition-colors cursor-pointer;
+  @apply px-4 py-2 text-slate-100 rounded-lg font-medium transition-all duration-150 cursor-pointer active:scale-[0.98];
+  background: rgb(255 255 255 / 0.05);
+  border: 1px solid rgb(148 163 184 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.btn-secondary:hover {
+  background: rgb(255 255 255 / 0.10);
+  border-color: rgb(148 163 184 / 0.28);
 }
 
 .input-field {
-  @apply w-full px-3 py-2 bg-poke-dark border border-poke-accent rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-poke-pink/50;
+  @apply w-full px-3 py-2 rounded-lg text-white placeholder:text-slate-500 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-poke-pink/35;
+  background: rgb(9 12 18 / 0.85);
+  border: 1px solid rgb(148 163 184 / 0.16);
+}
+.input-field:hover {
+  border-color: rgb(148 163 184 / 0.28);
+}
+.input-field:focus {
+  border-color: rgb(244 63 94 / 0.6);
 }
 
 /* Oculta las flechas nativas de los input number */
@@ -113,7 +153,12 @@ body {
 }
 
 .select-field {
-  @apply w-full px-3 py-2 bg-poke-dark border border-poke-accent rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-poke-pink/50 cursor-pointer;
+  @apply w-full px-3 py-2 rounded-lg text-white transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-poke-pink/35 cursor-pointer;
+  background: rgb(9 12 18 / 0.85);
+  border: 1px solid rgb(148 163 184 / 0.16);
+}
+.select-field:hover {
+  border-color: rgb(148 163 184 / 0.28);
 }
 
 /* Salta el render de cards fuera de pantalla (la Pokédex tiene ~240).
@@ -372,10 +417,10 @@ body {
 }
 
 .nav-link {
-  @apply px-4 py-2 rounded-lg border border-transparent text-gray-300 hover:bg-poke-accent/50 hover:text-white transition-all duration-150 active:scale-95;
+  @apply px-3.5 py-2 rounded-lg border border-transparent text-slate-300 hover:bg-white/[0.05] hover:text-white transition-all duration-150 active:scale-[0.98] text-[13.5px] font-medium;
 }
 
 .nav-link-active {
   /* El fondo/borde lo dibuja el indicador deslizante; aquí solo el color del texto. */
-  @apply text-poke-pink;
+  @apply text-white font-semibold;
 }

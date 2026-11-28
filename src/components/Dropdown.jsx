@@ -40,13 +40,13 @@ export function Dropdown({
         </svg>
       </button>
       {open && (
-        <ul className={`absolute z-20 w-full mt-1 bg-poke-panel border border-poke-accent rounded-lg shadow-xl ${expand ? '' : 'max-h-60 overflow-auto'}`}>
+        <ul className={`absolute z-20 w-full mt-1.5 bg-[#141a27]/95 backdrop-blur-xl border border-white/[0.12] rounded-xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.75)] py-1 ${expand ? '' : 'max-h-60 overflow-auto'}`}>
           {options.map((o) => (
             <li key={o}>
               <button
                 type="button"
-                className={`w-full text-left px-3 py-2 hover:bg-poke-accent/50 ${
-                  o === value ? 'bg-poke-pink/20 text-poke-pink' : ''
+                className={`w-full text-left px-3 py-2 text-sm transition-colors hover:bg-white/[0.06] ${
+                  o === value ? 'bg-poke-pink/15 text-poke-pink font-medium' : 'text-slate-200'
                 }`}
                 onClick={() => { onChange(o); setOpen(false); }}
               >

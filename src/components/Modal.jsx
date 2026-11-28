@@ -28,11 +28,11 @@ export function Modal({ open, onClose, title, children, widthClass = 'max-w-sm' 
   // sidebar sticky) deje el modal por debajo de otros elementos.
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in-up"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in-up"
       onMouseDown={onClose}
     >
       <div
-        className={`panel modal-pop w-full ${widthClass} p-5 shadow-2xl max-h-[85vh] overflow-y-auto overscroll-contain`}
+        className={`panel modal-pop w-full ${widthClass} p-5 max-h-[85vh] overflow-y-auto overscroll-contain !border-white/[0.12] !shadow-[0_24px_70px_-12px_rgba(0,0,0,0.85)]`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <h3 className="text-lg font-bold text-poke-pink mb-4">{title}</h3>

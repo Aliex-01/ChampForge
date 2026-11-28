@@ -21,10 +21,10 @@ export function SegmentedControl({ value, options, onChange, className = '', flu
   }, [value, options]);
 
   return (
-    <div ref={ref} className={`relative ${fluid ? 'flex' : 'inline-flex'} p-1 rounded-xl bg-poke-dark/50 border border-poke-accent/40 ${className}`}>
+    <div ref={ref} className={`relative ${fluid ? 'flex' : 'inline-flex'} p-1 rounded-xl bg-[#090c12]/80 border border-white/[0.08] shadow-inner ${className}`}>
       <span
         aria-hidden
-        className="absolute top-1 bottom-1 rounded-lg bg-poke-pink transition-all duration-300 ease-out"
+        className="absolute top-1 bottom-1 rounded-lg bg-gradient-to-b from-[#fb5572] to-[#e11d48] shadow-[0_2px_10px_-2px_rgba(244,63,94,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-out"
         style={{ left: pill.left, width: pill.width }}
       />
       {options.map((o) => (
@@ -33,7 +33,7 @@ export function SegmentedControl({ value, options, onChange, className = '', flu
           data-seg={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`relative z-10 ${fluid ? 'flex-1' : ''} px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition-colors duration-200 ${o.value === value ? 'text-white' : 'text-gray-300 hover:text-white'}`}
+          className={`relative z-10 ${fluid ? 'flex-1' : ''} px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors duration-200 ${o.value === value ? 'text-white' : 'text-slate-400 hover:text-white'}`}
         >
           {o.label}
         </button>

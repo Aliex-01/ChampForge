@@ -34,7 +34,7 @@ export function ItemSearch({ items, value, onPick, placeholder, lang, disabled, 
         />
       </div>
       {open && !disabled && (results.length > 0 || clearable) && (
-        <ul className="absolute z-20 w-full mt-1 max-h-56 overflow-auto bg-poke-panel border border-poke-accent rounded-lg shadow-xl">
+        <ul className="absolute z-20 w-full mt-1.5 max-h-56 overflow-auto bg-[#141a27]/95 backdrop-blur-xl border border-white/[0.12] rounded-xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.75)] py-1">
           {clearable && (
             <li><button type="button" className="w-full text-left px-3 py-2 hover:bg-poke-accent/50 text-sm text-gray-400" onMouseDown={() => { onPick(''); setOpen(false); }}>— —</button></li>
           )}
