@@ -414,25 +414,51 @@ export function DamageCalcView({ data }) {
         const hpBarColor = (rem) => (rem > 50 ? 'bg-emerald-400' : rem > 20 ? 'bg-amber-400' : 'bg-red-500');
         const yOhko = !!yBest && yBest.pctMin >= 100;
         const rOhko = !!rBest && rBest.pctMin >= 100;
-        const weatherBorder =
-          field.weather === 'Rain' ? 'border-sky-400/45'
-          : field.weather === 'Sun' ? 'border-orange-400/50'
-          : field.weather === 'Snow' ? 'border-cyan-300/45'
-          : field.weather === 'Sand' ? 'border-amber-500/50'
+        const weatherCls =
+          field.weather === 'Rain' ? 'border-sky-400/55 bg-sky-500/[0.06]'
+          : field.weather === 'Sun' ? 'border-orange-400/60 bg-orange-500/[0.06]'
+          : field.weather === 'Snow' ? 'border-cyan-300/55 bg-cyan-400/[0.05]'
+          : field.weather === 'Sand' ? 'border-amber-500/60 bg-amber-500/[0.06]'
+          : '';
+        const terrainBottomCls =
+          field.terrain === 'Electric' ? 'border-b-2 border-b-yellow-400/80'
+          : field.terrain === 'Grassy' ? 'border-b-2 border-b-emerald-400/80'
+          : field.terrain === 'Psychic' ? 'border-b-2 border-b-pink-400/80'
+          : field.terrain === 'Misty' ? 'border-b-2 border-b-fuchsia-300/80'
           : '';
         return (
-          <div className={`panel relative overflow-hidden p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center transition-colors duration-300 ${weatherBorder}`}>
-            {field.weather && (
+          <div className={`panel relative overflow-hidden p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center transition-colors duration-300 ${weatherCls} ${terrainBottomCls}`}>
+            {(field.weather || field.terrain) && (
               <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
-                {field.weather === 'Rain' && Array.from({ length: 14 }).map((_, i) => (
-                  <span key={i} className="fx-rain-drop" style={{ left: `${i * 7.2 + 2}%`, animationDelay: `${(i * 0.11) % 0.8}s` }} />
+                {field.weather === 'Rain' && Array.from({ length: 22 }).map((_, i) => (
+                  <span key={`r${i}`} className="fx-rain-drop" style={{ left: `${(i * 4.7) % 98 + 1}%`, animationDelay: `${(i * 0.09) % 0.72}s` }} />
                 ))}
-                {field.weather === 'Snow' && Array.from({ length: 10 }).map((_, i) => (
-                  <span key={i} className="fx-snow-flake" style={{ left: `${i * 10 + 3}%`, animationDelay: `${(i * 0.35) % 2.4}s` }} />
+                {field.weather === 'Snow' && Array.from({ length: 16 }).map((_, i) => (
+                  <span key={`sn${i}`} className="fx-snow-flake" style={{ left: `${(i * 6.3) % 96 + 2}%`, animationDelay: `${(i * 0.27) % 2.2}s` }} />
                 ))}
-                {field.weather === 'Sun' && <span className="fx-sun-glow" />}
-                {field.weather === 'Sand' && Array.from({ length: 10 }).map((_, i) => (
-                  <span key={i} className="fx-sand-grain" style={{ top: `${10 + i * 8}px`, animationDelay: `${(i * 0.14) % 1.3}s` }} />
+                {field.weather === 'Sun' && (
+                  <>
+                    <span className="fx-sun-glow" />
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <span key={`su${i}`} className="fx-sun-mote" style={{ left: `${10 + i * 11.5}%`, animationDelay: `${(i * 0.31) % 2}s` }} />
+                    ))}
+                  </>
+                )}
+                {field.weather === 'Sand' && Array.from({ length: 18 }).map((_, i) => (
+                  <span key={`sa${i}`} className="fx-sand-grain" style={{ top: `${6 + (i * 11) % 84}px`, animationDelay: `${(i * 0.13) % 1.1}s` }} />
+                ))}
+
+                {field.terrain === 'Electric' && Array.from({ length: 12 }).map((_, i) => (
+                  <span key={`el${i}`} className="fx-elec-spark" style={{ left: `${5 + i * 8.2}%`, animationDelay: `${(i * 0.19) % 1.1}s` }} />
+                ))}
+                {field.terrain === 'Grassy' && Array.from({ length: 12 }).map((_, i) => (
+                  <span key={`gr${i}`} className="fx-grass-leaf" style={{ left: `${5 + i * 8.2}%`, animationDelay: `${(i * 0.29) % 2.1}s` }} />
+                ))}
+                {field.terrain === 'Psychic' && Array.from({ length: 10 }).map((_, i) => (
+                  <span key={`ps${i}`} className="fx-psy-orb" style={{ left: `${7 + i * 9.5}%`, animationDelay: `${(i * 0.33) % 2.2}s` }} />
+                ))}
+                {field.terrain === 'Misty' && Array.from({ length: 7 }).map((_, i) => (
+                  <span key={`mi${i}`} className="fx-mist-puff" style={{ left: `${i * 15 - 3}%`, animationDelay: `${(i * 0.45) % 3.2}s` }} />
                 ))}
               </div>
             )}

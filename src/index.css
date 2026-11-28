@@ -495,40 +495,97 @@ body {
   animation: dropdown-unfold 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Clima ambiental discreto en Hero Banner VS (Calculadora) */
+/* Clima ambiental en Hero Banner VS (Calculadora) */
 @keyframes weather-rain {
-  to { transform: translate(-10px, 110px); opacity: 0; }
+  0% { transform: translate(0, 0) rotate(12deg); opacity: 0.9; }
+  100% { transform: translate(-24px, 120px) rotate(12deg); opacity: 0; }
 }
 @keyframes weather-snow {
-  50% { transform: translate(8px, 55px); }
-  100% { transform: translate(-4px, 110px); opacity: 0; }
+  0% { transform: translate(0, 0); opacity: 0.95; }
+  50% { transform: translate(12px, 60px); opacity: 0.85; }
+  100% { transform: translate(-6px, 120px); opacity: 0; }
 }
 @keyframes weather-sun {
-  0%, 100% { transform: scale(1); opacity: 0.38; }
-  50% { transform: scale(1.22); opacity: 0.72; }
+  0%, 100% { transform: scale(1); opacity: 0.65; }
+  50% { transform: scale(1.28); opacity: 1; }
+}
+@keyframes weather-sun-mote {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  30% { opacity: 0.85; }
+  100% { transform: translateY(-55px) scale(1.2); opacity: 0; }
 }
 @keyframes weather-sand {
-  to { transform: translate(900px, 18px); opacity: 0; }
+  0% { transform: translate(0, 0); opacity: 0.9; }
+  100% { transform: translate(920px, 22px); opacity: 0; }
 }
 .fx-rain-drop {
-  position: absolute; top: -14px; width: 2px; height: 13px; border-radius: 9999px;
-  background: rgb(56 189 248 / 0.48);
-  animation: weather-rain 0.8s linear infinite;
+  position: absolute; top: -18px; width: 2.5px; height: 16px; border-radius: 9999px;
+  background: rgb(56 189 248 / 0.72);
+  animation: weather-rain 0.72s linear infinite;
 }
 .fx-snow-flake {
-  position: absolute; top: -10px; width: 5px; height: 5px; border-radius: 9999px;
-  background: rgb(224 242 254 / 0.65);
-  animation: weather-snow 2.4s linear infinite;
+  position: absolute; top: -12px; width: 6px; height: 6px; border-radius: 9999px;
+  background: rgb(224 242 254 / 0.85);
+  box-shadow: 0 0 6px rgb(165 243 252 / 0.65);
+  animation: weather-snow 2.2s linear infinite;
 }
 .fx-sun-glow {
-  position: absolute; top: -26px; right: 24px; width: 84px; height: 84px; border-radius: 9999px;
-  background: rgb(251 146 60 / 0.28); filter: blur(16px);
-  animation: weather-sun 2.4s ease-in-out infinite;
+  position: absolute; top: -32px; right: 16px; width: 120px; height: 120px; border-radius: 9999px;
+  background: rgb(251 146 60 / 0.42); filter: blur(18px);
+  animation: weather-sun 2.2s ease-in-out infinite;
+}
+.fx-sun-mote {
+  position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 9999px;
+  background: rgb(253 186 116 / 0.85);
+  box-shadow: 0 0 6px rgb(251 146 60 / 0.8);
+  animation: weather-sun-mote 2s ease-out infinite;
 }
 .fx-sand-grain {
-  position: absolute; left: -12px; width: 6px; height: 2px; border-radius: 9999px;
-  background: rgb(245 158 11 / 0.48);
-  animation: weather-sand 1.3s linear infinite;
+  position: absolute; left: -16px; width: 10px; height: 2.5px; border-radius: 9999px;
+  background: rgb(245 158 11 / 0.72);
+  animation: weather-sand 1.1s linear infinite;
+}
+
+/* Terreno ambiental en el suelo del Hero Banner VS (combinable con clima) */
+@keyframes terrain-elec {
+  0%, 100% { opacity: 0.25; transform: scaleY(0.7); }
+  45% { opacity: 1; transform: scaleY(1.25); }
+  60% { opacity: 0.35; transform: scaleY(0.85); }
+}
+@keyframes terrain-float-up {
+  0% { transform: translateY(0) scale(0.85); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateY(-48px) scale(1.1); opacity: 0; }
+}
+@keyframes terrain-mist {
+  0%, 100% { transform: translateX(-10px) scale(1); opacity: 0.45; }
+  50% { transform: translateX(14px) scale(1.12); opacity: 0.78; }
+}
+.fx-elec-spark {
+  position: absolute; bottom: 0; width: 2.5px; height: 18px; border-radius: 9999px;
+  background: rgb(250 204 21 / 0.88);
+  box-shadow: 0 0 8px rgb(250 204 21 / 0.85);
+  transform-origin: bottom;
+  animation: terrain-elec 1.1s ease-in-out infinite;
+}
+.fx-grass-leaf {
+  position: absolute; bottom: 2px; width: 7px; height: 4px; border-radius: 9999px 2px 9999px 2px;
+  background: rgb(52 211 153 / 0.85);
+  box-shadow: 0 0 6px rgb(16 185 129 / 0.6);
+  animation: terrain-float-up 2.1s ease-out infinite;
+}
+.fx-psy-orb {
+  position: absolute; bottom: 2px; width: 8px; height: 8px; border-radius: 9999px;
+  border: 1.5px solid rgb(236 72 153 / 0.85);
+  background: rgb(236 72 153 / 0.28);
+  box-shadow: 0 0 8px rgb(236 72 153 / 0.65);
+  animation: terrain-float-up 2.2s ease-out infinite;
+}
+.fx-mist-puff {
+  position: absolute; bottom: -14px; width: 92px; height: 34px; border-radius: 9999px;
+  background: rgb(244 114 182 / 0.28);
+  filter: blur(12px);
+  animation: terrain-mist 3.2s ease-in-out infinite;
 }
 
 /* Pulso VGC válido y alerta en cabecera de Equipo */
@@ -582,7 +639,12 @@ body {
   .fx-rain-drop,
   .fx-snow-flake,
   .fx-sun-glow,
+  .fx-sun-mote,
   .fx-sand-grain,
+  .fx-elec-spark,
+  .fx-grass-leaf,
+  .fx-psy-orb,
+  .fx-mist-puff,
   .vgc-ok-pulse,
   .vgc-err-shake,
   .verdict-pop {
