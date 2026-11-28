@@ -173,6 +173,41 @@ function CountUp({ value, className }) {
   return <span className={className}>{v}</span>;
 }
 
+function useAnimatedRadar(s0, s1, s2, s3, duration = 600) {
+  const [vals, setVals] = useState([0, 0, 0, 0]);
+  const curRef = useRef([0, 0, 0, 0]);
+  const rafRef = useRef(undefined);
+
+  useEffect(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const from = curRef.current;
+    const to = [s0, s1, s2, s3];
+    if (reduce) {
+      curRef.current = to;
+      rafRef.current = requestAnimationFrame(() => setVals(to));
+      return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+    }
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const next = [
+        from[0] + (to[0] - from[0]) * eased,
+        from[1] + (to[1] - from[1]) * eased,
+        from[2] + (to[2] - from[2]) * eased,
+        from[3] + (to[3] - from[3]) * eased,
+      ];
+      curRef.current = next;
+      setVals(next);
+      if (p < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+  }, [s0, s1, s2, s3, duration]);
+
+  return vals;
+}
+
 function GlowSprite({ speciesId, types, size = 'w-9 h-9' }) {
   const primary = (types ?? getSpecies(speciesId)?.types)?.[0]?.toLowerCase();
   return (
@@ -489,6 +524,13 @@ export function TeamAnalysisView({ data }) {
   }, [activeTeam, data, tc, t]);
 
   // ---- Amenazas del meta (#1) ----
+  const radarVals = useAnimatedRadar(
+    analysis.scores.speed / 25,
+    analysis.scores.offense / 25,
+    analysis.scores.defense / 25,
+    analysis.scores.utility / 25,
+  );
+
   const threats = useMemo(() => {
     if (!meta || analysis.mons.length === 0) return [];
     const mons = analysis.mons;
@@ -544,12 +586,6 @@ export function TeamAnalysisView({ data }) {
   const radarCx = 115;
   const radarCy = 96;
   const radarRad = 66;
-  const radarVals = [
-    analysis.scores.speed / 25,
-    analysis.scores.offense / 25,
-    analysis.scores.defense / 25,
-    analysis.scores.utility / 25,
-  ];
   const radarPts = [
     [radarCx, radarCy - radarRad * radarVals[0]],
     [radarCx + radarRad * radarVals[1], radarCy],
@@ -661,17 +697,10 @@ export function TeamAnalysisView({ data }) {
               <line x1={radarCx} y1={radarCy - radarRad} x2={radarCx} y2={radarCy + radarRad} stroke="rgba(148,163,184,0.18)" />
               <line x1={radarCx - radarRad} y1={radarCy} x2={radarCx + radarRad} y2={radarCy} stroke="rgba(148,163,184,0.18)" />
               <polygon
-                key={activeTeam?.id ?? 'radar'}
                 points={radarPts}
                 fill="rgba(244,63,94,0.26)"
                 stroke="#f43f5e"
                 strokeWidth="2"
-                style={{
-                  transformOrigin: `${radarCx}px ${radarCy}px`,
-                  transform: barsReady ? 'scale(1)' : 'scale(0.02)',
-                  opacity: barsReady ? 1 : 0,
-                  transition: 'transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease-out',
-                }}
               />
               <text x={radarCx} y="16" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Velocidad')} {analysis.scores.speed}</text>
               <text x="224" y={radarCy + 3} textAnchor="end" fill="#cbd5e1" fontSize="10" fontWeight="600">{t('Ofensiva')} {analysis.scores.offense}</text>
