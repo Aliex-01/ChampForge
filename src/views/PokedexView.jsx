@@ -8,7 +8,6 @@ import { Combobox } from '../components/Combobox';
 import { Dropdown } from '../components/Dropdown';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Modal } from '../components/Modal';
-import { InfoTooltip } from '../components/InfoTooltip';
 import { Toast } from '../components/Toast';
 import { useFlip } from '../lib/useFlip';
 import { useLang } from '../lib/i18n';
@@ -374,11 +373,6 @@ export function PokedexView({ data }) {
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
             {t('Pokédex del formato')}
-            <InfoTooltip side="bottom" label={t('Más información')}>
-              {lang === 'en'
-                ? 'Browse every Pokémon legal in the format. Filter by name, type, ability, moves and minimum base stats, then click a card to see its full details (stats, abilities and mega evolutions).'
-                : 'Explora todos los Pokémon legales del formato. Filtra por nombre, tipo, habilidad, movimientos y estadísticas base mínimas, y haz clic en una card para ver su detalle completo (stats, habilidades y megaevoluciones).'}
-            </InfoTooltip>
           </h2>
           <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/35 text-poke-pink">
             {results.length} Pokémon
@@ -492,25 +486,15 @@ export function PokedexView({ data }) {
         {/* Panel de filtros */}
         <div className="panel p-4 flex flex-col gap-4 lg:sticky lg:top-20">
           <div>
-            <label className="flex items-center gap-1 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
               {t('Nombre')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Search by name (English or Spanish). Matches any part of the name, so partial text works too.'
-                  : 'Busca por nombre (en inglés o español). Coincide con cualquier parte del nombre, así que también vale texto parcial.'}
-              </InfoTooltip>
             </label>
             <input className="input-field" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Buscar Pokémon...')} />
           </div>
 
           <div>
-            <label className="flex items-center gap-1 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
               {t('Movimientos que aprende')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Show only Pokémon that can learn all the selected moves. Add several to narrow the roster to those that learn every one.'
-                  : 'Muestra solo los Pokémon que pueden aprender todos los movimientos seleccionados. Añade varios para acotar el roster a los que los aprenden todos.'}
-              </InfoTooltip>
             </label>
             <MoveSearch
               moves={data.moves}
@@ -537,13 +521,8 @@ export function PokedexView({ data }) {
           </div>
 
           <div>
-            <label className="flex items-center gap-1 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
               {t('Tipos')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Filter by type. Select one or more; a Pokémon matches if it has any of the selected types.'
-                  : 'Filtra por tipo. Selecciona uno o varios; un Pokémon coincide si tiene alguno de los tipos seleccionados.'}
-              </InfoTooltip>
             </label>
             <div className="flex flex-wrap gap-1">
               {TYPE_NAMES.map((tp) => {
@@ -563,13 +542,8 @@ export function PokedexView({ data }) {
           </div>
 
           <div>
-            <label className="flex items-center gap-1 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
               {t('Habilidad')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Show only Pokémon that can have the chosen ability (including hidden abilities).'
-                  : 'Muestra solo los Pokémon que pueden tener la habilidad elegida (incluidas las habilidades ocultas).'}
-              </InfoTooltip>
             </label>
             <Combobox
               items={data.abilities}
@@ -582,13 +556,8 @@ export function PokedexView({ data }) {
           </div>
 
           <div>
-            <label className="flex items-center gap-1 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
               {t('Megaevolución')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Filter by mega evolution: only Pokémon that have a mega in the format, only those without one, or any.'
-                  : 'Filtra por megaevolución: solo Pokémon que tienen mega en el formato, solo los que no la tienen, o cualquiera.'}
-              </InfoTooltip>
             </label>
             <SegmentedControl
               fluid
@@ -603,13 +572,8 @@ export function PokedexView({ data }) {
           </div>
 
           <div>
-            <label className="flex items-center gap-1 text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
               {t('Estadística mínima')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Filters the roster by base stat: only Pokémon whose base value for each stat is at least the set minimum are shown (BST is the sum of all base stats).'
-                  : 'Filtra el roster por estadística base: solo se muestran los Pokémon cuyo valor base de cada estadística alcanza el mínimo indicado (BST es la suma de todas las estadísticas base).'}
-              </InfoTooltip>
             </label>
             <div className="flex flex-col gap-1.5">
               {STAT_FILTER_KEYS.map((k) => {

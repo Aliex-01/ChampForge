@@ -361,16 +361,7 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
                   />
                 )}
               </Field>
-              <Field
-                label={t('Naturaleza')}
-                hint={
-                  <InfoTooltip label={t('Más información')}>
-                    {lang === 'en'
-                      ? 'A Nature raises one stat by 10% and lowers another by 10% (shown in green/red on the stats). Neutral Natures change nothing.'
-                      : 'La naturaleza sube una estadística un 10% y baja otra un 10% (marcadas en verde/rojo en las stats). Las naturalezas neutras no cambian nada.'}
-                  </InfoTooltip>
-                }
-              >
+              <Field label={t('Naturaleza')}>
                 <Dropdown
                   value={pokemon.nature}
                   options={data.natures}

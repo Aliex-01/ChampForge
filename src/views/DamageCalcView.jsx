@@ -372,11 +372,6 @@ export function DamageCalcView({ data }) {
       <div className="panel p-4 mb-4 flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Calculadora de Daño')}
-          <InfoTooltip side="bottom" label={t('Más información')}>
-            {lang === 'en'
-              ? 'Estimate how much damage a move deals between two Pokémon. Pick an attacker from your team and set up the rival (species, spread, item, ability, boosts and status), then tune the field (weather, terrain, screens, allies fainted…) to see the damage range and KO chance for each move.'
-              : 'Estima cuánto daño hace un movimiento entre dos Pokémon. Elige un atacante de tu equipo y configura al rival (especie, reparto, objeto, habilidad, subidas y estado); luego ajusta el campo (clima, terreno, pantallas, aliados debilitados…) para ver el rango de daño y la probabilidad de KO de cada movimiento.'}
-          </InfoTooltip>
         </h2>
         {yourCalc && rival.speciesId && (
           <button
@@ -473,11 +468,6 @@ export function DamageCalcView({ data }) {
         <div className="panel p-4 border-t-2 border-t-poke-pink/60">
           <h3 className="font-semibold mb-3 text-poke-pink flex items-center gap-1.5">
             {t('Tu Pokémon')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The attacker. Pick one of the Pokémon from your active team; its spread, item, ability, boosts and status are used to calculate the damage it deals.'
-                : 'El atacante. Elige uno de los Pokémon de tu equipo activo; su reparto, objeto, habilidad, subidas y estado se usan para calcular el daño que hace.'}
-            </InfoTooltip>
           </h3>
           <div className="grid grid-cols-3 gap-2 mb-3">
             {(activeTeam?.pokemon ?? []).map((p, i) => (
@@ -626,11 +616,6 @@ export function DamageCalcView({ data }) {
         <div className="panel p-4 border-t-2 border-t-sky-400/60">
           <h3 className="font-semibold mb-3 text-sky-400 flex items-center gap-1.5">
             {t('Pokémon Rival')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The defender. Set up the opposing Pokémon by hand (species, spread, item, ability, boosts and status) or load a meta build to see how much your moves do to it.'
-                : 'El defensor. Configura a mano al Pokémon rival (especie, reparto, objeto, habilidad, subidas y estado) o carga un build del meta para ver cuánto le hacen tus movimientos.'}
-            </InfoTooltip>
           </h3>
           <RivalEditor
             data={data}
@@ -877,13 +862,8 @@ function FieldColumn({ field, setField, yourSide, setYourSide, rivalSide, setRiv
     <div className="panel p-3 space-y-3 text-sm">
       <div className="flex items-center justify-between gap-2">
         <span className="w-10" aria-hidden />
-        <h3 className="font-semibold text-center text-gray-300 text-sm flex items-center justify-center gap-1.5">
+        <h3 className="font-semibold text-center text-gray-300 text-sm">
           {t('Campo')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Battle conditions shared by both Pokémon: weather, terrain, screens, gravity, rooms, critical hit, spread target and fainted allies. They modify the final damage of every move.'
-              : 'Las condiciones de combate comunes a ambos Pokémon: clima, terreno, pantallas, gravedad, zonas, golpe crítico, tipo de objetivo y aliados debilitados. Modifican el daño final de cada movimiento.'}
-          </InfoTooltip>
         </h3>
         <button
           type="button"
@@ -895,13 +875,8 @@ function FieldColumn({ field, setField, yourSide, setYourSide, rivalSide, setRiv
         </button>
       </div>
       <div>
-        <div className="text-xs text-gray-400 mb-1 flex items-center gap-1.5">
+        <div className="text-xs text-gray-400 mb-1">
           {t('Clima')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Weather boosts or weakens some types (Sun ×1.5 Fire / ×0.5 Water, Rain the reverse) and powers abilities/moves. Sand and Snow also grant SpD (Rock) and Def (Ice) boosts.'
-              : 'El clima potencia o debilita algunos tipos (Sol ×1.5 Fuego / ×0.5 Agua, Lluvia al revés) y activa habilidades/movimientos. La Tormenta de arena y la Nieve suben además la Def. Esp. (Roca) y la Def. (Hielo).'}
-          </InfoTooltip>
         </div>
         <Dropdown
           value={field.weather}
@@ -913,13 +888,8 @@ function FieldColumn({ field, setField, yourSide, setYourSide, rivalSide, setRiv
         />
       </div>
       <div>
-        <div className="text-xs text-gray-400 mb-1 flex items-center gap-1.5">
+        <div className="text-xs text-gray-400 mb-1">
           {t('Terreno')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'The terrain only affects Pokémon on the ground (not Flying/Levitate). It boosts its type ×1.3, and Psychic Terrain also blocks priority moves against grounded targets.'
-              : 'El terreno solo afecta a los Pokémon en tierra (no Voladores/Levitación). Potencia su tipo ×1.3, y el Campo Psíquico bloquea además los movimientos con prioridad contra objetivos en tierra.'}
-          </InfoTooltip>
         </div>
         <Dropdown
           value={field.terrain}
@@ -938,13 +908,8 @@ function FieldColumn({ field, setField, yourSide, setYourSide, rivalSide, setRiv
         </div>
       </div>
       <div className="pt-1 border-t border-poke-accent/30">
-        <div className="text-xs text-gray-400 mb-1 flex items-center gap-1.5">
+        <div className="text-xs text-gray-400 mb-1">
           {t('Pantallas')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Screens halve the damage the affected side takes (Reflect physical, Light Screen special, Aurora Veil both). In doubles the reduction is ×0.667 instead of ×0.5. They protect the defender, so set them on the side that receives the hit.'
-              : 'Las pantallas reducen a la mitad el daño que recibe ese lado (Reflejo el físico, Pantalla Luz el especial, Velo Aurora ambos). En dobles la reducción es ×0,667 en vez de ×0,5. Protegen al defensor, así que actívalas en el lado que recibe el golpe.'}
-          </InfoTooltip>
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-2">
           <SideChips label={t('Tu lado')} side={yourSide} onChange={setYourSide} />

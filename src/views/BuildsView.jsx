@@ -5,7 +5,6 @@ import { calcAllStats, formatNatureLabel, getNatureMod } from '../lib/stats';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { useLang } from '../lib/i18n';
-import { InfoTooltip } from '../components/InfoTooltip';
 import { DEFAULT_IVS } from '../types/pokemon';
 
 const STAT_KEYS = [
@@ -156,11 +155,6 @@ export function BuildsView({ data }) {
       <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Builds Meta')}
-          <InfoTooltip side="bottom" label={t('Más información')}>
-            {lang === 'en'
-              ? 'These sets come from real Smogon usage stats (the most-used ability, item, nature, EVs, moves and teammates for each Pokémon), not hand-picked builds.'
-              : 'Estos sets salen del uso real en las estadísticas de Smogon (la habilidad, objeto, naturaleza, EVs, movimientos y compañeros más usados de cada Pokémon), no son builds elegidos a mano.'}
-          </InfoTooltip>
         </h2>
         {builds && !builds.format.includes('regmc') ? (
           <span className="text-xs text-amber-400">{t('Reg M-C aún no publicada en Smogon: mostrando Reg M-A.')}</span>

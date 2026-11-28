@@ -4,7 +4,6 @@ import { useTeam } from '../store/teamStore';
 import { PokemonEditor } from '../components/PokemonEditor';
 import { Toast } from '../components/Toast';
 import { SegmentedControl } from '../components/SegmentedControl';
-import { InfoTooltip } from '../components/InfoTooltip';
 import { Icon } from '../components/Icons';
 import { useLang } from '../lib/i18n';
 import { getSpecies, localizeName } from '../lib/championsData';
@@ -111,11 +110,6 @@ export function TeamBuilder({ data }) {
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2 truncate">
             {activeTeam.name || t('Constructor de Equipo')}
-            <InfoTooltip side="bottom" label={t('Más información')}>
-              {lang === 'en'
-                ? 'Build your active team: pick species, ability, item, nature, moves and EVs for each of the 6 slots. Drag to reorder, and import/export in Showdown or Poképaste format.'
-                : 'Monta tu equipo activo: elige especie, habilidad, objeto, naturaleza, movimientos y EVs de cada uno de los 6 slots. Arrastra para reordenar, e importa/exporta en formato Showdown o Poképaste.'}
-            </InfoTooltip>
           </h2>
           <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.10] text-slate-300">
             {validation.filledCount}/6
@@ -378,7 +372,7 @@ function computeTeamValidation(pokemon, t, lang) {
 
 function ShowdownImport({ data, activeSlot, teamPokemon, onImportSlot, onBeforeImport }) {
   const { setActiveTeamPokemon } = useTeam();
-  const { t, lang } = useLang();
+  const { t } = useLang();
   // null = cerrado · 'team' = importar equipo entero · 'slot' = importar 1 slot
   const [openMode, setOpenMode] = useState(null);
   const [text, setText] = useState('');
@@ -448,11 +442,6 @@ function ShowdownImport({ data, activeSlot, teamPokemon, onImportSlot, onBeforeI
       <div className="flex justify-between items-center gap-2 flex-wrap">
         <h3 className="font-semibold flex items-center gap-1.5">
           {t('Importar desde Showdown')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Paste a team (or a single Pokémon) in Showdown format, or a pokepast.es URL, to load it into the active team or active slot.'
-              : 'Pega un equipo (o un solo Pokémon) en formato Showdown, o una URL de pokepast.es, para cargarlo en el equipo o en el slot activo.'}
-          </InfoTooltip>
         </h3>
         <div className="flex items-center gap-2">
           <button
@@ -592,11 +581,6 @@ function ShowdownExport({ team, data }) {
       <div className="flex justify-between items-center gap-2 flex-wrap">
         <h3 className="font-semibold flex items-center gap-1.5">
           {t('Exportar a Showdown')}
-          <InfoTooltip label={t('Más información')}>
-            {lang === 'en'
-              ? 'Copy the team in Showdown format, or create a Poképaste (a shareable pokepast.es link). “Open list” omits EVs, IVs and items.'
-              : 'Copia el equipo en formato Showdown, o crea un Poképaste (enlace de pokepast.es para compartir). «Lista abierta» omite EVs, IVs y objetos.'}
-          </InfoTooltip>
         </h3>
         <div className="flex items-center gap-2 flex-wrap">
           <SegmentedControl

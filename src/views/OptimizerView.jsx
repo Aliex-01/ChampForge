@@ -445,14 +445,13 @@ function RollsStepper({ label, value, onChange }) {
 }
 
 // Barra unificada de condiciones de campo (Clima, Terreno y Efectos) para Velocidad, Defensa y Ataque.
-function FieldConditionsBar({ weather, onWeather, terrain, onTerrain, extras, weatherTip, t }) {
+function FieldConditionsBar({ weather, onWeather, terrain, onTerrain, extras, t }) {
   return (
     <div className="bg-poke-dark/50 border border-poke-accent/50 rounded-xl px-3.5 py-2.5 space-y-2">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="min-w-[5.25rem] text-[11px] font-semibold uppercase tracking-wide text-gray-400 flex items-center gap-1.5 shrink-0">
             {t('Clima')}
-            {weatherTip && <InfoTooltip label={t('Más información')} side="top">{weatherTip}</InfoTooltip>}
           </span>
           {WEATHER_CHIPS.map((w) => (
             <ToggleChip
@@ -581,11 +580,6 @@ export function OptimizerView({ data }) {
         <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-bold text-white flex items-center gap-2">
             {t('Optimizador de EVs')}
-            <InfoTooltip label={t('Más información')} side="bottom">
-              {lang === 'en'
-                ? 'Calculates the minimum EV investment (in Champions Stat Points) your team’s Pokémon need to reach a specific goal: outspeed a target, survive a given attack, or OHKO/2HKO an opponent. Pick a Pokémon and a tab, set the scenario, and it finds the exact spread.'
-                : 'Calcula la inversión mínima de EVs (en Stat Points de Champions) que necesitan los Pokémon de tu equipo para lograr un objetivo concreto: superar en velocidad, sobrevivir un ataque o hacer OHKO/2HKO a un rival. Elige un Pokémon y una pestaña, define el escenario y te da el reparto exacto.'}
-            </InfoTooltip>
           </h2>
         </div>
         <div className="panel p-6 text-gray-400 text-center">{t('Añade Pokémon a tu equipo para optimizar sus EVs.')}</div>
@@ -598,23 +592,13 @@ export function OptimizerView({ data }) {
       <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Optimizador de EVs')}
-          <InfoTooltip label={t('Más información')} side="bottom">
-            {lang === 'en'
-              ? 'Calculates the minimum EV investment (in Champions Stat Points) your team’s Pokémon need to reach a specific goal: outspeed a target, survive a given attack, or OHKO/2HKO an opponent. Pick a Pokémon and a tab, set the scenario, and it finds the exact spread.'
-              : 'Calcula la inversión mínima de EVs (en Stat Points de Champions) que necesitan los Pokémon de tu equipo para lograr un objetivo concreto: superar en velocidad, sobrevivir un ataque o hacer OHKO/2HKO a un rival. Elige un Pokémon y una pestaña, define el escenario y te da el reparto exacto.'}
-          </InfoTooltip>
         </h2>
       </div>
 
       {/* Elegir tu Pokémon */}
       <div className="panel p-4 mb-4">
-        <div className="text-xs text-gray-400 uppercase mb-2 flex items-center gap-1.5">
+        <div className="text-xs text-gray-400 uppercase mb-2">
           {t('Tu Pokémon')}
-          <InfoTooltip label={t('Más información')} side="bottom">
-            {lang === 'en'
-              ? 'The Pokémon from your active team whose EVs you want to optimize. Every calculation below uses its species, item, ability and nature.'
-              : 'El Pokémon de tu equipo activo cuyos EVs quieres optimizar. Todos los cálculos de abajo usan su especie, objeto, habilidad y naturaleza.'}
-          </InfoTooltip>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {teamEntries.map(({ p }, i) => {
@@ -935,11 +919,6 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
               <div className="text-[11px] font-bold uppercase tracking-wide text-sky-400 mb-1 flex items-center gap-1.5">
                 {t('Objetivo a superar')}
                 {target && <span className="font-mono font-normal text-gray-400">Base {target.baseStats.spe}</span>}
-                <InfoTooltip label={t('Más información')} side="bottom">
-                  {lang === 'en'
-                    ? 'Finds the minimum Speed Stat Points your Pokémon needs to outspeed this target by at least 1 point, factoring in preset, Tailwind, Choice Scarf and weather abilities.'
-                    : 'Calcula los Stat Points mínimos de Velocidad que tu Pokémon necesita para superar a este objetivo por al menos 1 punto, teniendo en cuenta el preset, Tailwind, Choice Scarf y habilidades de clima.'}
-                </InfoTooltip>
               </div>
               <SpeciesSearch data={data} value={target?.name ?? ''} onPick={(sp) => setTargetId(sp.id)} placeholder={t('Buscar Pokémon objetivo…')} />
             </div>
@@ -1341,13 +1320,8 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-wide text-sky-400 mb-1 flex items-center gap-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-sky-400 mb-1">
                 {t('Atacante rival')}
-                <InfoTooltip label={t('Más información')} side="bottom">
-                  {lang === 'en'
-                    ? 'The rival Pokémon and move you want to survive. Finds the minimum HP + Def/SpD Stat Points so the worst-case roll stays below 100%.'
-                    : 'El Pokémon rival y movimiento que quieres sobrevivir. Calcula el mínimo de Stat Points en HP + Def/SpD para que la tirada máxima no llegue al 100%.'}
-                </InfoTooltip>
               </div>
               <SpeciesSearch data={data} value={atk?.name ?? ''} onPick={(sp) => { setAtkId(sp.id); setMoveId(''); }} placeholder={t('Buscar atacante…')} />
             </div>
@@ -1774,13 +1748,8 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-wide text-sky-400 mb-1 flex items-center gap-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-sky-400 mb-1">
                 {t('Objetivo rival')}
-                <InfoTooltip label={t('Más información')} side="bottom">
-                  {lang === 'en'
-                    ? 'The Pokémon you want to knock out. Finds the minimum Atk/SpA Stat Points so the low damage roll guarantees an OHKO or 2HKO against its chosen bulk, nature, ability and item.'
-                    : 'El Pokémon al que quieres debilitar. Calcula los Stat Points mínimos de Atk/SpA para que la tirada mínima garantice OHKO o 2HKO contra su defensa, naturaleza, habilidad y objeto.'}
-                </InfoTooltip>
               </div>
               <SpeciesSearch data={data} value={target?.name ?? ''} onPick={(sp) => setTargetId(sp.id)} placeholder={t('Buscar objetivo…')} />
             </div>

@@ -515,11 +515,6 @@ export function TeamAnalysisView({ data }) {
         <div className="mb-4">
           <h2 className="text-2xl font-bold flex items-center gap-2">
             {t('Análisis del Equipo')}
-            <InfoTooltip label={t('Más información')} side="bottom">
-              {lang === 'en'
-                ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
-                : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
-            </InfoTooltip>
           </h2>
         </div>
         <div className="panel p-6 text-gray-400 text-center">{t('Añade Pokémon a tu equipo para ver el análisis.')}</div>
@@ -568,11 +563,6 @@ export function TeamAnalysisView({ data }) {
       <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Análisis del Equipo')}
-          <InfoTooltip label={t('Más información')} side="bottom">
-            {lang === 'en'
-              ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
-              : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
-          </InfoTooltip>
         </h2>
       </div>
 
@@ -605,11 +595,6 @@ export function TeamAnalysisView({ data }) {
         <div className="text-center md:text-left min-w-0">
           <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold flex items-center justify-center md:justify-start gap-1.5">
             {t('Arquetipo detectado')}
-            <InfoTooltip label={t('Más información')} side="bottom">
-              {lang === 'en'
-                ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
-                : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
-            </InfoTooltip>
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-1">
             <div className="text-2xl font-bold text-white leading-tight">{t(analysis.archetype.key)}</div>
@@ -706,13 +691,7 @@ export function TeamAnalysisView({ data }) {
 
         {/* Avisos y Sinergias unificados */}
         <div className="panel p-4 animate-fade-in-up space-y-3" style={{ animationDelay: '40ms' }}>
-          <h3 className="font-semibold text-poke-pink inline-flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4" />{t('Avisos y Sinergias')}
-            <InfoTooltip label={t('Más información')} side="bottom">
-              {lang === 'en'
-                ? 'Automatic checks that flag common gaps and highlight ability/move combinations that reinforce each other.'
-                : 'Comprobaciones automáticas que señalan huecos habituales y destacan combinaciones de habilidades y movimientos que se refuerzan.'}
-            </InfoTooltip>
-          </h3>
+          <h3 className="font-semibold text-poke-pink inline-flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4" />{t('Avisos y Sinergias')}</h3>
 
           {analysis.synergies.length > 0 && (
             <ul className="space-y-1.5 text-sm">
@@ -749,13 +728,7 @@ export function TeamAnalysisView({ data }) {
         {/* Roles (Tarjetas 3×2) */}
         <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '80ms' }}>
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <h3 className="font-semibold inline-flex items-center gap-1.5"><Icon name="grid" className="w-4 h-4 text-poke-pink" />{t('Roles')}
-              <InfoTooltip label={t('Más información')}>
-                {lang === 'en'
-                  ? 'Roles: labels for what each Pokémon does, grouped by color — Offense, Defense, Speed and Support. They are inferred from base stats, EV investment, item, ability and moves (e.g. Physical, Setup, Wall, Fake Out, Redirection, Pivot).'
-                  : 'Roles: etiquetas de lo que hace cada Pokémon, agrupadas por color — Ofensiva, Defensa, Velocidad y Apoyo. Se deducen de las estadísticas base, la inversión de EVs, el objeto, la habilidad y los movimientos (p. ej. Físico, Setup, Muro, Fake Out, Redirección, Pivote).'}
-              </InfoTooltip>
-            </h3>
+            <h3 className="font-semibold inline-flex items-center gap-1.5"><Icon name="grid" className="w-4 h-4 text-poke-pink" />{t('Roles')}</h3>
             <div className="flex flex-wrap gap-2.5">
               {(Object.keys(ROLE_KIND_LABEL)).map((k) => (
                 <span key={k} className="inline-flex items-center gap-1.5 text-[11px] text-gray-400">
@@ -812,13 +785,7 @@ export function TeamAnalysisView({ data }) {
         {/* ── Análisis de tipos y utilidad ── */}
         {/* Cobertura resumida (3 sub-tarjetas con severidad y contador) */}
         <div className="panel p-4 lg:col-span-2 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
-          <h3 className="font-semibold mb-3 inline-flex items-center gap-1.5"><Icon name="shield" className="w-4 h-4 text-poke-pink" />{t('Cobertura de Tipos')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Type coverage: shared weaknesses (attacking types that hit 2+ of your Pokémon super-effectively), types nobody on the team resists or is immune to, and offensive gaps (types no move of yours hits super-effectively). Hover a type to highlight who is weak to it.'
-                : 'Cobertura de tipos: debilidades compartidas (tipos de ataque que golpean supereficaz a 2+ de tus Pokémon), tipos que nadie del equipo resiste ni es inmune, y huecos ofensivos (tipos que ningún movimiento tuyo golpea supereficaz). Pasa el ratón por un tipo para resaltar a quién le hace débil.'}
-            </InfoTooltip>
-          </h3>
+          <h3 className="font-semibold mb-3 inline-flex items-center gap-1.5"><Icon name="shield" className="w-4 h-4 text-poke-pink" />{t('Cobertura de Tipos')}</h3>
           {(() => {
             const hasCritWeak = analysis.weakByType.some((w) => w.count >= 3);
             const weakTone = analysis.weakByType.length === 0 ? 'ok' : hasCritWeak ? 'bad' : 'warn';
@@ -940,13 +907,7 @@ export function TeamAnalysisView({ data }) {
             return (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <h3 className="font-semibold inline-flex items-center gap-1.5"><Icon name="sliders" className="w-4 h-4 text-poke-pink" />{t('Utilidad y Control')}
-                    <InfoTooltip label={t('Más información')}>
-                      {lang === 'en'
-                        ? 'Utility and control: physical/special balance, Protect count, and which Pokémon provide each key doubles tool — Fake Out, redirection, area protection, Intimidate, ally support, Tailwind, Trick Room, speed lowering, weather and terrain.'
-                        : 'Utilidad y control: balance físico/especial, conteo de Protección y qué Pokémon aportan cada herramienta clave en dobles — Fake Out, redirección, protección de área, Intimidación, apoyo a aliado, Tailwind, Trick Room, ralentizar, clima y terreno.'}
-                    </InfoTooltip>
-                  </h3>
+                  <h3 className="font-semibold inline-flex items-center gap-1.5"><Icon name="sliders" className="w-4 h-4 text-poke-pink" />{t('Utilidad y Control')}</h3>
                   <span className="text-xs text-gray-400 font-semibold tabular-nums">
                     <strong className="text-emerald-400">{coveredTools}</strong> / {tools.length} {t('herramientas cubiertas')}
                   </span>

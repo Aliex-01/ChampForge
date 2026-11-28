@@ -234,11 +234,6 @@ export function ReplaysView(_props) {
       <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Repeticiones')}
-          <InfoTooltip label={t('Más información')} side="bottom" className="h-5 w-5 text-xs">
-            {lang === 'en'
-              ? 'Import your Pokémon Showdown Champions replays (by URL or automatically from your username) and this page analyses them: win rate, most-used leads, matchups against each opponent, and Pokémon and move usage. Everything is computed locally from your saved replays.'
-              : 'Importa tus repeticiones de Champions de Pokémon Showdown (por URL o automáticamente desde tu usuario) y esta página las analiza: win rate, leads más usados, matchups contra cada rival, y uso de Pokémon y movimientos. Todo se calcula en local a partir de tus repeticiones guardadas.'}
-          </InfoTooltip>
         </h2>
       </div>
 
@@ -413,7 +408,7 @@ function MegaCell({ id, label }) {
 }
 
 // ── Resumen ──────────────────────────────────────────────────────────────────
-function Overview({ matches, lang, t }) {
+function Overview({ matches, t }) {
   const stats = useMemo(() => computeStats(matches), [matches]);
   const [selGameIdx, setSelGameIdx] = useState(0);
   const turnStats = useMemo(() => {
@@ -447,11 +442,6 @@ function Overview({ matches, lang, t }) {
           <h3 className="font-semibold mb-3 flex items-center gap-1.5">
             <Icon name="trendingUp" className="w-4 h-4 text-poke-pink" />
             {t('Resumen')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Win rate is the percentage of games won out of your total analysed replays. The ring and the green/red bar show that split; the numbers below are wins, total games and losses.'
-                : 'El win rate es el porcentaje de partidas ganadas sobre el total de repeticiones analizadas. El aro y la barra verde/roja muestran ese reparto; los números de abajo son victorias, partidas totales y derrotas.'}
-            </InfoTooltip>
           </h3>
           <div className="flex items-center gap-4">
             <WinRing winrate={stats.winrate} />
@@ -472,11 +462,6 @@ function Overview({ matches, lang, t }) {
           <h3 className="font-semibold mb-3 flex items-center gap-1.5">
             <Icon name="clock" className="w-4 h-4 text-poke-pink" />
             {t('Turnos medios')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Average number of turns per game, split between wins and losses. Helps you spot whether your team closes games fast or struggles in longer matches.'
-                : 'Número medio de turnos por partida, separado entre victorias y derrotas. Ayuda a ver si tu equipo cierra rápido o sufre cuando las partidas se alargan.'}
-            </InfoTooltip>
           </h3>
           <div className="grid grid-cols-3 gap-2.5 text-center flex-1">
             <div className="bg-poke-dark/55 rounded-xl py-3 px-2 border border-emerald-500/20 flex flex-col items-center justify-center">
@@ -580,35 +565,16 @@ function Overview({ matches, lang, t }) {
           title={<><Icon name="users" className="w-4 h-4 text-poke-pink" />{t('Rivales más enfrentados')}</>}
           mons={stats.topOpponents.slice(0, 8)}
           total={stats.total}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The Pokémon that appeared most often on your opponents’ teams, with how many games they showed up in. A quick read of what the meta is bringing against you.'
-                : 'Los Pokémon que más aparecen en los equipos rivales, con el número de partidas en que salieron. Una lectura rápida de lo que el meta trae contra ti.'}
-            </InfoTooltip>
-          }
         />
         <MonGrid
           title={<><Icon name="box" className="w-4 h-4 text-poke-pink" />{t('Tu bring-rate')}</>}
           mons={stats.bring.slice(0, 8)}
           total={stats.total}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Bring-rate: how often you actually brought each of your Pokémon to Team Preview, and in what share of games. Shows which members you rely on most.'
-                : 'Bring-rate: con qué frecuencia llevaste cada uno de tus Pokémon a la vista previa, y en qué porcentaje de partidas. Muestra en qué miembros te apoyas más.'}
-            </InfoTooltip>
-          }
         />
         <div className="panel p-4 animate-fade-in-up" style={{ animationDelay: '60ms' }}>
           <h3 className="font-semibold mb-3 flex items-center gap-1.5">
             <Icon name="layers" className="w-4 h-4 text-poke-pink" />
             {t('Por equipo')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Win rate broken down by each of your saved teams, so you can compare how they perform. Only teams matched to a replay appear here.'
-                : 'Win rate desglosado por cada uno de tus equipos guardados, para comparar cómo rinden. Solo aparecen los equipos asociados a alguna repetición.'}
-            </InfoTooltip>
           </h3>
           <div className="space-y-2">
             {stats.byTeam.filter((ts) => ts.key !== '__none__').map((ts) => {
@@ -626,11 +592,6 @@ function Overview({ matches, lang, t }) {
           <h3 className="font-semibold mb-3 flex items-center gap-1.5">
             <Icon name="target" className="w-4 h-4 text-poke-pink" />
             {t('Leads más usados')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Leads are the two Pokémon you send out first each game. This lists your most frequent lead pairs with their win rate (wins/games), so you can see which openings actually work.'
-                : 'Los leads son los dos Pokémon que sacas al principio de cada partida. Aquí se listan tus parejas de lead más frecuentes con su win rate (victorias/partidas), para ver qué aperturas te funcionan de verdad.'}
-            </InfoTooltip>
           </h3>
           {stats.leads.length === 0 ? <p className="text-sm text-gray-500">—</p> : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -723,11 +684,6 @@ function GameByGame({ matches, query: q, onQuery: setQ, onDelete, onNote, lang, 
     <>
       <h3 className="font-semibold mb-3 flex items-center gap-1.5">
         {t('Partida a partida')}
-        <InfoTooltip label={t('Más información')} side="bottom">
-          {lang === 'en'
-            ? 'Every analysed game, newest first: result, opponent, the full enemy team, what each side actually brought (leads ringed), Megas, turn count and your notes. Filter by result, opposing Pokémon or note.'
-            : 'Todas las partidas analizadas, de más nueva a más antigua: resultado, rival, el equipo enemigo completo, lo que llevó cada lado (leads resaltados), Megas, número de turnos y tus notas. Filtra por resultado, Pokémon rival o nota.'}
-        </InfoTooltip>
       </h3>
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <input
@@ -810,7 +766,7 @@ function GameByGame({ matches, query: q, onQuery: setQ, onDelete, onNote, lang, 
 }
 
 // ── Sets (Bo3/Bo5) ───────────────────────────────────────────────────────────
-function MatchByMatch({ sets, lang, t }) {
+function MatchByMatch({ sets, t }) {
   const wins = sets.filter((s) => s.result === 'win').length;
   const losses = sets.filter((s) => s.result === 'loss').length;
   const wr = pct(wins, wins + losses);
@@ -818,11 +774,6 @@ function MatchByMatch({ sets, lang, t }) {
     <>
       <h3 className="font-semibold mb-3 flex items-center gap-1.5">
         {t('Sets')}
-        <InfoTooltip label={t('Más información')} side="bottom">
-          {lang === 'en'
-            ? 'Games grouped into Best-of-3/Best-of-5 sets against the same opponent. Shows the set score, each individual game with the picks used, and your set win rate — the format that actually decides tournaments.'
-            : 'Partidas agrupadas en sets al mejor de 3/5 contra el mismo rival. Muestra el marcador del set, cada partida individual con los picks usados y tu win rate por sets, el formato que de verdad decide los torneos.'}
-        </InfoTooltip>
       </h3>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <StatCard value={sets.length} label={t('Sets totales')} delay={0} />
@@ -975,7 +926,7 @@ function SortArrow({ active, dir }) {
 }
 
 // ── Uso de Pokémon ───────────────────────────────────────────────────────────
-function UsageStats({ rows, leads, total, lang, t }) {
+function UsageStats({ rows, leads, total, t }) {
   const [sort, setSort] = useState({ key: 'brought', dir: 'desc' });
   const toggleSort = (key) => setSort((prev) => (
     prev.key === key
@@ -1017,11 +968,6 @@ function UsageStats({ rows, leads, total, lang, t }) {
           <h3 className="font-semibold flex items-center gap-1.5">
             <Icon name="barChart" className="w-4 h-4 text-poke-pink" />
             {t('Rendimiento de tu equipo')}
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Per-Pokémon breakdown: how often you brought it (Usage) and its win rate, plus lead usage/win rate and Mega usage/win rate. Percentages are computed only over games where that stat applies.'
-                : 'Desglose por Pokémon: con qué frecuencia lo llevaste (Uso) y su win rate, además del uso/win rate como lead y como Mega. Los porcentajes se calculan solo sobre las partidas donde aplica cada dato.'}
-            </InfoTooltip>
           </h3>
           <span className="text-xs text-gray-500">{total} {t('partidas')}</span>
         </div>
@@ -1127,26 +1073,12 @@ function UsageStats({ rows, leads, total, lang, t }) {
           leads={common}
           totalGames={total}
           t={t}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Your most frequently used lead pairs (the two Pokémon sent out first), ranked by how many games you opened with them, with their win-loss record.'
-                : 'Tus parejas de lead más usadas (los dos Pokémon que sacas primero), ordenadas por en cuántas partidas abriste con ellas, con su registro de victorias-derrotas.'}
-            </InfoTooltip>
-          }
         />
         <LeadTable
           title={<><Icon name="star" className="w-4 h-4 text-poke-pink" />{t('Mejores leads (Win %)')}</>}
           leads={best}
           totalGames={total}
           t={t}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Your lead pairs ranked by win rate instead of frequency, so you can spot which openings win the most (not just which you use most).'
-                : 'Tus parejas de lead ordenadas por win rate en vez de por frecuencia, para ver qué aperturas ganan más (no solo las que más usas).'}
-            </InfoTooltip>
-          }
         />
       </div>
     </>
@@ -1221,7 +1153,7 @@ function LeadTable({ title, leads, totalGames, t, info }) {
 }
 
 // ── Matchups ─────────────────────────────────────────────────────────────────
-function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
+function MatchupStats({ rows, total, onPickOpponent, t }) {
   const enough = rows.filter((r) => r.games >= 3);
   const best = [...enough].sort((a, b) => (b.wins / b.games) - (a.wins / a.games) || b.games - a.games).slice(0, 5);
   const worst = [...enough].sort((a, b) => (a.wins / a.games) - (b.wins / b.games) || b.games - a.games).slice(0, 5);
@@ -1230,13 +1162,8 @@ function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
 
   return (
     <>
-      <p className="text-xs text-gray-500 mb-3 inline-flex items-center gap-1.5">
+      <p className="text-xs text-gray-500 mb-3">
         {t('Mejores/peores requieren al menos 3 enfrentamientos.')}
-        <InfoTooltip label={t('Más información')} side="bottom">
-          {lang === 'en'
-            ? 'A matchup is how you fare against each opposing Pokémon: your win rate in games where that Pokémon appeared on the enemy team. Click any row to jump to those games.'
-            : 'Un matchup es cómo te va contra cada Pokémon rival: tu win rate en las partidas donde ese Pokémon estuvo en el equipo enemigo. Haz clic en cualquier fila para ver esas partidas.'}
-        </InfoTooltip>
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         <MatchupTable
@@ -1245,13 +1172,6 @@ function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
           totalGames={total}
           onPick={onPickOpponent}
           t={t}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Opposing Pokémon you win against most often (highest win rate), among those faced in at least 3 games.'
-                : 'Pokémon rivales contra los que más ganas (mayor win rate), entre los enfrentados en al menos 3 partidas.'}
-            </InfoTooltip>
-          }
         />
         <MatchupTable
           title={<><Icon name="trendingDown" className="w-4 h-4 text-red-400" />{t('Peores matchups')}</>}
@@ -1259,13 +1179,6 @@ function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
           totalGames={total}
           onPick={onPickOpponent}
           t={t}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'Opposing Pokémon that give you the most trouble (lowest win rate), among those faced in at least 3 games.'
-                : 'Pokémon rivales que más te cuestan (menor win rate), entre los enfrentados en al menos 3 partidas.'}
-            </InfoTooltip>
-          }
         />
         <MatchupTable
           title={<><Icon name="users" className="w-4 h-4 text-poke-pink" />{t('Más enfrentados')}</>}
@@ -1273,13 +1186,6 @@ function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
           totalGames={total}
           onPick={onPickOpponent}
           t={t}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The opposing Pokémon you have run into the most, regardless of result — a picture of what you face day to day.'
-                : 'Los Pokémon rivales con los que más te has cruzado, sin importar el resultado: una foto de lo que te encuentras a diario.'}
-            </InfoTooltip>
-          }
         />
         <MatchupTable
           title={<><Icon name="user" className="w-4 h-4 text-gray-400" />{t('Menos enfrentados')}</>}
@@ -1287,13 +1193,6 @@ function MatchupStats({ rows, total, onPickOpponent, lang, t }) {
           totalGames={total}
           onPick={onPickOpponent}
           t={t}
-          info={
-            <InfoTooltip label={t('Más información')}>
-              {lang === 'en'
-                ? 'The opposing Pokémon you have faced the fewest times — rare matchups where your sample is still small.'
-                : 'Los Pokémon rivales que menos veces has enfrentado: matchups raros donde tu muestra aún es pequeña.'}
-            </InfoTooltip>
-          }
         />
       </div>
     </>
@@ -1378,11 +1277,6 @@ function MoveUsage({ rows, lang, t }) {
     <>
       <h3 className="font-semibold mb-3 flex items-center gap-1.5">
         {t('Uso de movimientos')}
-        <InfoTooltip label={t('Más información')} side="bottom">
-          {lang === 'en'
-            ? 'For each of your Pokémon, the share of games in which it used each move (a pie per Pokémon). Reveals your real move choices across replays — useful for spotting predictable or unused options.'
-            : 'Para cada uno de tus Pokémon, el porcentaje de partidas en que usó cada movimiento (un gráfico por Pokémon). Revela tus elecciones reales de movimientos en las repeticiones, útil para detectar opciones predecibles o que no usas.'}
-        </InfoTooltip>
       </h3>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {rows.map((mon, i) => {
