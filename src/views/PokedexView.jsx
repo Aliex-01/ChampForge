@@ -368,33 +368,6 @@ export function PokedexView({ data }) {
             {results.length} Pokémon
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {[
-            { id: 'num', label: '# Dex', defAsc: true },
-            { id: 'usage', label: t('Uso'), defAsc: false },
-            { id: 'bst', label: 'BST', defAsc: false },
-            { id: 'spe', label: 'Spe', defAsc: false },
-          ].map((opt) => {
-            const active = sort === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => {
-                  if (sort === opt.id) setAsc((a) => !a);
-                  else { setSort(opt.id); setAsc(opt.defAsc); }
-                }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
-                  active
-                    ? 'border-poke-pink/50 bg-poke-pink/15 text-poke-pink'
-                    : 'border-white/[0.08] bg-white/[0.03] text-slate-300 hover:text-white hover:border-white/[0.18]'
-                }`}
-              >
-                {opt.label}{active ? (asc ? ' ↑' : ' ↓') : ''}
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[320px_1fr] items-start">

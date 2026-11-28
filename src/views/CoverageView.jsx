@@ -178,73 +178,6 @@ export function CoverageView({ data }) {
         <div className="panel p-6 text-gray-400 text-center">{t('Añade Pokémon a tu equipo para ver la cobertura.')}</div>
       ) : (
         <>
-          {/* 3 Tarjetas de resumen (KPIs de Cobertura) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-            <div className="rounded-xl p-3.5 border border-red-500/35 bg-red-950/20">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-red-300">{t('Debilidades críticas (3+)')}</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {analysis.weakTypes.length === 0 ? (
-                  <span className="text-xs font-semibold text-emerald-400">{t('Ninguna')}</span>
-                ) : (
-                  analysis.weakTypes.map(({ type, count }) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
-                      className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold cursor-pointer hover:brightness-110`}
-                    >
-                      {type} ×{count}
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-xl p-3.5 border border-amber-500/35 bg-amber-950/20">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300">{t('Sin resistencia (0 res/inm)')}</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {analysis.noResistTypes.length === 0 ? (
-                  <span className="text-xs font-semibold text-emerald-400">{t('Todos resistidos')}</span>
-                ) : (
-                  analysis.noResistTypes.map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
-                      className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold cursor-pointer hover:brightness-110`}
-                    >
-                      {type}
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className={`rounded-xl p-3.5 border ${analysis.offGaps.length === 0 ? 'border-emerald-500/35 bg-emerald-950/20' : 'border-amber-500/35 bg-amber-950/15'}`}>
-              <div className={`text-[11px] uppercase tracking-wider font-bold ${analysis.offGaps.length === 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
-                {t('Cobertura ofensiva')}
-              </div>
-              <div className="mt-1.5 font-mono text-sm font-bold text-white">
-                <span className={analysis.offGaps.length === 0 ? 'text-emerald-400' : 'text-amber-300'}>{18 - analysis.offGaps.length} / 18</span>{' '}
-                <span className="font-sans text-xs font-normal text-slate-400">{t('tipos cubiertos')}</span>
-              </div>
-              {analysis.offGaps.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {analysis.offGaps.map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => { setMode('off'); setActiveType((cur) => (cur === type ? null : type)); }}
-                      className={`type-${type.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-semibold opacity-90 cursor-pointer`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
           <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-xs text-slate-400">
             <div className="flex flex-wrap items-center gap-3">
               {legend.map(({ v, t: label }) => (
@@ -309,6 +242,73 @@ export function CoverageView({ data }) {
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* 3 Tarjetas de resumen (KPIs de Cobertura) debajo de la tabla */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+            <div className="rounded-xl p-3.5 border border-red-500/35 bg-red-950/20">
+              <div className="text-[11px] uppercase tracking-wider font-bold text-red-300">{t('Debilidades críticas (3+)')}</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {analysis.weakTypes.length === 0 ? (
+                  <span className="text-xs font-semibold text-emerald-400">{t('Ninguna')}</span>
+                ) : (
+                  analysis.weakTypes.map(({ type, count }) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
+                      className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold cursor-pointer hover:brightness-110`}
+                    >
+                      {type} ×{count}
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-xl p-3.5 border border-amber-500/35 bg-amber-950/20">
+              <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300">{t('Sin resistencia (0 res/inm)')}</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {analysis.noResistTypes.length === 0 ? (
+                  <span className="text-xs font-semibold text-emerald-400">{t('Todos resistidos')}</span>
+                ) : (
+                  analysis.noResistTypes.map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => setActiveType((cur) => (cur === type ? null : type))}
+                      className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-semibold cursor-pointer hover:brightness-110`}
+                    >
+                      {type}
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className={`rounded-xl p-3.5 border ${analysis.offGaps.length === 0 ? 'border-emerald-500/35 bg-emerald-950/20' : 'border-amber-500/35 bg-amber-950/15'}`}>
+              <div className={`text-[11px] uppercase tracking-wider font-bold ${analysis.offGaps.length === 0 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                {t('Cobertura ofensiva')}
+              </div>
+              <div className="mt-1.5 font-mono text-sm font-bold text-white">
+                <span className={analysis.offGaps.length === 0 ? 'text-emerald-400' : 'text-amber-300'}>{18 - analysis.offGaps.length} / 18</span>{' '}
+                <span className="font-sans text-xs font-normal text-slate-400">{t('tipos cubiertos')}</span>
+              </div>
+              {analysis.offGaps.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {analysis.offGaps.map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => { setMode('off'); setActiveType((cur) => (cur === type ? null : type)); }}
+                      className={`type-${type.toLowerCase()} px-1.5 py-0.5 rounded text-[10px] font-semibold opacity-90 cursor-pointer`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}

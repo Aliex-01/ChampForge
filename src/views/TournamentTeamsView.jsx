@@ -255,7 +255,7 @@ export function TournamentTeamsView({ data }) {
           }`}
         >
           <StarIcon filled={onlyFavs} className="w-4 h-4" />
-          <span>{t('Favoritos')}{favs.length > 0 ? ` (${favs.length})` : ''}</span>
+          <span>{t('Favoritos')}</span>
         </button>
         <span className="text-xs text-gray-500">{filtered.length} {t('equipos')}</span>
       </div>
