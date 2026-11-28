@@ -204,8 +204,8 @@ export function TournamentTeamsView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="mb-4">
-        <h2 className="flex items-center gap-1.5 text-2xl font-bold">
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
           {t('Equipos de torneo')}
           <InfoTooltip side="bottom" label={t('Más información')}>
             {lang === 'en'

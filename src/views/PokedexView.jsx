@@ -354,16 +354,16 @@ export function PokedexView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="rounded-2xl border border-poke-pink/25 bg-gradient-to-br from-poke-pink/[0.08] via-poke-panel/95 to-sky-500/[0.06] p-4 mb-5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="flex items-center gap-1.5 text-2xl font-extrabold tracking-tight text-white">
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
             {t('Pokédex del formato')}
             <InfoTooltip side="bottom" label={t('Más información')}>
               {lang === 'en'
                 ? 'Browse every Pokémon legal in the format. Filter by name, type, ability, moves and minimum base stats, then click a card to see its full details (stats, abilities and mega evolutions).'
                 : 'Explora todos los Pokémon legales del formato. Filtra por nombre, tipo, habilidad, movimientos y estadísticas base mínimas, y haz clic en una card para ver su detalle completo (stats, habilidades y megaevoluciones).'}
             </InfoTooltip>
-          </h1>
+          </h2>
           <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/35 text-poke-pink">
             {results.length} Pokémon
           </span>

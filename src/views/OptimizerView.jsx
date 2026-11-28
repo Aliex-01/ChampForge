@@ -578,8 +578,8 @@ export function OptimizerView({ data }) {
   if (teamEntries.length === 0) {
     return (
       <div className="page-enter">
-        <div className="mb-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+        <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
             {t('Optimizador de EVs')}
             <InfoTooltip label={t('Más información')} side="bottom">
               {lang === 'en'
@@ -595,8 +595,8 @@ export function OptimizerView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="mb-4">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Optimizador de EVs')}
           <InfoTooltip label={t('Más información')} side="bottom">
             {lang === 'en'

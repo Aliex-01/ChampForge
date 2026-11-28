@@ -153,8 +153,8 @@ export function BuildsView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="mb-4">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Builds Meta')}
           <InfoTooltip side="bottom" label={t('Más información')}>
             {lang === 'en'
@@ -163,11 +163,11 @@ export function BuildsView({ data }) {
           </InfoTooltip>
         </h2>
         {builds && !builds.format.includes('regmc') ? (
-          <p className="text-xs text-amber-400 mt-1">{t('Reg M-C aún no publicada en Smogon: mostrando Reg M-A.')}</p>
+          <span className="text-xs text-amber-400">{t('Reg M-C aún no publicada en Smogon: mostrando Reg M-A.')}</span>
         ) : builds ? (
-          <p className="text-xs text-gray-400 mt-1">
+          <span className="text-xs font-mono text-gray-400">
             Smogon · Reg M-C · {builds.month} · {builds.rating}+
-          </p>
+          </span>
         ) : null}
       </div>
 
@@ -248,7 +248,7 @@ export function BuildsView({ data }) {
               )}
 
               {/* Hero Card con sprite, tipo, ranking y stats finales al Nv. 50 en vivo */}
-              <div className="rounded-2xl border border-poke-pink/30 bg-gradient-to-br from-poke-pink/[0.10] via-poke-panel/95 to-sky-500/[0.06] p-4 sm:p-5 flex flex-wrap items-center gap-5">
+              <div className="rounded-xl border border-poke-accent/60 bg-poke-dark/60 p-4 sm:p-5 flex flex-wrap items-center gap-5">
                 <div className="relative shrink-0 flex items-center justify-center">
                   {slotSpecies?.types?.[0] && (
                     <div className={`absolute inset-1 rounded-full blur-xl pointer-events-none type-glow-${slotSpecies.types[0].toLowerCase()}`} />
@@ -329,7 +329,7 @@ export function BuildsView({ data }) {
                               </div>
                               <div className="flex items-center gap-2 shrink-0">
                                 <div className="w-16 h-1.5 bg-white/[0.07] rounded-full overflow-hidden hidden sm:block">
-                                  <div className="h-full bg-gradient-to-r from-poke-pink to-rose-400 rounded-full grow-x" style={{ width: `${Math.min(100, s.pct)}%` }} />
+                                  <div className="h-full bg-poke-pink rounded-full grow-x" style={{ width: `${Math.min(100, s.pct)}%` }} />
                                 </div>
                                 <span className="text-poke-pink w-11 text-right font-mono text-xs font-bold">{s.pct}%</span>
                               </div>
@@ -446,7 +446,7 @@ function PickSection({
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <div className="w-20 h-1.5 bg-white/[0.07] rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-poke-pink to-rose-400 rounded-full grow-x" style={{ width: `${Math.min(100, item.pct)}%` }} />
+                  <div className="h-full bg-poke-pink rounded-full grow-x" style={{ width: `${Math.min(100, item.pct)}%` }} />
                 </div>
                 <span className="text-poke-pink w-11 text-right font-mono text-xs font-semibold">{item.pct}%</span>
               </div>

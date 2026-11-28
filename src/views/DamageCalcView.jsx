@@ -369,8 +369,8 @@ export function DamageCalcView({ data }) {
 
   return (
     <div className="page-enter">
-      <div className="mb-4 flex items-center justify-between gap-2 flex-wrap">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
+      <div className="panel p-4 mb-4 flex items-center justify-between gap-3 flex-wrap">
+        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Calculadora de Daño')}
           <InfoTooltip side="bottom" label={t('Más información')}>
             {lang === 'en'
@@ -414,7 +414,7 @@ export function DamageCalcView({ data }) {
             : 'border-amber-500/40 bg-amber-950/35 text-amber-300';
         const speTxt = ySpe > rSpe ? `${t('Más rápido')} (${ySpe} vs ${rSpe})` : ySpe < rSpe ? `${t('Más lento')} (${ySpe} vs ${rSpe})` : `Speed tie (${ySpe})`;
         return (
-          <div className="rounded-2xl border border-poke-accent/60 bg-gradient-to-r from-poke-pink/[0.10] via-poke-panel/95 to-sky-500/[0.10] p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center shadow-lg">
+          <div className="panel p-3.5 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center">
             {/* Tu lado */}
             <div className="flex items-center gap-3 min-w-0">
               <div className="relative shrink-0 flex items-center justify-center">

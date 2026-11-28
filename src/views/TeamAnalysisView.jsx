@@ -570,8 +570,20 @@ export function TeamAnalysisView({ data }) {
 
   return (
     <div className="page-enter">
+      {/* Cabecera uniforme de página */}
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+          {t('Análisis del Equipo')}
+          <InfoTooltip label={t('Más información')} side="bottom">
+            {lang === 'en'
+              ? 'Team archetype: the game plan we infer from your team (Trick Room, Tailwind, Weather/Terrain, Hyper Offense or Balanced), scored from your speed-control moves, average Speed and abilities. A secondary "support" plan is shown when another strategy also has weight.'
+              : 'Arquetipo del equipo: el plan de juego que deducimos de tu equipo (Trick Room, Tailwind, Clima/Terreno, Hiperofensivo o Equilibrado), puntuado según tus movimientos de control de velocidad, la velocidad media y las habilidades. Se muestra un plan «apoyo» secundario cuando otra estrategia también tiene peso.'}
+          </InfoTooltip>
+        </h2>
+      </div>
+
       {/* Hero Banner: Anillo de puntuación + Arquetipo + Tira de sprites del equipo */}
-      <div className="rounded-2xl border border-poke-pink/30 bg-gradient-to-br from-poke-pink/[0.11] via-poke-panel/95 to-sky-500/[0.08] p-4 sm:p-5 mb-4 shadow-lg grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-5 items-center">
+      <div className="panel p-4 sm:p-5 mb-4 grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-5 items-center">
         <div className="relative w-[92px] h-[92px] mx-auto md:mx-0 shrink-0">
           <svg viewBox="0 0 92 92" className="w-[92px] h-[92px] -rotate-90">
             <circle cx="46" cy="46" r={ringR} fill="none" stroke="rgba(148,163,184,0.16)" strokeWidth="8" />
@@ -606,7 +618,7 @@ export function TeamAnalysisView({ data }) {
             </InfoTooltip>
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mt-1">
-            <h2 className="text-2xl font-extrabold text-white leading-tight">{t(analysis.archetype.key)}</h2>
+            <div className="text-2xl font-bold text-white leading-tight">{t(analysis.archetype.key)}</div>
             {analysis.archetypeSecondary && (
               <span
                 key={analysis.archetypeSecondary.key}

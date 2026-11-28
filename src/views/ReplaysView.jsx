@@ -231,8 +231,8 @@ export function ReplaysView(_props) {
 
   return (
     <div className="page-enter">
-      <div className="mb-4">
-        <h2 className="text-2xl font-bold flex items-center gap-2">
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Repeticiones')}
           <InfoTooltip label={t('Más información')} side="bottom" className="h-5 w-5 text-xs">
             {lang === 'en'
@@ -423,7 +423,7 @@ function Overview({ matches, lang, t }) {
   }, [matches]);
   return (
     <div className="grid gap-4 md:grid-cols-2 items-stretch">
-      <div className="panel p-4 animate-fade-in-up bg-gradient-to-br from-poke-pink/[0.08] via-poke-panel/95 to-emerald-500/[0.05]">
+      <div className="panel p-4 animate-fade-in-up">
           <h3 className="font-semibold mb-3 flex items-center gap-1.5">
             <Icon name="trendingUp" className="w-4 h-4 text-poke-pink" />
             {t('Resumen')}
