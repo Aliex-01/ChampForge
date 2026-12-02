@@ -61,9 +61,24 @@ const allowedNums = new Set(
     .filter((n) => !Number.isNaN(n))
 );
 
-// Especies y objetos introducidos en Reg M-D que @pkmn/mods v0.11.0 todavía marca
-// como Past/Future hasta su próximo release. Cuando @pkmn/mods se actualice, esto
-// seguirá funcionando sin duplicar nada.
+// Especies, objetos y parches de balance introducidos en Reg M-D que @pkmn/mods
+// v0.11.0 todavía no trae marcados como legales/actualizados. Se detecta
+// automáticamente si @pkmn/mods ya publicó Reg M-D para ceder siempre paso a
+// los datos oficiales del paquete en cuanto se actualice.
+const dexHasRegMD =
+  !dex.species.get('heatran').isNonstandard &&
+  !dex.species.get('heatranmega').isNonstandard;
+const dexHasRegMDItems =
+  !dex.items.get('heatranite').isNonstandard &&
+  !dex.items.get('choiceband').isNonstandard;
+const dexHasRegMDMoves =
+  dex.moves.get('rockslide').accuracy === 95 &&
+  dex.moves.get('screech').accuracy === 100;
+
+if (!dexHasRegMD || !dexHasRegMDItems || !dexHasRegMDMoves) {
+  console.log('Reg M-D: aplicando fallbacks temporales hasta que @pkmn/mods publique el parche.');
+}
+
 const REG_MD_NUMS = new Set([
   326, 330, 335, 336, 352, 377, 378, 379, 380, 381,
   474, 485, 486, 615, 638, 639, 640, 658, 894, 895, 945, 973, 977, 978,
@@ -123,7 +138,7 @@ const seen = new Set();
 
 for (const s of dex.species.all()) {
   if (s.forme === 'Totem' || s.forme === 'Starter' || s.forme === 'Gmax' || s.forme === 'Ash') continue;
-  if (s.isNonstandard && !REG_MD_NUMS.has(s.num)) continue;
+  if (s.isNonstandard && (dexHasRegMD || !REG_MD_NUMS.has(s.num))) continue;
   if (cosmeticIds.has(s.id)) continue;
   if (!allowedNums.has(s.num)) continue;
 
@@ -136,7 +151,7 @@ for (const s of dex.species.all()) {
   seen.add(s.id);
 
   const types = [...s.types];
-  const abilities = REG_MD_ABILITY_OVERRIDES[s.id] ?? Object.values(s.abilities || {}).filter(Boolean);
+  const abilities = (!dexHasRegMD && REG_MD_ABILITY_OVERRIDES[s.id]) || Object.values(s.abilities || {}).filter(Boolean);
   const baseStats = { ...s.baseStats };
   const isMega = !!(s.forme && (['Mega', 'Mega-X', 'Mega-Y', 'Mega-Z'].includes(s.forme) || /Mega/i.test(s.forme)));
   let baseSpeciesId;
@@ -202,7 +217,7 @@ for (const move of dex.moves.all()) {
       accuracy: move.accuracy === true ? null : move.accuracy,
       pp: move.pp,
       desc: move.shortDesc || move.desc || '',
-      ...REG_MD_MOVE_PATCHES[move.id],
+      ...(!dexHasRegMDMoves ? REG_MD_MOVE_PATCHES[move.id] : null),
     };
   }
 }
@@ -220,13 +235,15 @@ for (const sp of speciesList) {
   }
 }
 
-// Nuevos movimientos por especie del parche Reg M-D (se propagan a sus Megas abajo).
-for (const [moveId, speciesIds] of Object.entries(REG_MD_LEARNSET_ADDS)) {
-  for (const spId of speciesIds) {
-    if (!learnsets[spId]) continue;
-    if (!learnsets[spId].includes(moveId)) {
-      learnsets[spId] = [...learnsets[spId], moveId].sort();
-      allMoves.add(moveId);
+// Nuevos movimientos por especie del parche Reg M-D (solo si @pkmn/mods aún no los trae).
+if (!dexHasRegMD) {
+  for (const [moveId, speciesIds] of Object.entries(REG_MD_LEARNSET_ADDS)) {
+    for (const spId of speciesIds) {
+      if (!learnsets[spId]) continue;
+      if (!learnsets[spId].includes(moveId)) {
+        learnsets[spId] = [...learnsets[spId], moveId].sort();
+        allMoves.add(moveId);
+      }
     }
   }
 }
@@ -235,7 +252,7 @@ for (const sp of speciesList) {
   if (sp.isMega && sp.baseSpeciesId) {
     if (!learnsets[sp.id] || learnsets[sp.id].length === 0) {
       learnsets[sp.id] = [...(learnsets[sp.baseSpeciesId] ?? [])];
-    } else if (learnsets[sp.baseSpeciesId]) {
+    } else if (!dexHasRegMD && learnsets[sp.baseSpeciesId]) {
       // Asegura que las Megas también hereden los movimientos añadidos en Reg M-D.
       const merged = new Set([...learnsets[sp.id], ...learnsets[sp.baseSpeciesId]]);
       learnsets[sp.id] = [...merged].sort();
@@ -251,12 +268,12 @@ for (const ab of dex.abilities.all()) {
   }
 }
 for (const [k, v] of Object.entries(REG_MD_ABILITY_DESC)) {
-  abilityDesc[k] = v.en;
+  if (!dexHasRegMD || !abilityDesc[k]) abilityDesc[k] = v.en;
 }
 
 const itemDesc = {};
 for (const item of dex.items.all()) {
-  if (!item.isNonstandard || REG_MD_ITEMS.has(item.id)) {
+  if (!item.isNonstandard || (!dexHasRegMDItems && REG_MD_ITEMS.has(item.id))) {
     items.add(item.name);
     const d = item.shortDesc || item.desc || '';
     if (d) itemDesc[item.name.toLowerCase().replace(/[^a-z0-9]/g, '')] = d;
@@ -471,7 +488,7 @@ for (const [id, md] of Object.entries(moveData)) {
 console.log(`Descripciones ES: ${Object.keys(esNames.moveDesc).length}`);
 
 for (const [k, v] of Object.entries(REG_MD_ABILITY_DESC)) {
-  esNames.abilityDesc[k] = v.es;
+  if (!dexHasRegMD || !esNames.abilityDesc[k]) esNames.abilityDesc[k] = v.es;
 }
 
 const output = {
