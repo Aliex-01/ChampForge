@@ -157,11 +157,11 @@ export function BuildsView({ data }) {
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           {t('Builds Meta')}
         </h2>
-        {builds && !builds.format.includes('regmc') ? (
-          <span className="text-xs text-amber-400">{t('Reg M-C aún no publicada en Smogon: mostrando Reg M-A.')}</span>
+        {builds && !builds.format.includes('regmd') ? (
+          <span className="text-xs text-amber-400">{t('Reg M-D aún no publicada en Smogon: mostrando la regulación anterior.')}</span>
         ) : builds ? (
           <span className="text-xs font-mono text-gray-400">
-            Smogon · Reg M-C · {builds.month} · {builds.rating}+
+            Smogon · Reg M-D · {builds.month} · {builds.rating}+
           </span>
         ) : null}
       </div>

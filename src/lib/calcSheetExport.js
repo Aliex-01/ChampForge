@@ -26,7 +26,7 @@ function moveLabel(moveId, data, lang) {
 
 /** Genera un resumen en texto plano / Markdown de todos los cálculos guardados. */
 export function formatCalcSheetText({ teamName, calcs, data, lang = 'es' }) {
-  const header = `=== ${teamName || 'Equipo'} — ${lang === 'en' ? 'Saved Calcs' : 'Cálculos guardados'} (VGC Reg M-C) ===`;
+  const header = `=== ${teamName || 'Equipo'} — ${lang === 'en' ? 'Saved Calcs' : 'Cálculos guardados'} (VGC Reg M-D) ===`;
   const blocks = calcs.map((c, idx) => {
     const conds = summarizeConditions(c.snapshot, lang);
     const lines = [
@@ -131,7 +131,7 @@ export async function exportCalcSheetPng({ teamName, calcs, data, lang = 'es' })
   );
   ctx.fillStyle = '#9ca3af';
   ctx.font = '500 12px Inter, "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(`Pokémon Champions Team Lab · VGC Reg M-C · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}`, padX + 18, 70);
+  ctx.fillText(`Pokémon Champions Team Lab · VGC Reg M-D · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}`, padX + 18, 70);
 
   // Precargar sprites únicos
   const uniqueIds = [...new Set(calcs.flatMap((c) => [c.yourSpeciesId, c.rivalSpeciesId]).filter(Boolean))];
@@ -295,7 +295,7 @@ export function printCalcSheetPdf({ teamName, calcs, data, lang = 'es' }) {
 </head>
 <body>
   <h1>${escHtml(teamName || 'Equipo')} — ${lang === 'en' ? 'Calc Sheet' : 'Hoja de Cálculos'}</h1>
-  <div class="sub">Pokémon Champions Team Lab · VGC Reg M-C · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}</div>
+  <div class="sub">Pokémon Champions Team Lab · VGC Reg M-D · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}</div>
   <div class="grid">${cardsHtml}</div>
   <script>window.onload = () => { setTimeout(() => window.print(), 250); };</script>
 </body>

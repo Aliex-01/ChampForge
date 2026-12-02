@@ -14,8 +14,8 @@ const ROUTE_META = {
       en: 'VGC Team Builder — Pokémon Champions Team Lab',
     },
     desc: {
-      es: 'Construye equipos de Pokémon Champions (VGC Reg M-C, dobles) con EVs en stat points, naturalezas, objetos y movimientos legales del formato.',
-      en: 'Build Pokémon Champions teams (VGC Reg M-C, doubles) with stat-point EVs, natures, items and format-legal moves.',
+      es: 'Construye equipos de Pokémon Champions (VGC Reg M-D, dobles) con EVs en stat points, naturalezas, objetos y movimientos legales del formato.',
+      en: 'Build Pokémon Champions teams (VGC Reg M-D, doubles) with stat-point EVs, natures, items and format-legal moves.',
     },
   },
   '/speed': {
@@ -74,8 +74,8 @@ const ROUTE_META = {
       en: 'Tournament Teams VGC — Pokémon Champions Team Lab',
     },
     desc: {
-      es: 'Equipos de torneos de Pokémon Champions (Reg M-A/M-C): explóralos por evento o Pokémon e impórtalos a tu equipo.',
-      en: 'Pokémon Champions tournament teams (Reg M-A/M-C): browse by event or Pokémon and import them to your team.',
+      es: 'Equipos de torneos de Pokémon Champions (Reg M-A/M-D): explóralos por evento o Pokémon e impórtalos a tu equipo.',
+      en: 'Pokémon Champions tournament teams (Reg M-A/M-D): browse by event or Pokémon and import them to your team.',
     },
   },
   '/dex': {

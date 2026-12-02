@@ -43,13 +43,13 @@ function sameTypes(a, b) {
 
 function isFunctionalForme(s) {
   if (!s.forme) return false;
-  if (['Mega', 'Mega-X', 'Mega-Y'].includes(s.forme)) return true;
+  if (['Mega', 'Mega-X', 'Mega-Y', 'Mega-Z'].includes(s.forme) || /Mega/i.test(s.forme)) return true;
   if (/Alola|Hisui|Galar|Paldea|Totem|Gmax/.test(s.forme)) return true;
-  if (['Shield', 'Blade', 'Attack', 'Defense', 'Speed'].includes(s.forme)) return true;
+  if (['Shield', 'Blade', 'Attack', 'Defense', 'Speed', 'Bond'].includes(s.forme)) return true;
   return false;
 }
 
-// Roster legal de Reg M-B: números de Pokédex permitidos según championslab.xyz.
+// Roster legal de Reg M-D: números de Pokédex permitidos.
 // Un Pokémon es legal si su nº (base) está aquí; eso incluye sus megas y formas
 // regionales (comparten número). Regenerar scripts/allowed-nums.txt para actualizar.
 const readNoBom = (p) => readFileSync(join(__dirname, p), 'utf8').replace(/^﻿/, '');
@@ -61,6 +61,31 @@ const allowedNums = new Set(
     .filter((n) => !Number.isNaN(n))
 );
 
+// Especies y objetos introducidos en Reg M-D que @pkmn/mods v0.11.0 todavía marca
+// como Past/Future hasta su próximo release. Cuando @pkmn/mods se actualice, esto
+// seguirá funcionando sin duplicar nada.
+const REG_MD_NUMS = new Set([
+  326, 330, 335, 336, 352, 377, 378, 379, 380, 381,
+  474, 485, 486, 615, 638, 639, 640, 658, 894, 895, 945, 973, 977, 978,
+]);
+const REG_MD_ITEMS = new Set([
+  'choiceband', 'choicespecs', 'assaultvest', 'weaknesspolicy',
+  'adrenalineorb', 'mirrorherb', 'toxicorb', 'flameorb',
+  'heatranite', 'latiasite', 'latiosite', 'tatsugirinite',
+]);
+const REG_MD_ABILITY_OVERRIDES = {
+  heatranmega: ['Water Compaction'],
+  tatsugiricurlymega: ['Premium Grade'],
+  tatsugiridroopymega: ['Premium Grade'],
+  tatsugiristretchymega: ['Premium Grade'],
+};
+const REG_MD_ABILITY_DESC = {
+  premiumgrade: {
+    en: "On switch-in, this Pokémon's Special Attack is raised by 1 stage.",
+    es: 'Sube el Ataque Especial en 1 nivel al entrar en combate.',
+  },
+};
+
 // Tier ("nota") de championslab.xyz por nº de Pokédex base. Megas y formas
 // regionales heredan el tier de su especie base (comparten número).
 const tierMap = JSON.parse(readNoBom('tiers.json'));
@@ -69,7 +94,8 @@ const speciesList = [];
 const seen = new Set();
 
 for (const s of dex.species.all()) {
-  if (s.isNonstandard || s.forme === 'Totem' || s.forme === 'Starter') continue;
+  if (s.forme === 'Totem' || s.forme === 'Starter' || s.forme === 'Gmax' || s.forme === 'Ash') continue;
+  if (s.isNonstandard && !REG_MD_NUMS.has(s.num)) continue;
   if (cosmeticIds.has(s.id)) continue;
   if (!allowedNums.has(s.num)) continue;
 
@@ -82,9 +108,9 @@ for (const s of dex.species.all()) {
   seen.add(s.id);
 
   const types = [...s.types];
-  const abilities = Object.values(s.abilities || {}).filter(Boolean);
+  const abilities = REG_MD_ABILITY_OVERRIDES[s.id] ?? Object.values(s.abilities || {}).filter(Boolean);
   const baseStats = { ...s.baseStats };
-  const isMega = !!(s.forme && ['Mega', 'Mega-X', 'Mega-Y', 'Mega-Z'].includes(s.forme));
+  const isMega = !!(s.forme && (['Mega', 'Mega-X', 'Mega-Y', 'Mega-Z'].includes(s.forme) || /Mega/i.test(s.forme)));
   let baseSpeciesId;
   let baseAbilities;
   if (isMega && s.baseSpecies) {
@@ -178,10 +204,13 @@ for (const ab of dex.abilities.all()) {
     if (d) abilityDesc[ab.name.toLowerCase().replace(/[^a-z0-9]/g, '')] = d;
   }
 }
+for (const [k, v] of Object.entries(REG_MD_ABILITY_DESC)) {
+  if (!abilityDesc[k]) abilityDesc[k] = v.en;
+}
 
 const itemDesc = {};
 for (const item of dex.items.all()) {
-  if (!item.isNonstandard) {
+  if (!item.isNonstandard || REG_MD_ITEMS.has(item.id)) {
     items.add(item.name);
     const d = item.shortDesc || item.desc || '';
     if (d) itemDesc[item.name.toLowerCase().replace(/[^a-z0-9]/g, '')] = d;
@@ -395,9 +424,13 @@ for (const [id, md] of Object.entries(moveData)) {
 }
 console.log(`Descripciones ES: ${Object.keys(esNames.moveDesc).length}`);
 
+for (const [k, v] of Object.entries(REG_MD_ABILITY_DESC)) {
+  if (!esNames.abilityDesc[k]) esNames.abilityDesc[k] = v.es;
+}
+
 const output = {
   generatedAt: new Date().toISOString(),
-  format: 'gen9championsvgc2026regmc',
+  format: 'gen9championsvgc2026regmd',
   species: speciesList,
   learnsets,
   items: [...items].sort(),
@@ -420,6 +453,8 @@ console.log(`Wrote ${speciesList.length} species to public/data/champions.json`)
 // --- Builds Meta: estadísticas de uso de Smogon (chaos JSON, sin CORS desde Node) ---
 const STATS_RATING = '1760';
 const STATS_FORMATS = [
+  'gen9championsvgc2026regmd',
+  'gen9championsvgc2026regmdbo3',
   'gen9championsvgc2026regmc',
   'gen9championsvgc2026regmcbo3',
   'gen9championsvgc2026regmb',

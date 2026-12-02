@@ -54,7 +54,7 @@ async function sheetTeams({ gid, reg }) {
   for (let r = headerIdx + 1; r < rows.length; r++) {
     const row = rows[r];
     const id = (row[iId] || '').trim();
-    if (!/^(?:PC|MB|MC)\d+/i.test(id)) continue;
+    if (!/^(?:PC|MB|MC|MD)\d+/i.test(id)) continue;
     const paste = pasteId(row[iPaste]);
     if (!paste) continue;
     // 6 especies a partir de la columna de copypasta (descartando celdas vacías).
