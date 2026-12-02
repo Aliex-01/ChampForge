@@ -84,6 +84,34 @@ const REG_MD_ABILITY_DESC = {
     en: "On switch-in, this Pokémon's Special Attack is raised by 1 stage.",
     es: 'Sube el Ataque Especial en 1 nivel al entrar en combate.',
   },
+  flashfire: {
+    en: 'Fire immunity; grants a Fire Power-Up state (1.5× Fire attacks) that persists even after Mega Evolution.',
+    es: 'Inmune a Fuego; al activarse otorga el estado Potenciación de Fuego (×1,5 a ataques de Fuego), que se mantiene incluso después de megaevolucionar.',
+  },
+  stalwart: {
+    en: "This Pokémon's moves cannot be redirected and also ignore the target's Substitute.",
+    es: 'Ignora los efectos de habilidades y movimientos que atraen ataques y, al usar sus movimientos, también ignora los sustitutos de los objetivos.',
+  },
+};
+const REG_MD_MOVE_PATCHES = {
+  screech: { accuracy: 100 },
+  rockslide: { accuracy: 95, desc: '20% chance to make the foe(s) flinch.' },
+  steelwing: { accuracy: 100 },
+  metalsound: { accuracy: 100 },
+  frostbreath: { accuracy: 100 },
+};
+const REG_MD_LEARNSET_ADDS = {
+  psychup: [
+    'alakazam', 'starmie', 'mrmime', 'mrmimegalar', 'mawile', 'altaria', 'castform',
+    'absol', 'roserade', 'weavile', 'rotom', 'rotomheat', 'rotomwash', 'rotomfrost',
+    'rotomfan', 'rotommow', 'liepard', 'musharna', 'audino', 'cofagrigus', 'slurpuff',
+    'drampa', 'annihilape',
+  ],
+  slackoff: ['emboar'],
+  roost: ['beedrill', 'hydreigon'],
+  tailwind: ['emolga'],
+  wonderroom: ['umbreon'],
+  playrough: ['vaporeon', 'jolteon', 'flareon', 'espeon', 'umbreon', 'leafeon', 'glaceon'],
 };
 
 // Tier ("nota") de championslab.xyz por nº de Pokédex base. Megas y formas
@@ -174,6 +202,7 @@ for (const move of dex.moves.all()) {
       accuracy: move.accuracy === true ? null : move.accuracy,
       pp: move.pp,
       desc: move.shortDesc || move.desc || '',
+      ...REG_MD_MOVE_PATCHES[move.id],
     };
   }
 }
@@ -191,9 +220,26 @@ for (const sp of speciesList) {
   }
 }
 
+// Nuevos movimientos por especie del parche Reg M-D (se propagan a sus Megas abajo).
+for (const [moveId, speciesIds] of Object.entries(REG_MD_LEARNSET_ADDS)) {
+  for (const spId of speciesIds) {
+    if (!learnsets[spId]) continue;
+    if (!learnsets[spId].includes(moveId)) {
+      learnsets[spId] = [...learnsets[spId], moveId].sort();
+      allMoves.add(moveId);
+    }
+  }
+}
+
 for (const sp of speciesList) {
-  if (sp.isMega && sp.baseSpeciesId && (!learnsets[sp.id] || learnsets[sp.id].length === 0)) {
-    learnsets[sp.id] = [...(learnsets[sp.baseSpeciesId] ?? [])];
+  if (sp.isMega && sp.baseSpeciesId) {
+    if (!learnsets[sp.id] || learnsets[sp.id].length === 0) {
+      learnsets[sp.id] = [...(learnsets[sp.baseSpeciesId] ?? [])];
+    } else if (learnsets[sp.baseSpeciesId]) {
+      // Asegura que las Megas también hereden los movimientos añadidos en Reg M-D.
+      const merged = new Set([...learnsets[sp.id], ...learnsets[sp.baseSpeciesId]]);
+      learnsets[sp.id] = [...merged].sort();
+    }
   }
 }
 
@@ -205,7 +251,7 @@ for (const ab of dex.abilities.all()) {
   }
 }
 for (const [k, v] of Object.entries(REG_MD_ABILITY_DESC)) {
-  if (!abilityDesc[k]) abilityDesc[k] = v.en;
+  abilityDesc[k] = v.en;
 }
 
 const itemDesc = {};
@@ -425,7 +471,7 @@ for (const [id, md] of Object.entries(moveData)) {
 console.log(`Descripciones ES: ${Object.keys(esNames.moveDesc).length}`);
 
 for (const [k, v] of Object.entries(REG_MD_ABILITY_DESC)) {
-  if (!esNames.abilityDesc[k]) esNames.abilityDesc[k] = v.es;
+  esNames.abilityDesc[k] = v.es;
 }
 
 const output = {
