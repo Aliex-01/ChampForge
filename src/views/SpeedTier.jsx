@@ -146,10 +146,19 @@ export function SpeedTierView({ data }) {
     const entries = [];
 
     // Pokémon de referencia incluidos: Top N de uso en Smogon (+ añadidos manuales, − excluidos).
+    // Si Smogon aún no ha publicado la regulación actual, también incluimos automáticamente
+    // los Pokémon nuevos que aún no figuran en builds.json (por tier, o todos si topN=0).
+    const buildsOutdated = !!(builds?.format && data.format && !builds.format.startsWith(data.format));
     const isIncluded = (sp) => {
       if (userExclude.has(sp.id)) return false;
       if (userInclude.has(sp.id)) return true;
-      if (topUsageSet) return topUsageSet.has(sp.id);
+      if (topUsageSet) {
+        if (topUsageSet.has(sp.id)) return true;
+        if (buildsOutdated && !builds.pokemon?.[sp.id]) {
+          return topN === 0 || KEPT_TIERS.has(sp.tier ?? '');
+        }
+        return false;
+      }
       return KEPT_TIERS.has(sp.tier ?? '');
     };
 
@@ -227,7 +236,7 @@ export function SpeedTierView({ data }) {
     }
 
     return entries;
-  }, [data, benchmarks, showAbilities, showScarf, builds, userInclude, userExclude, topUsageSet]);
+  }, [data, benchmarks, showAbilities, showScarf, builds, userInclude, userExclude, topUsageSet, topN]);
 
   const { groups, summary, shownIds } = useMemo(() => {
     const entries = [];
