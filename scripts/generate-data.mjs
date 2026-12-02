@@ -178,7 +178,7 @@ for (const s of dex.species.all()) {
     isMega: isMega || undefined,
     baseSpeciesId,
     baseAbilities,
-    tier: tierMap[String(s.num)] ?? null,
+    tier: tierMap[s.id] ?? (baseSpeciesId ? tierMap[baseSpeciesId] : null) ?? tierMap[String(s.num)] ?? null,
   });
 }
 
