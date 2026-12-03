@@ -46,21 +46,36 @@ const OptimizerView = lazy(ROUTE_LOADERS['/optimizer']);
 const TournamentTeamsView = lazy(ROUTE_LOADERS['/tournament']);
 const PokedexView = lazy(ROUTE_LOADERS['/dex']);
 
-function AppRoutes({ data }) {
+function AppRoutes({ data, error }) {
+  const { t } = useLang();
+  const ready = (el) => {
+    if (error) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <div className="panel p-8 text-center max-w-md">
+            <p className="text-red-400 mb-4">{error}</p>
+            <p className="text-sm text-gray-400">{t('Ejecuta: npm run generate-data')}</p>
+          </div>
+        </div>
+      );
+    }
+    return data ? el : <MainSkeleton message={t('Cargando datos de Champions...')} />;
+  };
+
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<TeamBuilder data={data} />} />
-        <Route path="speed" element={<SpeedTierView data={data} />} />
-        <Route path="builds" element={<BuildsView data={data} />} />
-        <Route path="sets" element={<SavedSetsView data={data} />} />
-        <Route path="coverage" element={<CoverageView data={data} />} />
-        <Route path="damage" element={<DamageCalcView data={data} />} />
-        <Route path="analysis" element={<TeamAnalysisView data={data} />} />
-        <Route path="replays" element={<ReplaysView data={data} />} />
-        <Route path="optimizer" element={<OptimizerView data={data} />} />
-        <Route path="tournament" element={<TournamentTeamsView data={data} />} />
-        <Route path="dex" element={<PokedexView data={data} />} />
+        <Route index element={ready(<TeamBuilder data={data} />)} />
+        <Route path="speed" element={ready(<SpeedTierView data={data} />)} />
+        <Route path="builds" element={ready(<BuildsView data={data} />)} />
+        <Route path="sets" element={ready(<SavedSetsView data={data} />)} />
+        <Route path="coverage" element={ready(<CoverageView data={data} />)} />
+        <Route path="damage" element={ready(<DamageCalcView data={data} />)} />
+        <Route path="analysis" element={ready(<TeamAnalysisView data={data} />)} />
+        <Route path="replays" element={ready(<ReplaysView data={data} />)} />
+        <Route path="optimizer" element={ready(<OptimizerView data={data} />)} />
+        <Route path="tournament" element={ready(<TournamentTeamsView data={data} />)} />
+        <Route path="dex" element={ready(<PokedexView data={data} />)} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
@@ -83,7 +98,6 @@ function NotFound() {
 }
 
 function AppInner() {
-  const { t } = useLang();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
 
@@ -101,71 +115,36 @@ function AppInner() {
       .catch((e) => setError(e.message));
   }, []);
 
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-poke-dark">
-        <div className="panel p-8 text-center max-w-md">
-          <p className="text-red-400 mb-4">{error}</p>
-          <p className="text-sm text-gray-400">{t('Ejecuta: npm run generate-data')}</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!data) {
-    return <LoadingSkeleton message={t('Cargando datos de Champions...')} />;
-  }
-
+  // Monta el shell (Layout: barra lateral + cabecera) de inmediato sin bloquear
+  // esperando a champions.json; solo el contenido interno espera los datos.
   return (
     <AuthProvider>
       <TeamProvider>
         <BrowserRouter>
-          <AppRoutes data={data} />
+          <AppRoutes data={data} error={error} />
         </BrowserRouter>
       </TeamProvider>
     </AuthProvider>
   );
 }
 
-/**
- * Pantalla de carga con skeleton: dibuja la silueta de la cabecera y de la
- * rejilla de 6 Pokémon para que la app se perciba más rápida al arrancar.
- */
-function LoadingSkeleton({ message }) {
+/** Skeleton interno del área principal mientras llega champions.json. */
+function MainSkeleton({ message }) {
   return (
-    <div className="min-h-screen flex flex-col bg-poke-dark" aria-busy="true" aria-label={message}>
-      {/* Cabecera simulada */}
-      <header className="bg-poke-panel border-b border-poke-accent/50">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-          <Logo className="w-8 h-8 shrink-0 animate-pulse" />
-          <div className="skeleton h-6 w-56" />
-          <div className="ml-auto hidden md:flex gap-2">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="skeleton h-9 w-20" />
-            ))}
+    <div className="min-h-screen" aria-busy="true" aria-label={message}>
+      <div className="panel p-4 mb-4 flex items-center gap-3">
+        <Logo className="w-7 h-7 shrink-0 animate-pulse" />
+        <p className="text-lg font-semibold text-gray-200">{message}</p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="panel p-3 flex flex-col items-center gap-2">
+            <div className="skeleton w-16 h-16 rounded-full" />
+            <div className="skeleton h-4 w-3/4" />
+            <div className="skeleton h-3 w-1/2" />
           </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-2">
-          <div className="skeleton h-8 w-44" />
-          <div className="skeleton h-8 w-24" />
-          <div className="skeleton h-8 w-24" />
-        </div>
-      </header>
-
-      {/* Rejilla de 6 tarjetas simuladas */}
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
-        <div className="skeleton h-8 w-64 mb-6" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="panel p-3 flex flex-col items-center gap-2">
-              <div className="skeleton w-16 h-16 rounded-full" />
-              <div className="skeleton h-4 w-3/4" />
-              <div className="skeleton h-3 w-1/2" />
-            </div>
-          ))}
-        </div>
-        <p className="text-center text-gray-500 text-sm mt-8">{message}</p>
-      </main>
+        ))}
+      </div>
     </div>
   );
 }
