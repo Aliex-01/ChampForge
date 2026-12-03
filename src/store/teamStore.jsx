@@ -41,8 +41,11 @@ export function TeamProvider({ children }) {
 
   const activeTeam = teams.find((t) => t.id === activeTeamId) ?? teams[0] ?? null;
 
-  const createTeam = useCallback((name) => {
+  const createTeam = useCallback((name, initialTags = []) => {
     const team = createEmptyTeam(name);
+    if (Array.isArray(initialTags) && initialTags.length > 0) {
+      team.tags = [...new Set(initialTags.map((x) => x.trim()).filter(Boolean))];
+    }
     setTeams((prev) => [...prev, team]);
     setActiveTeamId(team.id);
     return team;

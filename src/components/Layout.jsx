@@ -145,7 +145,10 @@ function SidebarContent({ t, onNavigate }) {
   );
 }
 
+const REG_TEAM_TAGS = ['Reg M-D', 'Reg M-C', 'Reg M-B', 'Reg M-A'];
+const CURRENT_REG_TAG = 'Reg M-D';
 const PRESET_TEAM_TAGS = ['Rain', 'Sun', 'Trick Room', 'Tailwind', 'Balance', 'Torneo', 'Pruebas'];
+const TAG_FILTER_KEY = 'champions-team-tag-filter';
 
 export function Layout() {
   const { teams, activeTeamId, setActiveTeamId, createTeam, deleteTeam, renameTeam, setTeamTags, duplicateTeam } = useTeam();
@@ -157,20 +160,38 @@ export function Layout() {
   // Diálogo activo y valor del input.
   const [dialog, setDialog] = useState(null);
   const [nameInput, setNameInput] = useState('');
+  const [createReg, setCreateReg] = useState(CURRENT_REG_TAG);
   const [tagInput, setTagInput] = useState('');
-  const [tagFilter, setTagFilter] = useState('');
+  const [tagFilter, setTagFilter] = useState(() => {
+    try { return localStorage.getItem(TAG_FILTER_KEY) || ''; } catch { return ''; }
+  });
   // Menú de navegación colapsable en móvil.
   const [navOpen, setNavOpen] = useState(false);
   const location = useLocation();
 
-  // Todas las etiquetas usadas actualmente en los equipos guardados.
-  const allUsedTags = [...new Set(teams.flatMap((tm) => tm.tags ?? []))].sort();
+  const updateTagFilter = (tg) => {
+    setTagFilter(tg);
+    try {
+      if (tg) localStorage.setItem(TAG_FILTER_KEY, tg);
+      else localStorage.removeItem(TAG_FILTER_KEY);
+    } catch { /* ignore */ }
+  };
+
+  // Todas las etiquetas usadas: regulaciones primero (más reciente → antigua), luego el resto.
+  const usedTagSet = new Set(teams.flatMap((tm) => tm.tags ?? []));
+  const usedRegs = REG_TEAM_TAGS.filter((r) => usedTagSet.has(r));
+  const usedOtherTags = [...usedTagSet].filter((tg) => !REG_TEAM_TAGS.includes(tg)).sort();
+  const allUsedTags = [...usedRegs, ...usedOtherTags];
   const effectiveTagFilter = tagFilter && allUsedTags.includes(tagFilter) ? tagFilter : '';
   const visibleTeams = effectiveTagFilter
     ? teams.filter((tm) => (tm.tags ?? []).includes(effectiveTagFilter))
     : teams;
 
-  const openCreate = () => { setNameInput(`Equipo ${teams.length + 1}`); setDialog('create'); };
+  const openCreate = () => {
+    setNameInput(`Equipo ${teams.length + 1}`);
+    setCreateReg(REG_TEAM_TAGS.includes(effectiveTagFilter) ? effectiveTagFilter : CURRENT_REG_TAG);
+    setDialog('create');
+  };
   const openRename = () => { if (activeTeam) { setNameInput(activeTeam.name); setDialog('rename'); } };
   const openTags = () => { if (activeTeam) { setTagInput(''); setDialog('tags'); } };
   const closeDialog = () => setDialog(null);
@@ -191,7 +212,10 @@ export function Layout() {
   };
 
   const confirmDialog = () => {
-    if (dialog === 'create') { const n = nameInput.trim(); if (n) createTeam(n); }
+    if (dialog === 'create') {
+      const n = nameInput.trim();
+      if (n) createTeam(n, createReg ? [createReg] : []);
+    }
     else if (dialog === 'rename') { const n = nameInput.trim(); if (n && activeTeam) renameTeam(activeTeam.id, n); }
     else if (dialog === 'delete') { if (activeTeamId) deleteTeam(activeTeamId); }
     closeDialog();
@@ -246,18 +270,18 @@ export function Layout() {
               />
               {allUsedTags.length > 0 && (
                 <Dropdown
-                  className="w-auto min-w-[125px]"
+                  className="w-auto min-w-[130px]"
                   value={effectiveTagFilter}
                   options={['', ...allUsedTags]}
                   placeholder={t('Todas')}
                   onChange={(tg) => {
-                    setTagFilter(tg);
+                    updateTagFilter(tg);
                     if (tg) {
                       const match = teams.find((tm) => (tm.tags ?? []).includes(tg));
                       if (match && !(activeTeam?.tags ?? []).includes(tg)) setActiveTeamId(match.id);
                     }
                   }}
-                  render={(tg) => (tg ? `#${tg}` : t('Todas'))}
+                  render={(tg) => (tg ? (REG_TEAM_TAGS.includes(tg) ? tg : `#${tg}`) : t('Todas'))}
                 />
               )}
               <button type="button" className="btn-secondary text-sm py-1 border border-transparent active:scale-95" onClick={openCreate}>
@@ -376,6 +400,30 @@ export function Layout() {
             onFocus={(e) => e.target.select()}
             placeholder={t('Mi equipo')}
           />
+          {dialog === 'create' && (
+            <div className="mb-4">
+              <div className="text-xs text-gray-400 uppercase mb-1.5">{t('Regulación')}</div>
+              <div className="flex flex-wrap gap-1.5">
+                {REG_TEAM_TAGS.map((reg) => {
+                  const active = createReg === reg;
+                  return (
+                    <button
+                      key={reg}
+                      type="button"
+                      onClick={() => setCreateReg(active ? '' : reg)}
+                      className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
+                        active
+                          ? 'bg-sky-500/20 border-sky-400 text-sky-300 font-semibold'
+                          : 'bg-poke-dark/60 border-poke-accent text-gray-300 hover:border-sky-400/50'
+                      }`}
+                    >
+                      {active ? '✓ ' : ''}{reg}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="flex justify-end gap-2">
             <button type="button" className="btn-secondary text-sm border border-transparent" onClick={closeDialog}>{t('Cancelar')}</button>
             <button type="submit" className="btn-primary text-sm" disabled={!nameInput.trim()}>
@@ -389,9 +437,32 @@ export function Layout() {
       <Modal open={dialog === 'tags'} onClose={closeDialog} title={`${t('Etiquetas')} — ${activeTeam?.name ?? ''}`}>
         <div className="space-y-4">
           <div>
+            <div className="text-xs text-gray-400 uppercase mb-2">{t('Regulación')}</div>
+            <div className="flex flex-wrap gap-1.5">
+              {REG_TEAM_TAGS.map((reg) => {
+                const active = (activeTeam?.tags ?? []).includes(reg);
+                return (
+                  <button
+                    key={reg}
+                    type="button"
+                    onClick={() => toggleTeamTag(reg)}
+                    className={`px-2.5 py-1 rounded-lg text-xs border transition-colors ${
+                      active
+                        ? 'bg-sky-500/20 border-sky-400 text-sky-300 font-semibold'
+                        : 'bg-poke-dark/60 border-poke-accent text-gray-300 hover:border-sky-400/50'
+                    }`}
+                  >
+                    {active ? '✓ ' : '+ '}{reg}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
             <div className="text-xs text-gray-400 uppercase mb-2">{t('Etiquetas rápidas')}</div>
             <div className="flex flex-wrap gap-1.5">
-              {[...new Set([...PRESET_TEAM_TAGS, ...(activeTeam?.tags ?? [])])].map((tg) => {
+              {[...new Set([...PRESET_TEAM_TAGS, ...(activeTeam?.tags ?? []).filter((x) => !REG_TEAM_TAGS.includes(x))])].map((tg) => {
                 const active = (activeTeam?.tags ?? []).includes(tg);
                 return (
                   <button

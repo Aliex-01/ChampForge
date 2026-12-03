@@ -709,4 +709,5 @@ export const TRANSLATIONS = {
   'Sin cobertura': 'Uncovered',
   'HP restante rival': 'Rival remaining HP',
   'Tu HP restante': 'Your remaining HP',
+  Regulación: 'Regulation',
 };

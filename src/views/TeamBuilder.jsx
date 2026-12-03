@@ -140,11 +140,21 @@ export function TeamBuilder({ data }) {
               </button>
             ) : null
           )}
-          {(activeTeam.tags ?? []).map((tg) => (
-            <span key={tg} className="text-[11px] px-2 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/30 text-poke-pink font-medium">
-              #{tg}
-            </span>
-          ))}
+          {(activeTeam.tags ?? []).map((tg) => {
+            const isReg = /^Reg\s+/i.test(tg);
+            return (
+              <span
+                key={tg}
+                className={`text-[11px] px-2 py-0.5 rounded-full border font-medium ${
+                  isReg
+                    ? 'bg-sky-500/15 border-sky-400/35 text-sky-300'
+                    : 'bg-poke-pink/15 border-poke-pink/30 text-poke-pink'
+                }`}
+              >
+                {isReg ? tg : `#${tg}`}
+              </span>
+            );
+          })}
         </div>
 
         {validation.filledCount > 0 && (
