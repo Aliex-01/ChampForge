@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { createEmptyPokemon } from '../types/pokemon';
-import { searchSpecies, getLearnset, getSpecies, getSpeciesByName, getMegaStoneNames, getMegaStonesForSpecies, localizeName, localizeMoveDesc, localizeAbilityDesc, localizeItemDesc } from '../lib/championsData';
+import { searchSpecies, getLearnset, useLearnsets, getSpecies, getSpeciesByName, getMegaStoneNames, getMegaStonesForSpecies, localizeName, localizeMoveDesc, localizeAbilityDesc, localizeItemDesc } from '../lib/championsData';
 import {
   calcAllStats,
   totalInvestment,
@@ -10,12 +10,16 @@ import {
   convertInvestment,
   formatNatureLabel,
   getStatNatureClass,
+  parseSpread as parseSpreadStr,
   CHAMPIONS_LEVEL,
 } from '../lib/stats';
 import { PokemonSprite, ItemSprite } from './PokemonSprite';
 import { Dropdown } from './Dropdown';
 import { InfoTooltip } from './InfoTooltip';
+import { Modal } from './Modal';
 import { StatValue } from './StatValue';
+import { TagPicker } from './TagPicker';
+import { addSavedSetToStorage } from '../lib/savedSets';
 import { useLang } from '../lib/i18n';
 import { TYPE_NAMES } from '../lib/typeChart';
 
@@ -31,11 +35,6 @@ function getBuildForSpecies(speciesId, builds) {
   return null;
 }
 
-function parseSpreadStr(evs) {
-  const [hp, atk, def, spa, spd, spe] = String(evs ?? '').split('/').map((n) => parseInt(n, 10) || 0);
-  return { hp, atk, def, spa, spd, spe };
-}
-
 const EV_PRESETS = [
   { id: 'atk-spe', label: 'Atk / Spe', sp: { hp: 2, atk: 32, def: 0, spa: 0, spd: 0, spe: 32 }, ev: { hp: 4, atk: 252, def: 0, spa: 0, spd: 0, spe: 252 } },
   { id: 'spa-spe', label: 'SpA / Spe', sp: { hp: 2, atk: 0, def: 0, spa: 32, spd: 0, spe: 32 }, ev: { hp: 4, atk: 0, def: 0, spa: 252, spd: 0, spe: 252 } },
@@ -45,11 +44,17 @@ const EV_PRESETS = [
   { id: 'hp-spd', label: 'HP / SpD', sp: { hp: 32, atk: 0, def: 2, spa: 0, spd: 32, spe: 0 }, ev: { hp: 252, atk: 0, def: 4, spa: 0, spd: 252, spe: 0 } },
 ];
 
-export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, slotIndex = 0, slotStatus = null, onUpdate, onDelete, isActive, isSelected, onSelect }) {
+export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, slotIndex = 0, slotStatus = null, onUpdate, onDelete, isActive, isSelected, onSelect, hideSaveSet = false }) {
   const { t, lang } = useLang();
   const [appliedMeta, setAppliedMeta] = useState(false);
+  const [saveSetOpen, setSaveSetOpen] = useState(false);
+  const [savedSetFeedback, setSavedSetFeedback] = useState(false);
+  const [setLabel, setSetLabel] = useState('');
+  const [setTags, setSetTags] = useState(['Reg M-D']);
+  const [setNotes, setSetNotes] = useState('');
+  const learnsets = useLearnsets();
   const species = pokemon.speciesId ? getSpecies(pokemon.speciesId) : null;
-  const learnset = pokemon.speciesId ? getLearnset(pokemon.speciesId, data) : [];
+  const learnset = pokemon.speciesId && learnsets ? getLearnset(pokemon.speciesId, data) : [];
   const evMode = pokemon.evMode ?? 'champions';
   const level = CHAMPIONS_LEVEL;
   const isMega = species?.isMega ?? false;
@@ -264,6 +269,25 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
             {appliedMeta ? <><span className="check-pop mr-1">✓</span>{t('Aplicado')}</> : t('Cargar build meta')}
           </button>
         )}
+        {species && !hideSaveSet && (
+          <button
+            type="button"
+            className={`shrink-0 px-3 py-2 rounded-lg border font-medium transition-colors ${
+              savedSetFeedback
+                ? 'border-emerald-500/60 bg-emerald-900/30 text-emerald-300'
+                : 'border-sky-500/45 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20'
+            }`}
+            title={t('Guarda este Pokémon en Mis Sets para reutilizarlo en otros equipos')}
+            onClick={() => {
+              const itemName = pokemon.item || (isMega ? species.megaStone : '') || '';
+              setSetLabel(itemName ? localizeName('items', itemName, lang) : '');
+              setSetNotes('');
+              setSaveSetOpen(true);
+            }}
+          >
+            {savedSetFeedback ? <><span className="check-pop mr-1">✓</span>{t('Guardado')}</> : t('Guardar set')}
+          </button>
+        )}
         {species && (
           <button
             type="button"
@@ -276,14 +300,68 @@ export function PokemonEditor({ data, builds = null, teamPokemon = [], pokemon, 
         )}
       </div>
 
+      <Modal
+        open={saveSetOpen}
+        onClose={() => setSaveSetOpen(false)}
+        title={species ? `${t('Guardar set')} — ${pokemon.speciesName}` : t('Guardar set')}
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            addSavedSetToStorage({ pokemon, label: setLabel, tags: setTags, notes: setNotes });
+            setSaveSetOpen(false);
+            setSavedSetFeedback(true);
+            setTimeout(() => setSavedSetFeedback(false), 1800);
+          }}
+          className="space-y-3"
+        >
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">{t('Nombre del set (opcional)')}</label>
+            <input
+              type="text"
+              autoFocus
+              value={setLabel}
+              onChange={(e) => setSetLabel(e.target.value)}
+              placeholder={t('Ej. Bulky AV, Rápido, Anti-TR…')}
+              className="input-field w-full text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-400 mb-1.5">{t('Etiquetas (opcional)')}</label>
+            <TagPicker tags={setTags} onChange={setSetTags} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-400 mb-1">{t('Notas')}</label>
+            <textarea
+              rows={2}
+              value={setNotes}
+              onChange={(e) => setSetNotes(e.target.value)}
+              placeholder={t('Para qué sirve este reparto, matchups clave…')}
+              className="input-field w-full text-sm"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setSaveSetOpen(false)} className="btn-secondary text-xs px-3 py-1.5">
+              {t('Cancelar')}
+            </button>
+            <button type="submit" className="btn-primary text-xs px-4 py-1.5">
+              {t('Guardar en Mis Sets')}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
       {species && (
         <>
           <div className="flex gap-4 items-center">
-            <div className="shrink-0 w-[140px] h-[140px] bg-poke-dark/50 rounded-lg flex items-center justify-center">
+            <div className="relative shrink-0 w-[140px] h-[140px] flex items-center justify-center">
+              {species?.types?.[0] && (
+                <div className={`absolute inset-3 rounded-full blur-xl pointer-events-none type-glow-${species.types[0].toLowerCase()}`} />
+              )}
               <PokemonSprite
                 speciesId={pokemon.speciesId}
                 alt={pokemon.speciesName}
-                className="w-28 h-28 object-contain"
+                className="relative w-28 h-28 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.55)]"
               />
             </div>
             <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -648,7 +726,7 @@ function SpeciesSearch({
                   title={`${s.name} · ${s.types.join('/')}`}
                   onClick={() => onSelect(s)}
                 >
-                  <PokemonSprite speciesId={s.id} className="w-11 h-11 object-contain" />
+                  <PokemonSprite speciesId={s.id} glow="sm" className="w-11 h-11 object-contain" />
                   <span className="text-xs text-center leading-tight truncate w-full">{s.name}</span>
                   <span className="text-[10px] text-gray-400">
                     {Math.round(score / count)}%
@@ -671,7 +749,7 @@ function SpeciesSearch({
                   title={`${s.name} · ${s.types.join('/')}`}
                   onClick={() => onSelect(s)}
                 >
-                  <PokemonSprite speciesId={s.id} className="w-12 h-12 object-contain" />
+                  <PokemonSprite speciesId={s.id} glow="sm" className="w-12 h-12 object-contain" />
                   <span className="text-xs text-center leading-tight truncate w-full">{s.name}</span>
                 </button>
               ))}

@@ -57,6 +57,7 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `PokedexView.jsx` | **Pokédex** (`/dex`) | Lista filtrable de todos los Pokémon legales del formato: por nombre, tipo, habilidad, movimientos y mínimos por estadística, ordenable por número, uso en Smogon, stat o BST. Clic en una card abre el detalle completo (stats, debilidades/resistencias, habilidades con descripción, megaevoluciones con sprite/habilidad/piedra, learnset buscable y botón para añadir al equipo). |
 | `SpeedTier.jsx` | **Speed Tier** (`/speed`) | Tabla de velocidades basada en el Top X de uso en Smogon (configurable, con añadir/quitar manual) y tu equipo resaltado. Filtros de búsqueda, tipo y rango de velocidad; toggles para Tailwind, Trick Room, clima, Liviano, Choice Scarf. Las filas se reordenan con animación (FLIP) al cambiar un toggle. |
 | `BuildsView.jsx` | **Builds Meta** (`/builds`) | Sets más usados (según Smogon) para cada Pokémon de tu equipo: habilidad, objeto, naturaleza, EVs, movimientos, compañeros. Aplicable con un clic. |
+| `SavedSetsView.jsx` | **Mis Sets** (`/sets`) | Biblioteca personal de sets reutilizables: guarda Pokémon desde el Constructor o importando Showdown, filtra por texto/etiqueta y añádelos a cualquier equipo en un clic (sincronizado con D1). |
 | `CoverageView.jsx` | **Cobertura** (`/coverage`) | Debilidades defensivas de tu equipo (incluye habilidades) y qué tipos golpeas supereficaz ofensivamente. |
 | `DamageCalcView.jsx` | **Calculadora** (`/damage`) | Calculadora de daño Gen 9 dobles (`@smogon/calc`): tu Pokémon contra cualquiera del formato, con clima, terreno, pantallas, gravedad, crítico, aliados debilitados, barra arrastrable de HP actual, selector de golpes multigolpe, ajuste temporal de SP (con guardado al equipo) y hoja de cálculos guardados exportable a texto, PNG y PDF/imprimir. |
 | `TeamAnalysisView.jsx` | **Análisis** (`/analysis`) | Dashboard del equipo: puntuación por categorías, arquetipo, roles de cada Pokémon, balance físico/especial y conteo de Protección, sinergias/anti-sinergias VGC dobles y amenazas del meta que tu equipo no cubre. |
@@ -83,6 +84,8 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `InfoTooltip.jsx` | Icono (i) que muestra un texto explicativo al hacer hover o al recibir foco por teclado (accesible, tema oscuro, respeta `prefers-reduced-motion`). |
 | `Icons.jsx` | Biblioteca de iconos SVG monocromos de trazo fino (`1.75px`) reutilizados en Optimizador, Análisis y Repeticiones. |
 | `StatValue.jsx` | Muestra el valor de una estadística con destello breve verde (si sube) o rojo (si baja) al cambiar, manteniendo su animación original. |
+| `FavoriteButton.jsx` | Icono `<StarIcon>` y botón `<FavoriteButton>` con animación de estallido dorado (`fav-burst`), reutilizado en Equipos de torneo y Mis Sets. |
+| `TagPicker.jsx` | Selector de múltiples etiquetas (botones rápidos, pills eliminables e input personalizado), reutilizado al guardar/editar sets en Mis Sets y el Constructor. |
 | `AccountMenu.jsx` | Menú de cuenta: login, registro, cerrar sesión, subir/bajar equipos, repeticiones, cálculos, optimizador y preferencias a la nube. |
 | `Logo.jsx` | El logo SVG de la app (una Poké Ball estilizada). |
 
@@ -104,11 +107,14 @@ Aquí vive el "cerebro" de la app: cálculos y utilidades, sin JSX.
 | `auth.jsx` | Contexto de autenticación (`AuthProvider`/`useAuth`): login, registro, logout, y subir/bajar equipos, repeticiones y datos extra a la nube. Habla con `/api/auth/*`, `/api/teams`, `/api/replays`, `/api/userdata`. |
 | `devPages.js` | `canSeeDevPages`: helper minúsculo que decide si una página "oculta" se muestra (en local o si el usuario es admin). |
 | `showdownImport.js` | `parseShowdownTeam`: convierte un pegado de texto en formato Showdown a una lista de Pokémon de equipo. |
+| `savedSets.js` | Persistencia y helpers (`localStorage` + formato Showdown) de la biblioteca personal de sets reutilizables (**Mis Sets**). |
 | `metaBuilds.js` | Carga `public/data/builds.json` (sets más usados por Pokémon, generados desde Smogon). |
 | `smogonStats.js` | Descarga en vivo estadísticas de uso de Smogon (usado en algún cálculo puntual, no en la carga principal de datos). |
 | `replay.js` | Parseo de una repetición de Showdown (log de batalla) a un registro resumido: equipos, leads, movimientos usados, ganador, mega/tera, etc. |
 | `replayStats.js` | A partir de varios registros de partida, calcula agregados: win rate por equipo, uso de Pokémon, matchups contra rivales, leads más usados, uso de movimientos. |
-| `useFlip.js` | Hook de animación **FLIP**: cuando una lista cambia de orden, los elementos que permanecen se deslizan a su nueva posición en vez de saltar (usado en Pokédex, Speed Tier, Equipos de torneo). |
+| `useFlip.js` | Hook de animación **FLIP**: cuando una lista cambia de orden, los elementos que permanecen se deslizan a su nueva posición en vez de saltar (usado en Pokédex, Speed Tier, Equipos de torneo, Mis Sets). |
+| `usePersistedState.js` | Hook `usePersistedState`: `useState` sincronizado con `localStorage`, compartido por Calculadora, Optimizador y Repeticiones. |
+| `canvasUtils.js` | Helpers compartidos de Canvas 2D (`loadImage`, `loadSprite`, `roundRect`, `fitText`, `downloadCanvasPng`, `toFileSlug`) usados al exportar PNGs. |
 | `teamSheetPng.js` | Genera y descarga en cliente (Canvas 2D) una imagen PNG estilo *Team Sheet* del equipo activo (modo Completo o Lista abierta). |
 | `calcSheetExport.js` | Exporta los cálculos guardados de la Calculadora de Daño como texto plano, imagen PNG (Canvas 2D) o vista lista para imprimir / guardar como PDF. |
 
@@ -162,7 +168,7 @@ aquí, no de una API en tiempo real.
 
 | Archivo | Genera | Qué hace |
 |---|---|---|
-| `generate-data.mjs` | `public/data/champions.json`, `public/data/builds.json` | El más importante. Usa `@pkmn/dex` + `@pkmn/mods/champions` para sacar el roster legal (filtrado por `allowed-nums.txt`), learnsets, movimientos, habilidades, objetos; añade nombres en español (PokeAPI) y descarga estadísticas de uso de Smogon. |
+| `generate-data.mjs` | `public/data/champions.json`, `learnsets.json`, `builds.json` | El más importante. Usa `@pkmn/dex` + `@pkmn/mods/champions` para sacar el roster legal (filtrado por `allowed-nums.txt`), learnsets (separados en `learnsets.json` para carga bajo demanda), movimientos, habilidades, objetos; añade nombres en español (PokeAPI) y descarga estadísticas de uso de Smogon. |
 | `generate-tournament-teams.mjs` | `public/data/tournament-teams.json` | Descarga el Google Sheet público de VGCPastes (una pestaña por regulación) y lo convierte en la lista de equipos de torneo. |
 | `generate-og.mjs` | `public/og-image.png`, iconos de la PWA | Convierte SVGs a PNG (con `sharp`) para la tarjeta de Open Graph y los iconos de la PWA. |
 | `translateDesc.mjs` | *(usado por `generate-data.mjs`)* | Traduce las descripciones de efecto de los movimientos al español (diccionario + traductor por reglas para los que no están listados). |
@@ -173,8 +179,8 @@ aquí, no de una API en tiempo real.
 
 ## 10. `public/` — lo que se sirve tal cual
 
-- `data/champions.json`, `data/builds.json`, `data/tournament-teams.json` — los
-  datos generados por los scripts de arriba; la app los pide con `fetch` al cargar.
+- `data/champions.json`, `data/learnsets.json`, `data/builds.json`, `data/tournament-teams.json` — los
+  datos generados por los scripts de arriba; la app los pide con `fetch` al cargar (`learnsets.json` se carga bajo demanda / en idle).
 - Iconos, `favicon.svg`, manifest de la PWA, `_headers` (cabeceras HTTP, p. ej.
   que `/data/*` no se cachee de más), `_redirects` (enrutado SPA).
 

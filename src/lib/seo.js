@@ -38,6 +38,16 @@ const ROUTE_META = {
       en: 'Most-used Pokémon Champions meta sets: EV spreads, items, abilities, natures and teammates by usage.',
     },
   },
+  '/sets': {
+    title: {
+      es: 'Mis Sets Guardados — Pokémon Champions Team Lab',
+      en: 'My Saved Sets — Pokémon Champions Team Lab',
+    },
+    desc: {
+      es: 'Biblioteca personal de sets de Pokémon Champions para guardar tus builds favoritas y pegarlas en cualquier equipo con un clic.',
+      en: 'Personal library of Pokémon Champions sets to save your favorite builds and drop them into any team in one click.',
+    },
+  },
   '/coverage': {
     title: {
       es: 'Cobertura de Tipos VGC — Pokémon Champions Team Lab',

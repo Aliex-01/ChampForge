@@ -1,14 +1,6 @@
 import { getSpriteUrls, localizeName } from './championsData';
-import { convertInvestment } from './stats';
-
-const STAT_ORDER = [
-  ['hp', 'HP'],
-  ['atk', 'Atk'],
-  ['def', 'Def'],
-  ['spa', 'SpA'],
-  ['spd', 'SpD'],
-  ['spe', 'Spe'],
-];
+import { STAT_KEYS, STAT_LABELS, toChampionsSp } from './stats';
+import { loadSprite, roundRect, fitText, downloadCanvasPng, toFileSlug } from './canvasUtils';
 
 const BOOST_ORDER = [
   ['atk', 'Atk'],
@@ -38,10 +30,10 @@ const STATUS_PNG_COLORS = {
 
 export function formatSpCompact(evs, evMode = 'champions') {
   if (!evs || typeof evs !== 'object') return '';
-  const sp = evMode === 'traditional' ? convertInvestment(evs, 'traditional', 'champions') : evs;
-  const parts = STAT_ORDER
-    .filter(([k]) => (sp[k] ?? 0) > 0)
-    .map(([k, label]) => `${sp[k]} ${label}`);
+  const sp = toChampionsSp(evs, evMode);
+  const parts = STAT_KEYS
+    .filter((k) => (sp[k] ?? 0) > 0)
+    .map((k) => `${sp[k]} ${STAT_LABELS[k]}`);
   return parts.length ? parts.join(' / ') : '0 SP';
 }
 
@@ -171,41 +163,6 @@ export function formatCalcSheetText({ teamName, team = null, calcs, data, lang =
     return lines.join('\n');
   });
   return `${header}\n\n${blocks.join('\n\n')}`;
-}
-
-function loadImage(url) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
-}
-
-async function loadSprite(speciesId) {
-  for (const url of getSpriteUrls(speciesId)) {
-    const img = await loadImage(url);
-    if (img) return img;
-  }
-  return null;
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function fitText(ctx, text, maxW) {
-  if (ctx.measureText(text).width <= maxW) return text;
-  let s = text;
-  while (s.length > 1 && ctx.measureText(`${s}…`).width > maxW) s = s.slice(0, -1);
-  return `${s}…`;
 }
 
 function wrapLines(ctx, text, maxW, maxLines = 2) {
@@ -566,18 +523,7 @@ export async function exportCalcSheetPng({ teamName, team = null, calcs, data, l
   ctx.font = '500 11px Inter, "Segoe UI", system-ui, sans-serif';
   ctx.fillText('champions-team-lab.pages.dev', padX, H - 14);
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) return false;
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const slug = (teamName || 'equipo').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'equipo';
-  a.href = url;
-  a.download = `${slug}-calcs.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return true;
+  return downloadCanvasPng(canvas, `${toFileSlug(teamName)}-calcs.png`);
 }
 
 function escHtml(s) {

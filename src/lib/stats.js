@@ -21,9 +21,23 @@ const NATURE_MODS = {
   Timid: { atk: -1, spe: 1 },
 };
 
-const STAT_LABELS = {
+export const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+
+export const STAT_LABELS = {
   hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe',
 };
+
+/** Parsea un reparto "HP/Atk/Def/SpA/SpD/Spe" a objeto de stats. */
+export function parseSpread(evs) {
+  const [hp, atk, def, spa, spd, spe] = String(evs ?? '').split('/').map((n) => parseInt(n, 10) || 0);
+  return { hp, atk, def, spa, spd, spe };
+}
+
+/** Devuelve el reparto de un Pokémon normalizado a Stat Points de Champions. */
+export function toChampionsSp(evs, evMode = 'champions') {
+  const base = evs ?? {};
+  return evMode === 'traditional' ? convertInvestment(base, 'traditional', 'champions') : base;
+}
 
 export const CHAMPIONS_LEVEL = 50;
 export const CHAMPIONS_IV = 31;

@@ -8,6 +8,7 @@ import { InfoTooltip } from '../components/InfoTooltip';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Icon } from '../components/Icons';
 import { useFlip } from '../lib/useFlip';
+import { usePersistedState } from '../lib/usePersistedState';
 import { parseReplayId, fetchReplay, parseReplay, userInReplay, searchUserReplays } from '../lib/replay';
 import { computeStats, matchSavedTeam, computeUsage, computeMatchups, computeMoveUsageByMon, computeLeads, groupSets } from '../lib/replayStats';
 
@@ -16,15 +17,6 @@ const MATCHES_KEY = 'champions-replays';
 // Paleta tomada de los colores que ya usa la página (rosa de marca, azul cielo
 // del rival, verde/amarillo/naranja de los win-rates, rojo Pokémon).
 const PIE_COLORS = ['#e94560', '#38bdf8', '#22c55e', '#eab308', '#fb923c', '#ee1515', '#f9a8d4', '#7dd3fc'];
-
-function usePersistedState(key, initial) {
-  const [state, setState] = useState(() => {
-    try { const raw = localStorage.getItem(key); if (raw != null) return JSON.parse(raw); } catch { /* ignore */ }
-    return initial;
-  });
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* ignore */ } }, [key, state]);
-  return [state, setState];
-}
 
 const spName = (id) => getSpecies(id)?.name ?? id;
 const wrColor = (wr) => (wr >= 60 ? 'text-green-400' : wr >= 45 ? 'text-yellow-400' : 'text-red-400');
@@ -539,7 +531,7 @@ function Overview({ matches, t }) {
               {bestMatchups.map((m) => (
                 <div key={m.id} className="flex items-center justify-between gap-2 bg-poke-dark/55 rounded-lg px-2.5 py-1.5 border border-poke-accent/30">
                   <div className="flex items-center gap-2 min-w-0">
-                    <PokemonSprite speciesId={m.id} className="w-7 h-7 object-contain shrink-0" />
+                    <PokemonSprite speciesId={m.id} glow="sm" className="w-9 h-9 object-contain shrink-0" />
                     <span className="text-xs font-medium text-white truncate">{spName(m.id)}</span>
                   </div>
                   <span className="font-mono text-xs font-bold text-emerald-400 shrink-0">
@@ -560,7 +552,7 @@ function Overview({ matches, t }) {
               {worstMatchups.map((m) => (
                 <div key={m.id} className="flex items-center justify-between gap-2 bg-poke-dark/55 rounded-lg px-2.5 py-1.5 border border-poke-accent/30">
                   <div className="flex items-center gap-2 min-w-0">
-                    <PokemonSprite speciesId={m.id} className="w-7 h-7 object-contain shrink-0" />
+                    <PokemonSprite speciesId={m.id} glow="sm" className="w-9 h-9 object-contain shrink-0" />
                     <span className="text-xs font-medium text-white truncate">{spName(m.id)}</span>
                   </div>
                   <span className="font-mono text-xs font-bold text-red-400 shrink-0">
@@ -611,7 +603,7 @@ function Overview({ matches, t }) {
                   <div key={l.ids.join('+')} className="bg-poke-dark/55 border border-white/[0.07] rounded-xl p-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex -space-x-1">
-                        {l.ids.map((id) => <PokemonSprite key={id} speciesId={id} className="w-8 h-8 object-contain drop-shadow" />)}
+                        {l.ids.map((id) => <PokemonSprite key={id} speciesId={id} glow="sm" className="w-10 h-10 object-contain drop-shadow" />)}
                       </div>
                       <div className="text-right font-mono leading-tight">
                         <div className={`text-xs font-bold ${wrColor(wr)}`}>{wr}%</div>
@@ -658,7 +650,7 @@ function MatchSidePicks({ team = [], brought = [], leads = [], leadBorder, t }) 
         <div className="flex items-center gap-0.5 pl-1 ml-0.5 border-l border-poke-accent/30">
           {bench.map((id, idx) => (
             <div key={`bn-${id}-${idx}`} title={`${spName(id)} (${t('Banquillo')})`} className="opacity-35">
-              <PokemonSprite speciesId={id} className="w-7 h-7 object-contain" />
+              <PokemonSprite speciesId={id} className="w-8 h-8 object-contain" />
             </div>
           ))}
         </div>
@@ -1421,7 +1413,7 @@ function MonGrid({ title, mons, total, info }) {
         <div className="flex flex-wrap gap-2">
           {mons.map((mon, i) => (
             <div key={mon.id} className="flex flex-col items-center w-16 pop-in transition-transform hover:scale-110" style={{ animationDelay: `${i * 40}ms` }} title={spName(mon.id)}>
-              <PokemonSprite speciesId={mon.id} className="w-10 h-10 object-contain" />
+              <PokemonSprite speciesId={mon.id} glow="sm" className="w-10 h-10 object-contain" />
               <span className="text-xs text-gray-400">{mon.count}{total ? ` · ${Math.round((mon.count / total) * 100)}%` : ''}</span>
             </div>
           ))}

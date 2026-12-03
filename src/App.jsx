@@ -5,13 +5,14 @@ import { Layout } from './components/Layout';
 import { Logo } from './components/Logo';
 import { LanguageProvider, useLang } from './lib/i18n';
 import { AuthProvider } from './lib/auth';
-import { loadChampionsData } from './lib/championsData';
+import { loadChampionsData, loadLearnsets } from './lib/championsData';
 
 // Carga diferida por ruta: cada vista (y sus dependencias pesadas, como
 // @smogon/calc en la Calculadora) se descarga solo cuando se visita.
 const TeamBuilder = lazy(() => import('./views/TeamBuilder').then((m) => ({ default: m.TeamBuilder })));
 const SpeedTierView = lazy(() => import('./views/SpeedTier').then((m) => ({ default: m.SpeedTierView })));
 const BuildsView = lazy(() => import('./views/BuildsView').then((m) => ({ default: m.BuildsView })));
+const SavedSetsView = lazy(() => import('./views/SavedSetsView').then((m) => ({ default: m.SavedSetsView })));
 const CoverageView = lazy(() => import('./views/CoverageView').then((m) => ({ default: m.CoverageView })));
 const DamageCalcView = lazy(() => import('./views/DamageCalcView').then((m) => ({ default: m.DamageCalcView })));
 const TeamAnalysisView = lazy(() => import('./views/TeamAnalysisView').then((m) => ({ default: m.TeamAnalysisView })));
@@ -27,6 +28,7 @@ function AppRoutes({ data }) {
         <Route index element={<TeamBuilder data={data} />} />
         <Route path="speed" element={<SpeedTierView data={data} />} />
         <Route path="builds" element={<BuildsView data={data} />} />
+        <Route path="sets" element={<SavedSetsView data={data} />} />
         <Route path="coverage" element={<CoverageView data={data} />} />
         <Route path="damage" element={<DamageCalcView data={data} />} />
         <Route path="analysis" element={<TeamAnalysisView data={data} />} />
@@ -62,7 +64,15 @@ function AppInner() {
 
   useEffect(() => {
     loadChampionsData()
-      .then(setData)
+      .then((loaded) => {
+        setData(loaded);
+        // Precarga silenciosa de learnsets en segundo plano tras el primer pintado.
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(() => loadLearnsets(), { timeout: 1500 });
+        } else {
+          setTimeout(() => loadLearnsets(), 600);
+        }
+      })
       .catch((e) => setError(e.message));
   }, []);
 

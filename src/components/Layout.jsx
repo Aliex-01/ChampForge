@@ -51,6 +51,8 @@ function NavIcon({ name }) {
       return <svg {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>;
     case 'builds':
       return <svg {...props}><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 12 12 17 22 12" /><polyline points="2 17 12 22 22 17" /></svg>;
+    case 'sets':
+      return <svg {...props}><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>;
     case 'dex':
       return <svg {...props}><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>;
     case 'coverage':
@@ -74,6 +76,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Equipo', icon: 'team', end: true },
   { to: '/speed', label: 'Speed Tier', icon: 'speed' },
   { to: '/builds', label: 'Builds Meta', icon: 'builds' },
+  { to: '/sets', label: 'Mis Sets', icon: 'sets' },
   { to: '/dex', label: 'Pokédex', icon: 'dex' },
   { to: '/coverage', label: 'Cobertura', icon: 'coverage' },
   { to: '/damage', label: 'Calculadora', icon: 'damage' },

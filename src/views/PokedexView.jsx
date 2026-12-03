@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo, useState } from 'react';
-import { getLearnset, localizeName, localizeMoveDesc, localizeAbilityDesc } from '../lib/championsData';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { getLearnset, useLearnsets, localizeName, localizeMoveDesc, localizeAbilityDesc } from '../lib/championsData';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { useTeam } from '../store/teamStore';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
@@ -272,15 +272,17 @@ export function PokedexView({ data }) {
     [data]
   );
 
+  const learnsets = useLearnsets();
+
   // Learnset por especie en un Set. Solo se construye cuando hay filtro de
   // movimientos activo (evita crear ~240 Sets al montar sin necesidad).
   const filteringMoves = selMoves.length > 0;
   const learnsetSets = useMemo(() => {
-    if (!filteringMoves) return null;
+    if (!filteringMoves || !learnsets) return null;
     const m = new Map();
     for (const s of baseSpecies) m.set(s.id, new Set(getLearnset(s.id, data)));
     return m;
-  }, [baseSpecies, data, filteringMoves]);
+  }, [baseSpecies, data, filteringMoves, learnsets]);
 
   const results = useMemo(() => {
     const q = debouncedQuery.toLowerCase().trim().replace(/\s/g, '');
@@ -337,9 +339,35 @@ export function PokedexView({ data }) {
   const moveLabel = (id) => localizeName('moves', data.moveNames[id] ?? id, lang);
   const abilityLabel = (a) => localizeName('abilities', a, lang);
 
+  // Renderizado progresivo: monta 60 tarjetas iniciales y carga más al hacer scroll.
+  const DEX_PAGE = 60;
+  const resultsKey = `${debouncedQuery}|${selTypes.join(',')}|${ability}|${selMoves.join(',')}|${megaFilter}|${sort}|${asc}|${JSON.stringify(statMins)}`;
+  const [visibleState, setVisibleState] = useState({ key: '', count: DEX_PAGE });
+  const visibleCount = visibleState.key === resultsKey ? visibleState.count : DEX_PAGE;
+  const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
+  const sentinelRef = useRef(null);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || visibleCount >= results.length) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleState((prev) => ({
+            key: resultsKey,
+            count: (prev.key === resultsKey ? prev.count : DEX_PAGE) + DEX_PAGE,
+          }));
+        }
+      },
+      { rootMargin: '320px' },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [visibleCount, results.length, resultsKey]);
+
   // Los Pokémon que permanecen tras filtrar se deslizan a su nueva posición.
   // Solo con listas pequeñas: medir cientos de cards en cada cambio sería caro.
-  const gridRef = useFlip(results, results.length <= 60);
+  const gridRef = useFlip(visibleResults, results.length <= 60);
 
   // Megas y learnset del Pokémon abierto en el detalle.
   const detailMegas = useMemo(
@@ -348,8 +376,8 @@ export function PokedexView({ data }) {
   );
 
   const detailMoves = useMemo(
-    () => (selected ? getLearnset(selected.id, data) : []),
-    [selected, data]
+    () => (selected && learnsets ? getLearnset(selected.id, data) : []),
+    [selected, data, learnsets]
   );
 
   const openDetail = (sp) => setSelected(sp);
@@ -666,17 +694,20 @@ export function PokedexView({ data }) {
           {results.length === 0 ? (
             <div className="panel p-10 text-center text-gray-400">{t('Ningún Pokémon coincide con los filtros.')}</div>
           ) : (
-            <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
-              {results.map((s) => (
-                <PokedexCard
-                  key={s.id}
-                  s={s}
-                  isMega={megaBaseIds.has(s.id)}
-                  usage={usageByBaseId.get(s.id) ?? 0}
-                  onSelect={openDetail}
-                />
-              ))}
-            </div>
+            <>
+              <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+                {visibleResults.map((s) => (
+                  <PokedexCard
+                    key={s.id}
+                    s={s}
+                    isMega={megaBaseIds.has(s.id)}
+                    usage={usageByBaseId.get(s.id) ?? 0}
+                    onSelect={openDetail}
+                  />
+                ))}
+              </div>
+              {visibleCount < results.length && <div ref={sentinelRef} className="h-8" aria-hidden />}
+            </>
           )}
         </div>
       </div>
@@ -686,7 +717,7 @@ export function PokedexView({ data }) {
         {selected && (
           <div className="space-y-4">
             <div className="flex items-start gap-4 animate-fade-in-up">
-              <PokemonSprite speciesId={selected.id} skeleton className="w-24 h-24 object-contain shrink-0" alt={selected.name} />
+              <PokemonSprite speciesId={selected.id} skeleton glow="lg" className="w-24 h-24 object-contain shrink-0" alt={selected.name} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs text-gray-500">#{selected.num}</span>
@@ -755,7 +786,7 @@ export function PokedexView({ data }) {
                     return (
                       <div key={m.id} className="rounded-lg border border-poke-accent/40 bg-poke-dark/25 p-3 space-y-2.5">
                         <div className="flex items-start gap-3">
-                          <PokemonSprite speciesId={m.id} skeleton className="w-16 h-16 object-contain shrink-0" alt={m.name} />
+                          <PokemonSprite speciesId={m.id} skeleton glow className="w-16 h-16 object-contain shrink-0" alt={m.name} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-semibold text-white text-sm">{m.name}</span>

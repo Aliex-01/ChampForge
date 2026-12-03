@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const AuthContext = createContext(null);
 const TEAMS_KEY = 'champions-teams';
@@ -9,6 +9,7 @@ const OPTIMIZER_GOALS_KEY = 'optimizer-goals';
 const TOURNAMENT_FAVS_KEY = 'champions-tournament-favs';
 const SPEEDTIER_CUSTOM_KEY = 'speedtier-custom';
 const SPEEDTIER_TOP_KEY = 'speedtier-topN';
+const SAVED_SETS_KEY = 'champions-saved-sets';
 
 function safeParse(raw, fallback) {
   if (raw == null) return fallback;
@@ -37,19 +38,19 @@ export function AuthProvider({ children }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (identifier, password) => {
+  const login = useCallback(async (identifier, password) => {
     const d = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) });
     setUser(d.user);
-  };
-  const register = async (email, username, password) => {
+  }, []);
+  const register = useCallback(async (email, username, password) => {
     const d = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ email, username, password }) });
     setUser(d.user);
-  };
-  const logout = async () => {
+  }, []);
+  const logout = useCallback(async () => {
     await api('/api/auth/logout', { method: 'POST' });
     setUser(null);
-  };
-  const pushTeams = async () => {
+  }, []);
+  const pushTeams = useCallback(async () => {
     // Equipos (incluye sus etiquetas y regulaciones).
     const teams = safeParse(localStorage.getItem(TEAMS_KEY), []);
     const d = await api('/api/teams', { method: 'PUT', body: JSON.stringify({ teams }) });
@@ -65,15 +66,16 @@ export function AuthProvider({ children }) {
     const rawTopN = localStorage.getItem(SPEEDTIER_TOP_KEY);
     const parsedTopN = rawTopN != null ? parseInt(rawTopN, 10) : null;
     const speedTierTopN = Number.isFinite(parsedTopN) ? parsedTopN : null;
+    const savedSets = safeParse(localStorage.getItem(SAVED_SETS_KEY), []);
     await api('/api/userdata', {
       method: 'PUT',
       body: JSON.stringify({
-        data: { calcSheets, optimizerGoals, tournamentFavs, speedTierCustom, speedTierTopN },
+        data: { calcSheets, optimizerGoals, tournamentFavs, speedTierCustom, speedTierTopN, savedSets },
       }),
     });
     return d.count;
-  };
-  const pullTeams = async () => {
+  }, []);
+  const pullTeams = useCallback(async () => {
     const dt = await api('/api/teams');
     localStorage.setItem(TEAMS_KEY, JSON.stringify(dt.teams));
     const dr = await api('/api/replays');
@@ -100,12 +102,20 @@ export function AuthProvider({ children }) {
       if (typeof du.data.speedTierTopN === 'number' && Number.isFinite(du.data.speedTierTopN)) {
         localStorage.setItem(SPEEDTIER_TOP_KEY, String(du.data.speedTierTopN));
       }
+      if (Array.isArray(du.data.savedSets)) {
+        localStorage.setItem(SAVED_SETS_KEY, JSON.stringify(du.data.savedSets));
+      }
     }
     location.reload();
-  };
+  }, []);
+
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, pushTeams, pullTeams }),
+    [user, loading, login, register, logout, pushTeams, pullTeams]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, pushTeams, pullTeams }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTeam } from '../store/teamStore';
 import { useLang } from '../lib/i18n';
-import { getSpecies, getLearnset, localizeName } from '../lib/championsData';
+import { getSpecies, getLearnset, useLearnsets, localizeName } from '../lib/championsData';
 import { PokemonSprite } from '../components/PokemonSprite';
 import { StatValue } from '../components/StatValue';
 import { Dropdown } from '../components/Dropdown';
@@ -13,6 +13,7 @@ import { InfoTooltip } from '../components/InfoTooltip';
 import { Icon } from '../components/Icons';
 import { Toast } from '../components/Toast';
 import { calcMove, emptySide } from '../lib/damageCalc';
+import { usePersistedState } from '../lib/usePersistedState';
 import { calcAllStats, getNatureMod, convertInvestment, totalInvestment, MAX_TOTAL_STAT_POINTS, getStatNatureClass } from '../lib/stats';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { DEFAULT_IVS } from '../types/pokemon';
@@ -129,15 +130,6 @@ function passesOffense(r, goal, minRolls = 16) {
 }
 
 // Estado persistido en localStorage (recuerda el Pokémon elegido entre páginas).
-function usePersistedState(key, initial, override) {
-  const [state, setState] = useState(() => {
-    if (override !== undefined) return override;
-    try { const raw = localStorage.getItem(key); if (raw != null) return JSON.parse(raw); } catch { /* ignore */ }
-    return initial;
-  });
-  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* ignore */ } }, [key, state]);
-  return [state, setState];
-}
 const FIELD = { weather: '', terrain: '', crit: false, gravity: false, magicRoom: false, wonderRoom: false, singleTarget: true };
 const SIDE = emptySide();
 const WEATHER_CHIPS = [
@@ -319,7 +311,7 @@ function SpeciesSearch({ data, value, onPick, placeholder }) {
           {results.map((sp) => (
             <li key={sp.id}>
               <button type="button" className="w-full text-left px-3 py-2 hover:bg-poke-accent/50 flex items-center gap-2" onMouseDown={() => { onPick(sp); setOpen(false); }}>
-                <PokemonSprite speciesId={sp.id} className="w-6 h-6 object-contain" />
+                <PokemonSprite speciesId={sp.id} className="w-7 h-7 object-contain" />
                 <span className="truncate text-sm">{sp.name}</span>
               </button>
             </li>
@@ -617,7 +609,7 @@ export function OptimizerView({ data }) {
                     {gCount}
                   </span>
                 )}
-                <PokemonSprite speciesId={p.speciesId} className={`w-14 h-14 object-contain ${idx === i ? 'slot-hop' : ''}`} />
+                <PokemonSprite speciesId={p.speciesId} glow className={`w-14 h-14 object-contain ${idx === i ? 'slot-hop' : ''}`} />
                 <span className="text-xs font-medium truncate w-full text-center">{p.speciesName}</span>
                 <div className="flex flex-wrap justify-center gap-0.5">
                   {types.map((type) => (
@@ -910,7 +902,7 @@ function SpeedTool({ data, mon, t, lang, onApply, onAddGoal }) {
         <div className="bg-poke-dark/70 border border-poke-accent/60 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             {target ? (
-              <PokemonSprite speciesId={target.id} className="w-14 h-14 object-contain shrink-0" />
+              <PokemonSprite speciesId={target.id} glow className="w-14 h-14 object-contain shrink-0" />
             ) : (
               <div className="w-14 h-14 rounded-lg bg-poke-dark border border-dashed border-poke-accent/70 flex items-center justify-center text-gray-600 text-lg font-bold shrink-0">
                 ?
@@ -1086,7 +1078,8 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
   // Habilidad efectiva del atacante (la elegida si es válida; si no, la primera).
   const atkAbilityEff = atk && atk.abilities.includes(atkAbility) ? atkAbility : (atk?.abilities[0] ?? '');
 
-  const learn = atk ? getLearnset(atk.id, data) : [];
+  const learnsets = useLearnsets();
+  const learn = atk && learnsets ? getLearnset(atk.id, data) : [];
   const move = moveId ? data.moveData?.[moveId] : undefined;
   const defStat = move?.category === 'Physical' ? 'def' : 'spd';
   // Set más usado del atacante (para la opción "Spread del meta" y ordenar movimientos por uso).
@@ -1314,7 +1307,7 @@ function DefenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
         <div className="bg-poke-dark/70 border border-poke-accent/60 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             {atk ? (
-              <PokemonSprite speciesId={atk.id} className="w-14 h-14 object-contain shrink-0" />
+              <PokemonSprite speciesId={atk.id} glow className="w-14 h-14 object-contain shrink-0" />
             ) : (
               <div className="w-14 h-14 rounded-lg bg-poke-dark border border-dashed border-poke-accent/70 flex items-center justify-center text-gray-600 text-lg font-bold shrink-0">
                 ?
@@ -1742,7 +1735,7 @@ function OffenseTool({ data, mon, t, lang, onApply, onAddGoal }) {
         <div className="bg-poke-dark/70 border border-poke-accent/60 rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             {target ? (
-              <PokemonSprite speciesId={target.id} className="w-14 h-14 object-contain shrink-0" />
+              <PokemonSprite speciesId={target.id} glow className="w-14 h-14 object-contain shrink-0" />
             ) : (
               <div className="w-14 h-14 rounded-lg bg-poke-dark border border-dashed border-poke-accent/70 flex items-center justify-center text-gray-600 text-lg font-bold shrink-0">
                 ?
@@ -1975,7 +1968,7 @@ function GoalCombiner({ mon, goals, data, t, lang, onRemoveGoal, onClear, onAppl
                 key={g.id}
                 className="flex items-center gap-2 bg-poke-dark/60 border border-poke-accent/40 rounded-lg px-2.5 py-2"
               >
-                <PokemonSprite speciesId={g.type === 'defense' ? g.atkId : g.targetId} className="w-8 h-8 object-contain shrink-0" />
+                <PokemonSprite speciesId={g.type === 'defense' ? g.atkId : g.targetId} glow="sm" className="w-10 h-10 object-contain shrink-0" />
                 <div className="min-w-0 flex-1 text-xs">
                   <div className="font-medium text-white truncate flex items-center gap-1.5">
                     {g.type === 'speed' && <><Icon name="bolt" className="w-3.5 h-3.5 text-amber-300 shrink-0" /><span className="truncate">{t('Superar a')} {g.targetName}</span></>}

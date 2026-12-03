@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTeam } from '../store/teamStore';
-import { getSpecies, getLearnset, localizeName } from '../lib/championsData';
+import { getSpecies, getLearnset, useLearnsets, localizeName } from '../lib/championsData';
 import { Dropdown } from '../components/Dropdown';
 import { MoveSearch } from '../components/MoveSearch';
 import { InfoTooltip } from '../components/InfoTooltip';
@@ -9,31 +9,14 @@ import { Icon } from '../components/Icons';
 import { Toast } from '../components/Toast';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { StatValue } from '../components/StatValue';
-import { formatNatureLabel, clampInvestment, calcAllStats, getStatNatureClass, convertInvestment, totalInvestment, MAX_STAT_POINTS, MAX_TOTAL_STAT_POINTS } from '../lib/stats';
+import { formatNatureLabel, clampInvestment, calcAllStats, getStatNatureClass, convertInvestment, totalInvestment, parseSpread, STAT_KEYS, STAT_LABELS as STAT_LABEL, MAX_STAT_POINTS, MAX_TOTAL_STAT_POINTS } from '../lib/stats';
+import { usePersistedState } from '../lib/usePersistedState';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { useLang } from '../lib/i18n';
 import { calcMove, emptySide } from '../lib/damageCalc';
 import { formatCalcSheetText, exportCalcSheetPng, printCalcSheetPdf, getCalcSideDetails, summarizeFieldConditions } from '../lib/calcSheetExport';
 import { DEFAULT_IVS } from '../types/pokemon';
 
-/** useState que se guarda en localStorage bajo `key` (persiste entre vistas/recargas). */
-function usePersistedState(key, initial, override) {
-  const [state, setState] = useState(() => {
-    if (override !== undefined) return override;
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw != null) return JSON.parse(raw);
-    } catch { /* ignore */ }
-    return initial;
-  });
-  useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* ignore */ }
-  }, [key, state]);
-  return [state, setState];
-}
-
-const STAT_KEYS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
-const STAT_LABEL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 const BOOST_STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
 const BOOST_OPTIONS = ['+6', '+5', '+4', '+3', '+2', '+1', '0', '-1', '-2', '-3', '-4', '-5', '-6'];
 const STATUS_LIST = [
@@ -61,14 +44,7 @@ function createRival() {
   };
 }
 
-// Los spreads del meta de Champions ya vienen en stat points (0–32, total 66),
-// así que se parsean directamente y el rival se mantiene en modo champions.
-function parseSpread(evs) {
-  const [hp, atk, def, spa, spd, spe] = evs.split('/').map((n) => parseInt(n, 10) || 0);
-  return { hp, atk, def, spa, spd, spe };
-}
-
-const STAT_FULL = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+const STAT_FULL = STAT_KEYS;
 
 function TypeBadge({ type }) {
   return <span className={`type-${type.toLowerCase()} px-2 py-0.5 rounded text-xs font-medium`}>{type}</span>;
@@ -542,7 +518,7 @@ export function DamageCalcView({ data }) {
               >
                 {p.speciesId ? (
                   <>
-                    <PokemonSprite speciesId={p.speciesId} className="w-16 h-16 object-contain" />
+                    <PokemonSprite speciesId={p.speciesId} glow className="w-16 h-16 object-contain" />
                     <span className="text-xs truncate w-full text-center">{p.speciesName}</span>
                   </>
                 ) : (
@@ -856,7 +832,7 @@ function SavedCalcTwinBox({ speciesId, speciesName, topBorderClass, natureColorC
   return (
     <div className={`bg-poke-dark/80 border border-poke-accent/35 border-t-2 ${topBorderClass} rounded-lg px-2.5 py-2 min-w-0 flex flex-col gap-1`}>
       <div className="flex items-center gap-2 min-w-0">
-        <PokemonSprite speciesId={speciesId} className="w-8 h-8 object-contain shrink-0" />
+        <PokemonSprite speciesId={speciesId} glow="sm" className="w-10 h-10 object-contain shrink-0" />
         <span className="text-xs font-bold text-white truncate">{speciesName}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1 min-h-[18px]">
@@ -1162,7 +1138,8 @@ function Chip({ label, active, onClick, className = '', fromRight = false }) {
 function RivalEditor({ data, mon, onChange, hasMeta, onApplyMeta, moveUsageMap, itemUsageMap, abilityUsageMap, field, hpPct = 100, onHpPct }) {
   const { t, lang } = useLang();
   const species = mon.speciesId ? getSpecies(mon.speciesId) : null;
-  const learnset = mon.speciesId ? getLearnset(mon.speciesId, data) : [];
+  const learnsets = useLearnsets();
+  const learnset = mon.speciesId && learnsets ? getLearnset(mon.speciesId, data) : [];
   const set = (patch) => onChange({ ...mon, ...patch });
   const normKey = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -1213,14 +1190,14 @@ function RivalEditor({ data, mon, onChange, hasMeta, onApplyMeta, moveUsageMap, 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        {species && <PokemonSprite speciesId={mon.speciesId} className="w-12 h-12 object-contain shrink-0" />}
+        {species && <PokemonSprite speciesId={mon.speciesId} glow className="w-12 h-12 object-contain shrink-0" />}
         <div className="flex-1 min-w-0">
           <SearchSelect
             placeholder={t('Buscar Pokémon del formato…')}
             options={data.species.map((s) => ({ id: s.id, label: s.name }))}
             value={mon.speciesName}
             onPick={(id) => { const sp = data.species.find((s) => s.id === id); if (sp) pickSpecies(sp); }}
-            icon={(id) => <PokemonSprite speciesId={id} className="w-6 h-6 object-contain" />}
+            icon={(id) => <PokemonSprite speciesId={id} className="w-7 h-7 object-contain" />}
           />
           {species && species.types.length > 0 && (
             <div className="flex gap-1 mt-1.5">

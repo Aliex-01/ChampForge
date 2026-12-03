@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTeam } from '../store/teamStore';
 import { getSpecies, getSpeciesByName, localizeName } from '../lib/championsData';
-import { calcAllStats, formatNatureLabel, getNatureMod } from '../lib/stats';
+import { calcAllStats, formatNatureLabel, getNatureMod, parseSpread } from '../lib/stats';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { StatValue } from '../components/StatValue';
@@ -12,11 +12,6 @@ const STAT_KEYS = [
   ['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'],
   ['spa', 'SpA'], ['spd', 'SpD'], ['spe', 'Spe'],
 ];
-
-function parseSpread(evs) {
-  const [hp, atk, def, spa, spd, spe] = evs.split('/').map((n) => parseInt(n, 10) || 0);
-  return { hp, atk, def, spa, spd, spe };
-}
 
 function formatSpreadSp(evs) {
   if (!evs) return '—';

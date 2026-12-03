@@ -1,4 +1,4 @@
-import { createContext, useContext, useCallback, useEffect, useState } from 'react';
+import { createContext, useContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { createEmptyTeam, createEmptyPokemon } from '../types/pokemon';
 
 const STORAGE_KEY = 'champions-teams';
@@ -31,9 +31,7 @@ function saveTeams(teams) {
 
 export function TeamProvider({ children }) {
   const [teams, setTeams] = useState(loadTeams);
-  const [activeTeamId, setActiveTeamId] = useState(
-    () => loadTeams()[0]?.id ?? null
-  );
+  const [activeTeamId, setActiveTeamId] = useState(() => teams[0]?.id ?? null);
 
   useEffect(() => {
     saveTeams(teams);
@@ -143,23 +141,35 @@ export function TeamProvider({ children }) {
     setActiveTeamId(team.id);
   }, []);
 
+  const value = useMemo(() => ({
+    teams,
+    activeTeamId,
+    activeTeam,
+    setActiveTeamId,
+    createTeam,
+    deleteTeam,
+    renameTeam,
+    setTeamTags,
+    duplicateTeam,
+    updatePokemon,
+    setActiveTeamPokemon,
+    importTeam,
+  }), [
+    teams,
+    activeTeamId,
+    activeTeam,
+    createTeam,
+    deleteTeam,
+    renameTeam,
+    setTeamTags,
+    duplicateTeam,
+    updatePokemon,
+    setActiveTeamPokemon,
+    importTeam,
+  ]);
+
   return (
-    <TeamContext.Provider
-      value={{
-        teams,
-        activeTeamId,
-        activeTeam,
-        setActiveTeamId,
-        createTeam,
-        deleteTeam,
-        renameTeam,
-        setTeamTags,
-        duplicateTeam,
-        updatePokemon,
-        setActiveTeamPokemon,
-        importTeam,
-      }}
-    >
+    <TeamContext.Provider value={value}>
       {children}
     </TeamContext.Provider>
   );

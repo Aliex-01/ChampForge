@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { TRANSLATIONS } from './translations';
 
 const LangContext = createContext(null);
 const STORAGE_KEY = 'champions-lang';
+const TITLE_CACHE = { es: new Map(), en: new Map() };
 
 // Palabras menores (preposiciones, artículos y conjunciones) que NO se ponen en
 // mayúscula cuando van en medio de un texto. La primera palabra siempre va en mayúscula.
@@ -52,12 +53,22 @@ export function LanguageProvider({ children }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const setLang = (l) => setLangState(l);
-  const toggle = () => setLangState((l) => (l === 'es' ? 'en' : 'es'));
+  const setLang = useCallback((l) => setLangState(l), []);
+  const toggle = useCallback(() => setLangState((l) => (l === 'es' ? 'en' : 'es')), []);
   // El propio texto español es la clave: si no hay traducción, se muestra en español.
-  const t = (es) => titleCase(lang === 'en' ? TRANSLATIONS[es] ?? es : es);
+  // Cacheado en Map por idioma para evitar recalcular titleCase + regex en cada render.
+  const t = useCallback((es) => {
+    const bucket = TITLE_CACHE[lang];
+    const hit = bucket.get(es);
+    if (hit !== undefined) return hit;
+    const out = titleCase(lang === 'en' ? TRANSLATIONS[es] ?? es : es);
+    bucket.set(es, out);
+    return out;
+  }, [lang]);
 
-  return <LangContext.Provider value={{ lang, setLang, toggle, t }}>{children}</LangContext.Provider>;
+  const value = useMemo(() => ({ lang, setLang, toggle, t }), [lang, setLang, toggle, t]);
+
+  return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
 }
 
 export function useLang() {

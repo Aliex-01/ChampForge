@@ -549,7 +549,7 @@ export function SpeedTierView({ data }) {
                       className="absolute bottom-1.5 -translate-x-1/2 flex flex-col items-center group cursor-pointer transition-[left,transform] duration-500 ease-out hover:scale-110 hover:z-20"
                       style={{ left: `${pct}%`, zIndex: 10 + idx }}
                     >
-                      <PokemonSprite speciesId={s.speciesId} className="w-9 h-9 object-contain drop-shadow" />
+                      <PokemonSprite speciesId={s.speciesId} glow="sm" className="w-9 h-9 object-contain drop-shadow" />
                       <span className={`font-mono text-[10px] font-bold text-white px-1.5 py-0 rounded-full -mt-1 leading-tight transition-colors duration-300 ${
                         trickRoom ? 'bg-purple-500' : 'bg-poke-pink'
                       }`}>
@@ -720,7 +720,7 @@ export function SpeedTierView({ data }) {
                             : 'bg-poke-dark/60 border-poke-accent/40'
                         }`}
                       >
-                        <PokemonSprite speciesId={e.speciesId} className="w-8 h-8 object-contain shrink-0" />
+                        <PokemonSprite speciesId={e.speciesId} glow="sm" className="w-10 h-10 object-contain shrink-0" />
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-white truncate flex items-center gap-1.5">
                             {t(e.name)}
@@ -831,7 +831,7 @@ function SpeciesPicker({ species, placeholder, onPick }) {
                 className="w-full text-left px-3 py-2 hover:bg-poke-accent/50 flex items-center gap-2"
                 onClick={() => { onPick(s); setQuery(''); setOpen(false); }}
               >
-                <PokemonSprite speciesId={s.id} className="w-6 h-6 object-contain shrink-0" />
+                <PokemonSprite speciesId={s.id} className="w-8 h-8 object-contain shrink-0" />
                 <span>{s.name}</span>
               </button>
             </li>

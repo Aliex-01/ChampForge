@@ -1,20 +1,76 @@
+import { useEffect, useState } from 'react';
+
 let cache = null;
 let speciesMap = null;
+let speciesByNameMap = null;
+let megaByStoneMap = null;
+let megaStonesByBaseMap = null;
+let learnsetsCache = null;
+let learnsetsPromise = null;
+
+const normName = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export async function loadChampionsData() {
   if (cache) return cache;
   const res = await fetch('/data/champions.json');
   if (!res.ok) throw new Error('No se pudo cargar la base de datos de Champions');
   cache = await res.json();
-  speciesMap = new Map(cache.species.map((s) => [s.id, s]));
+  if (cache.learnsets) learnsetsCache = cache.learnsets;
+
+  speciesMap = new Map();
+  speciesByNameMap = new Map();
+  megaByStoneMap = new Map();
+  megaStonesByBaseMap = new Map();
+
+  for (const s of cache.species) {
+    speciesMap.set(s.id, s);
+    speciesByNameMap.set(normName(s.name), s);
+    speciesByNameMap.set(s.id, s);
+    if (s.isMega && s.megaStone) {
+      megaByStoneMap.set(normName(s.megaStone), s);
+      if (s.baseSpeciesId) {
+        const list = megaStonesByBaseMap.get(s.baseSpeciesId) ?? [];
+        list.push(s.megaStone);
+        megaStonesByBaseMap.set(s.baseSpeciesId, list);
+      }
+    }
+  }
   return cache;
+}
+
+/** Carga bajo demanda /data/learnsets.json (cacheado en memoria). */
+export function loadLearnsets() {
+  if (learnsetsCache) return Promise.resolve(learnsetsCache);
+  if (!learnsetsPromise) {
+    learnsetsPromise = fetch('/data/learnsets.json')
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((ls) => {
+        learnsetsCache = ls;
+        if (cache) cache.learnsets = ls;
+        return ls;
+      })
+      .catch(() => ({}));
+  }
+  return learnsetsPromise;
+}
+
+/** Hook que asegura la carga de learnsets y re-renderiza cuando llegan. */
+export function useLearnsets() {
+  const [ls, setLs] = useState(() => learnsetsCache);
+  useEffect(() => {
+    if (learnsetsCache) return;
+    let active = true;
+    loadLearnsets().then((loaded) => {
+      if (active) setLs(loaded);
+    });
+    return () => { active = false; };
+  }, []);
+  return ls;
 }
 
 export function getSpecies(id) {
   return speciesMap?.get(id);
 }
-
-const normName = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /**
  * Devuelve el nombre localizado de un movimiento/habilidad/objeto/naturaleza.
@@ -55,22 +111,16 @@ export function localizeItemDesc(itemName, lang) {
   return cache?.es?.itemDesc?.[k] ?? en;
 }
 
-/** Busca la especie mega cuya megapiedra coincide con `stone` (para parsear |-mega|). */
+/** Busca la especie mega cuya megapiedra coincide con `stone` (O(1) vía Map). */
 export function getMegaByStone(stone) {
-  if (!cache || !stone) return undefined;
-  const n = stone.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return cache.species.find(
-    (s) => s.isMega && s.megaStone && s.megaStone.toLowerCase().replace(/[^a-z0-9]/g, '') === n,
-  );
+  if (!megaByStoneMap || !stone) return undefined;
+  return megaByStoneMap.get(normName(stone));
 }
 
 export function getSpeciesByName(name) {
-  if (!cache) return undefined;
-  const normalized = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return cache.species.find(
-    (s) => s.name.toLowerCase().replace(/[^a-z0-9]/g, '') === normalized ||
-      s.id === name.toLowerCase().replace(/[^a-z0-9-]/g, '')
-  );
+  if (!speciesByNameMap || !name) return undefined;
+  return speciesByNameMap.get(normName(name))
+    ?? speciesByNameMap.get(name.toLowerCase().replace(/[^a-z0-9-]/g, ''));
 }
 
 export function searchSpecies(query, data, limit = 30) {
@@ -82,10 +132,12 @@ export function searchSpecies(query, data, limit = 30) {
 }
 
 export function getLearnset(speciesId, data) {
-  const own = data.learnsets[speciesId];
+  const ls = learnsetsCache ?? data?.learnsets;
+  if (!ls) return [];
+  const own = ls[speciesId];
   if (own?.length) return own;
   const sp = speciesMap?.get(speciesId);
-  if (sp?.baseSpeciesId) return data.learnsets[sp.baseSpeciesId] ?? [];
+  if (sp?.baseSpeciesId) return ls[sp.baseSpeciesId] ?? [];
   return [];
 }
 
@@ -131,10 +183,7 @@ export function getMegaStoneNames() {
   return megaStoneSet ?? new Set();
 }
 
-/** Megapiedras que corresponden a una especie base (la X/Y si las hay). */
+/** Megapiedras que corresponden a una especie base (O(1) vía Map). */
 export function getMegaStonesForSpecies(speciesId) {
-  if (!cache) return [];
-  return cache.species
-    .filter((s) => s.isMega && s.baseSpeciesId === speciesId && s.megaStone)
-    .map((s) => s.megaStone);
+  return megaStonesByBaseMap?.get(speciesId) ?? [];
 }

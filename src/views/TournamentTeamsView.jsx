@@ -5,6 +5,7 @@ import { getSpeciesByName, getSpecies, localizeName } from '../lib/championsData
 import { parseShowdownTeam } from '../lib/showdownImport';
 import { createEmptyTeam, createEmptyPokemon } from '../types/pokemon';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
+import { FavoriteButton, StarIcon } from '../components/FavoriteButton';
 import { Dropdown } from '../components/Dropdown';
 import { Modal } from '../components/Modal';
 import { Icon } from '../components/Icons';
@@ -67,14 +68,6 @@ const spriteId = (name) => {
   }
 };
 
-function StarIcon({ filled, className = 'w-4 h-4' }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5" />
-    </svg>
-  );
-}
-
 const FAVS_KEY = 'champions-tournament-favs';
 function loadFavs() {
   try {
@@ -96,7 +89,6 @@ export function TournamentTeamsView({ data }) {
   const [onlyCode, setOnlyCode] = useState(false);
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [favs, setFavs] = useState(loadFavs);
-  const [burstId, setBurstId] = useState(null);
   const [qPlayer, setQPlayer] = useState('');
   const [qEvent, setQEvent] = useState('');
   const [qMon, setQMon] = useState('');
@@ -301,39 +293,13 @@ export function TournamentTeamsView({ data }) {
                       {tm.date && <span className="text-slate-500"> · {tm.date}</span>}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    aria-label={t('Favoritos')}
+                  <FavoriteButton
+                    active={favSet.has(tm.id)}
+                    onToggle={() => toggleFav(tm.id)}
+                    ariaLabel={t('Favoritos')}
                     title={favSet.has(tm.id) ? t('Quitar de favoritos') : t('Añadir a favoritos')}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const adding = !favSet.has(tm.id);
-                      toggleFav(tm.id);
-                      if (adding) {
-                        setBurstId(tm.id);
-                        setTimeout(() => setBurstId((cur) => (cur === tm.id ? null : cur)), 480);
-                      }
-                    }}
-                    className={`relative p-1.5 rounded-lg transition-all active:scale-90 shrink-0 ${
-                      burstId === tm.id ? 'fav-burst' : ''
-                    } ${
-                      favSet.has(tm.id)
-                        ? 'text-amber-400 hover:bg-amber-400/10'
-                        : 'text-slate-500 hover:text-amber-300 hover:bg-white/5'
-                    }`}
-                  >
-                    <StarIcon filled={favSet.has(tm.id)} className="w-4 h-4" />
-                    {burstId === tm.id && (
-                      <>
-                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '0px', '--ty': '-18px' }} aria-hidden />
-                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '16px', '--ty': '-10px' }} aria-hidden />
-                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '16px', '--ty': '10px' }} aria-hidden />
-                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '0px', '--ty': '18px' }} aria-hidden />
-                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '-16px', '--ty': '10px' }} aria-hidden />
-                        <span className="fav-spark" style={{ top: '50%', left: '50%', '--tx': '-16px', '--ty': '-10px' }} aria-hidden />
-                      </>
-                    )}
-                  </button>
+                    stopPropagation
+                  />
                 </div>
 
                 {/* Escaparate de los 6 Pokémon */}
@@ -458,7 +424,7 @@ export function TournamentTeamsView({ data }) {
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {selected.mons.map((m, j) => (
                   <div key={j} className="flex flex-col items-center gap-1">
-                    <PokemonSprite speciesId={spriteId(m)} skeleton className="w-14 h-14 object-contain" />
+                    <PokemonSprite speciesId={spriteId(m)} skeleton glow className="w-14 h-14 object-contain" />
                     <span className="text-[10px] text-center text-gray-300 truncate w-full">{m}</span>
                   </div>
                 ))}

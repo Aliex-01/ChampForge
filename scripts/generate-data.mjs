@@ -495,7 +495,6 @@ const output = {
   generatedAt: new Date().toISOString(),
   format: 'gen9championsvgc2026regmd',
   species: speciesList,
-  learnsets,
   items: [...items].sort(),
   itemSprites,
   itemDesc,
@@ -511,7 +510,8 @@ const output = {
 };
 
 writeFileSync(join(outDir, 'champions.json'), JSON.stringify(output));
-console.log(`Wrote ${speciesList.length} species to public/data/champions.json`);
+writeFileSync(join(outDir, 'learnsets.json'), JSON.stringify(learnsets));
+console.log(`Wrote ${speciesList.length} species to public/data/champions.json and learnsets to public/data/learnsets.json`);
 
 // --- Builds Meta: estadísticas de uso de Smogon (chaos JSON, sin CORS desde Node) ---
 const STATS_RATING = '1760';

@@ -1,5 +1,6 @@
-import { getSpecies, getSpriteUrls, localizeName } from './championsData';
-import { convertInvestment, formatNatureLabel } from './stats';
+import { getSpecies, localizeName } from './championsData';
+import { formatNatureLabel, STAT_KEYS, STAT_LABELS, toChampionsSp } from './stats';
+import { loadSprite, roundRect, fitText, downloadCanvasPng, toFileSlug } from './canvasUtils';
 
 const TYPE_COLORS = {
   Normal: '#a8a77a',
@@ -22,45 +23,6 @@ const TYPE_COLORS = {
   Fairy: '#d685ad',
 };
 
-const STAT_LABELS = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
-
-function loadImage(url) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
-}
-
-async function loadFirstSprite(speciesId) {
-  for (const url of getSpriteUrls(speciesId)) {
-    const img = await loadImage(url);
-    if (img) return img;
-  }
-  return null;
-}
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function fitText(ctx, text, maxW) {
-  if (ctx.measureText(text).width <= maxW) return text;
-  let s = text;
-  while (s.length > 1 && ctx.measureText(`${s}…`).width > maxW) {
-    s = s.slice(0, -1);
-  }
-  return `${s}…`;
-}
-
 /**
  * Genera y descarga una imagen PNG estilo Team Sheet (2×3) del equipo.
  * `mode`: 'full' (incluye naturaleza y stat points) o 'open' (lista abierta).
@@ -70,7 +32,7 @@ export async function exportTeamSheetPng({ team, data, mode = 'full', lang = 'es
   if (mons.length === 0) return false;
 
   const W = 1200;
-  const H = mode === 'full' ? 760 : 700;
+  const H = mode === 'full' ? 760 : 728;
   const DPR = 2;
 
   const canvas = document.createElement('canvas');
@@ -116,7 +78,7 @@ export async function exportTeamSheetPng({ team, data, mode = 'full', lang = 'es
   ctx.fillText(modeLabel, W - 36 - badgeW + 14, 54);
 
   // Precargar sprites en paralelo
-  const sprites = await Promise.all(mons.map((m) => loadFirstSprite(m.speciesId)));
+  const sprites = await Promise.all(mons.map((m) => loadSprite(m.speciesId)));
 
   // Rejilla 3 columnas × 2 filas
   const cols = 3;
@@ -124,7 +86,7 @@ export async function exportTeamSheetPng({ team, data, mode = 'full', lang = 'es
   const startY = 96;
   const gap = 18;
   const cardW = (W - padX * 2 - gap * (cols - 1)) / cols;
-  const cardH = mode === 'full' ? 298 : 268;
+  const cardH = mode === 'full' ? 298 : 282;
 
   for (let i = 0; i < 6; i++) {
     const col = i % cols;
@@ -231,20 +193,19 @@ export async function exportTeamSheetPng({ team, data, mode = 'full', lang = 'es
       }
     }
 
-    // Naturaleza y Stat Points en modo completo
+    // Naturaleza (en ambos modos: completo y lista abierta) y Stat Points (solo modo completo)
+    const natLabel = formatNatureLabel(mon.nature, localizeName('natures', mon.nature, lang));
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '500 11px Inter, "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(fitText(ctx, natLabel, cardW - 28), x + 14, y + 266);
+
     if (mode === 'full') {
-      const evs = mon.evMode === 'champions'
-        ? mon.evs
-        : convertInvestment(mon.evs, 'traditional', 'champions');
-      const spreadParts = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
+      const evs = toChampionsSp(mon.evs, mon.evMode ?? 'champions');
+      const spreadParts = STAT_KEYS
         .filter((k) => evs[k] > 0)
         .map((k) => `${evs[k]} ${STAT_LABELS[k]}`);
       const spreadStr = spreadParts.length ? spreadParts.join(' / ') : (lang === 'en' ? 'No SP' : 'Sin SP');
-      const natLabel = formatNatureLabel(mon.nature, localizeName('natures', mon.nature, lang));
 
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = '500 11px Inter, "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(fitText(ctx, natLabel, cardW - 28), x + 14, y + 266);
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '600 11px Inter, "Segoe UI", system-ui, sans-serif';
       ctx.fillText(fitText(ctx, `SP: ${spreadStr}`, cardW - 28), x + 14, y + 284);
@@ -256,16 +217,5 @@ export async function exportTeamSheetPng({ team, data, mode = 'full', lang = 'es
   ctx.font = '500 11px Inter, "Segoe UI", system-ui, sans-serif';
   ctx.fillText('champions-team-lab.pages.dev', 36, H - 14);
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) return false;
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const slug = (team.name || 'equipo').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'equipo';
-  a.href = url;
-  a.download = `${slug}-${mode === 'full' ? 'completo' : 'open'}.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return true;
+  return downloadCanvasPng(canvas, `${toFileSlug(team.name)}-${mode === 'full' ? 'completo' : 'open'}.png`);
 }

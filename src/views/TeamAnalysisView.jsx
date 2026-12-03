@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTeam } from '../store/teamStore';
-import { getSpecies, getSpeciesByName } from '../lib/championsData';
+import { getSpecies, getSpeciesByName, localizeName } from '../lib/championsData';
 import { getTypeEffectiveness, TYPE_NAMES } from '../lib/typeChart';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { PokemonSprite } from '../components/PokemonSprite';
@@ -86,7 +86,7 @@ const SET = {
   ]),
 };
 const WEATHER_ABILITIES = new Set(['Drought', 'Drizzle', 'Sand Stream', 'Snow Warning', 'Orichalcum Pulse', 'Desolate Land', 'Primordial Sea']);
-const TERRAIN_ABILITIES = new Set(['Electric Surge', 'Grassy Surge', 'Psychic Surge', 'Misty Surge', 'Hadron Engine']);
+const TERRAIN_ABILITIES = new Set(['Electric Surge', 'Grassy Surge', 'Psychic Surge', 'Misty Surge', 'Hadron Engine', 'Seed Sower']);
 
 // ---- Sinergias de clima/terreno ----
 const WEATHER_BY_ABILITY = {
@@ -105,7 +105,8 @@ const WEATHER_ABUSERS = {
 };
 const TERRAIN_BY_ABILITY = {
   'Electric Surge': 'electric', 'Hadron Engine': 'electric',
-  'Grassy Surge': 'grassy', 'Psychic Surge': 'psychic', 'Misty Surge': 'misty',
+  'Grassy Surge': 'grassy', 'Seed Sower': 'grassy',
+  'Psychic Surge': 'psychic', 'Misty Surge': 'misty',
 };
 const TERRAIN_BY_MOVE = {
   electricterrain: 'electric', grassyterrain: 'grassy', psychicterrain: 'psychic', mistyterrain: 'misty',
@@ -412,12 +413,27 @@ export function TeamAnalysisView({ data }) {
       if (abusers.length) synergies.push(`${t(WEATHER_LABEL[w])} + ${abusers.map((a) => a.name).join(', ')} (${t('aprovecha el clima')})`);
     }
     if (activeWeathers.size >= 2) antiSynergies.push(`${t('Dos climas distintos se anulan entre sí:')} ${[...activeWeathers].map((w) => t(WEATHER_LABEL[w])).join(' / ')}`);
-    // Terrenos.
+    // Terrenos (por habilidad, habilidad pre-mega o movimiento).
     const activeTerrains = new Set();
+    const terrainSettersByType = { electric: [], grassy: [], psychic: [], misty: [] };
     for (const m of mons) {
-      const tr = TERRAIN_BY_ABILITY[m.ability];
-      if (tr) activeTerrains.add(tr);
-      for (const id of m.moveIds) if (TERRAIN_BY_MOVE[id]) activeTerrains.add(TERRAIN_BY_MOVE[id]);
+      for (const ab of [m.ability, m.p.preMegaAbility].filter(Boolean)) {
+        const tr = TERRAIN_BY_ABILITY[ab];
+        if (tr) {
+          activeTerrains.add(tr);
+          const entry = `${m.name} · ${localizeName('abilities', ab, lang)}`;
+          if (!terrainSettersByType[tr].includes(entry)) terrainSettersByType[tr].push(entry);
+        }
+      }
+      for (const id of m.moveIds) {
+        const tr = TERRAIN_BY_MOVE[id];
+        if (tr) {
+          activeTerrains.add(tr);
+          const moveLabel = localizeName('moves', data.moveNames?.[id] ?? id, lang);
+          const entry = `${m.name} · ${moveLabel}`;
+          if (!terrainSettersByType[tr].includes(entry)) terrainSettersByType[tr].push(entry);
+        }
+      }
     }
     if (activeTerrains.has('psychic')) {
       synergies.push(`${t('Terreno Psíquico')} (${t('bloquea prioridad rival')})`);
@@ -433,17 +449,23 @@ export function TeamAnalysisView({ data }) {
       const gliders = mons.filter((m) => m.moveIds.includes('grassyglide'));
       if (gliders.length) synergies.push(`${t('Terreno Hierba')} + Grassy Glide (${gliders.map((g) => g.name).join(', ')})`);
     }
-    // Semillas de terreno (+ Unburden si aplica).
+    // Semillas de terreno ↔ habilidades/movimientos que activan su campo (+ Unburden si aplica).
     const SEED_BY_TERRAIN = {
       electric: 'Electric Seed', grassy: 'Grassy Seed', psychic: 'Psychic Seed', misty: 'Misty Seed',
     };
     const TERRAIN_LABEL = { electric: 'Terreno Eléctrico', grassy: 'Terreno Hierba', psychic: 'Terreno Psíquico', misty: 'Terreno Niebla' };
-    for (const tr of activeTerrains) {
-      const seed = SEED_BY_TERRAIN[tr];
+    for (const [tr, seed] of Object.entries(SEED_BY_TERRAIN)) {
       const holders = mons.filter((m) => m.p.item === seed);
-      if (holders.length) {
-        const unb = holders.some((h) => h.ability === 'Unburden');
-        synergies.push(`${t(TERRAIN_LABEL[tr])} + ${seed} (${holders.map((h) => h.name).join(', ')}${unb ? ' · Unburden' : ''})`);
+      if (!holders.length) continue;
+      const seedLabel = localizeName('items', seed, lang);
+      const holdersText = holders
+        .map((h) => (h.ability === 'Unburden' ? `${h.name} · ${localizeName('abilities', 'Unburden', lang)}` : h.name))
+        .join(', ');
+      if (activeTerrains.has(tr)) {
+        const settersText = terrainSettersByType[tr].join(', ');
+        synergies.push(`${t(TERRAIN_LABEL[tr])} (${settersText}) + ${seedLabel} (${holdersText})`);
+      } else {
+        antiSynergies.push(`${seedLabel} (${holders.map((h) => h.name).join(', ')}) ${t('sin')} ${t(TERRAIN_LABEL[tr])} ${t('en el equipo.')}`);
       }
     }
     // Ataques de área con aliado inmune (Disquake, Surf + Absorbe Agua, etc.).
@@ -521,7 +543,7 @@ export function TeamAnalysisView({ data }) {
     const attackBalance = { physOnly, specOnly, mixedCount };
 
     return { mons, weakByType, unresisted, offGaps, tailwind, trickRoom, speedCtrl, redirection, fakeOut, recovery, priority, protectArea, allySupport, protect, weatherSetters, terrainSetters, intimidate, scarf, roles, warnings, archetype, archetypeSecondary, synergies, antiSynergies, scores, total, avgSpe, attackBalance };
-  }, [activeTeam, data, tc, t]);
+  }, [activeTeam, data, tc, t, lang]);
 
   // ---- Amenazas del meta (#1) ----
   const radarVals = useAnimatedRadar(
@@ -675,7 +697,7 @@ export function TeamAnalysisView({ data }) {
 
       <div className="grid gap-4 lg:grid-cols-2 items-start">
         {/* ── Resumen: Radar SVG + Puntuación por categoría ── */}
-        <div className="panel p-4 animate-fade-in-up">
+        <div className="panel p-4 lg:col-span-2 animate-fade-in-up">
           <h3 className="font-semibold mb-2 inline-flex items-center gap-1.5"><Icon name="barChart" className="w-4 h-4 text-poke-pink" />{t('Perfil del equipo (Radar)')}
             <InfoTooltip label={t('Más información')} side="bottom">
               {lang === 'en'
@@ -730,11 +752,21 @@ export function TeamAnalysisView({ data }) {
           </div>
         </div>
 
-        {/* Avisos y Sinergias unificados */}
+        {/* Sinergias */}
         <div className="panel p-4 animate-fade-in-up space-y-3" style={{ animationDelay: '40ms' }}>
-          <h3 className="font-semibold text-poke-pink inline-flex items-center gap-1.5"><Icon name="sparkles" className="w-4 h-4" />{t('Avisos y Sinergias')}</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-semibold text-emerald-400 inline-flex items-center gap-1.5">
+              <Icon name="sparkles" className="w-4 h-4" />
+              {t('Sinergias')}
+            </h3>
+            <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              {analysis.synergies.length}
+            </span>
+          </div>
 
-          {analysis.synergies.length > 0 && (
+          {analysis.synergies.length === 0 ? (
+            <p className="text-sm text-gray-400">{t('No se detectan sinergias específicas todavía.')}</p>
+          ) : (
             <ul className="space-y-1.5 text-sm">
               {analysis.synergies.map((s, i) => (
                 <li key={`s${i}`} className="flex items-start gap-2 text-emerald-300 bg-emerald-500/[0.07] border border-emerald-500/20 rounded-lg px-2.5 py-1.5 animate-fade-in-up" style={{ animationDelay: `${i * 40}ms` }}>
@@ -744,6 +776,19 @@ export function TeamAnalysisView({ data }) {
               ))}
             </ul>
           )}
+        </div>
+
+        {/* Avisos y anti-sinergias */}
+        <div className="panel p-4 animate-fade-in-up space-y-3" style={{ animationDelay: '60ms' }}>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-semibold text-amber-400 inline-flex items-center gap-1.5">
+              <Icon name="alert" className="w-4 h-4" />
+              {t('Avisos')}
+            </h3>
+            <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              {analysis.warnings.length + analysis.antiSynergies.length}
+            </span>
+          </div>
 
           {analysis.warnings.length === 0 && analysis.antiSynergies.length === 0 ? (
             <p className="text-sm text-emerald-400">{t('Sin huecos evidentes. ¡Buen equipo!')}</p>

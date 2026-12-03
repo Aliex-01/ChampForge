@@ -515,7 +515,7 @@ function ShowdownExport({ team, data }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const [exportingPng, setExportingPng] = useState(false);
-  // 'full' = todo (EVs, naturaleza…); 'open' = lista abierta (sin EVs/naturaleza).
+  // 'full' = todo (EVs/SP, naturaleza…); 'open' = lista abierta (sin EVs/SP, con naturaleza).
   const [mode, setMode] = useState('full');
 
   const exportText = team.pokemon
@@ -538,8 +538,8 @@ function ShowdownExport({ team, data }) {
           .map((k) => `${evs[k]} ${SHOWDOWN_STAT_LABELS[k]}`)
           .join(' / ');
         if (evLine) lines.push(`EVs: ${evLine}`);
-        lines.push(`${p.nature} Nature`);
       }
+      if (p.nature) lines.push(`${p.nature} Nature`);
       for (const move of p.moves.filter(Boolean)) {
         lines.push(`- ${data.moveNames?.[move] ?? move}`);
       }
