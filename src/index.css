@@ -47,16 +47,16 @@ body {
 }
 
 .type-normal { @apply bg-gray-400 text-gray-900; }
-.type-fire { @apply bg-orange-500 text-white; }
-.type-water { @apply bg-blue-500 text-white; }
+.type-fire { @apply bg-orange-600 text-white; }
+.type-water { @apply bg-blue-600 text-white; }
 .type-electric { @apply bg-yellow-400 text-gray-900; }
-.type-grass { @apply bg-green-500 text-white; }
+.type-grass { @apply bg-green-700 text-white; }
 .type-ice { @apply bg-cyan-300 text-gray-900; }
 .type-fighting { @apply bg-red-700 text-white; }
-.type-poison { @apply bg-purple-500 text-white; }
+.type-poison { @apply bg-purple-600 text-white; }
 .type-ground { @apply bg-amber-700 text-white; }
-.type-flying { @apply bg-indigo-400 text-white; }
-.type-psychic { @apply bg-pink-500 text-white; }
+.type-flying { @apply bg-indigo-600 text-white; }
+.type-psychic { @apply bg-pink-600 text-white; }
 .type-bug { @apply bg-lime-500 text-gray-900; }
 .type-rock { @apply bg-yellow-700 text-white; }
 .type-ghost { @apply bg-purple-700 text-white; }
@@ -64,6 +64,9 @@ body {
 .type-dark { @apply bg-gray-700 text-white; }
 .type-steel { @apply bg-gray-400 text-gray-900; }
 .type-fairy { @apply bg-pink-300 text-gray-900; }
+
+/* Contraste WCAG AA (≥ 4.5:1) para textos rosa sobre paneles oscuros */
+.text-poke-pink { color: #ff758c; }
 
 /* Halo sutil del tipo principal detrás de sprites */
 [class*="type-glow-"] {
@@ -93,7 +96,7 @@ body {
 }
 
 .btn-primary {
-  @apply px-4 py-2 bg-poke-pink hover:bg-poke-pink/80 text-white rounded-lg font-medium transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] cursor-pointer;
+  @apply px-4 py-2 bg-[#d63653] hover:bg-poke-pink text-white rounded-lg font-medium transition-all duration-150 hover:-translate-y-px active:translate-y-0 active:scale-[0.97] cursor-pointer;
 }
 
 .btn-secondary {
@@ -218,13 +221,13 @@ body {
   animation: green-flash 1s ease-out;
 }
 
-/* Entrada de página al cambiar de vista */
+/* Entrada de página al cambiar de vista (sin opacity:0 para no retrasar LCP) */
 @keyframes page-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
 }
 .page-enter {
-  animation: page-enter 0.3s ease-out;
+  animation: page-enter 0.22s ease-out;
 }
 
 /* Barra que crece desde 0 al aparecer (escala horizontal) */
@@ -256,13 +259,13 @@ body {
   animation: modal-pop 0.22s ease-out;
 }
 
-/* Transición al cambiar de página (ruta) */
+/* Transición al cambiar de página (ruta, sin opacity:0 para no retrasar LCP) */
 @keyframes route-enter {
-  from { opacity: 0; transform: scale(0.99); }
-  to { opacity: 1; transform: scale(1); }
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
 }
 .route-enter {
-  animation: route-enter 0.28s ease-out;
+  animation: route-enter 0.22s ease-out;
 }
 
 /* Badge MEGA: destello que barre cada cierto tiempo */

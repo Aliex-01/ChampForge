@@ -332,10 +332,10 @@ export function Layout() {
           </div>
         </header>
 
-      <main className="flex-1 min-h-[82vh] max-w-7xl mx-auto w-full px-4 py-6">
+      <main className="flex-1 min-h-screen max-w-7xl mx-auto w-full px-4 py-6">
         <Suspense
           fallback={
-            <div className="min-h-[75vh] flex items-center justify-center py-24">
+            <div className="min-h-screen flex items-center justify-center py-24">
               <Logo className="w-10 h-10 animate-bounce" />
             </div>
           }

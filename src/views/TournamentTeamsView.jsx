@@ -54,7 +54,7 @@ function CodeButton({ code, t }) {
   );
 }
 
-const PAGE = 24;
+const PAGE = 12;
 // Resuelve el id de especie probando el nombre y, si no casa (formas cosméticas
 // tipo «Maushold-Four», «Vivillon-Fancy»…), recortando el sufijo de forma.
 const spriteId = (name) => {

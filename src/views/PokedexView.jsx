@@ -170,7 +170,7 @@ const PokedexCard = memo(function PokedexCard({ s, isMega, usage, onSelect }) {
           {s.abilities.map(abilityLabel).join(' · ')}
         </div>
         <div className="mt-1.5 flex flex-col gap-0.5">
-          {STAT_KEYS.map((k, i) => <StatBar key={k} label={t(STAT_LABEL[k])} value={s.baseStats[k]} animate delay={i * 40} />)}
+          {STAT_KEYS.map((k) => <StatBar key={k} label={t(STAT_LABEL[k])} value={s.baseStats[k]} />)}
         </div>
         <div className="text-[10px] mt-1 flex items-center justify-between">
           {usage > 0 ? (
@@ -339,8 +339,9 @@ export function PokedexView({ data }) {
   const moveLabel = (id) => localizeName('moves', data.moveNames[id] ?? id, lang);
   const abilityLabel = (a) => localizeName('abilities', a, lang);
 
-  // Renderizado progresivo: monta 60 tarjetas iniciales y carga más al hacer scroll.
-  const DEX_PAGE = 60;
+  // Renderizado progresivo: monta 24 tarjetas iniciales y carga +36 al hacer scroll.
+  const DEX_PAGE = 24;
+  const DEX_STEP = 36;
   const resultsKey = `${debouncedQuery}|${selTypes.join(',')}|${ability}|${selMoves.join(',')}|${megaFilter}|${sort}|${asc}|${JSON.stringify(statMins)}`;
   const [visibleState, setVisibleState] = useState({ key: '', count: DEX_PAGE });
   const visibleCount = visibleState.key === resultsKey ? visibleState.count : DEX_PAGE;
@@ -355,7 +356,7 @@ export function PokedexView({ data }) {
         if (entries[0]?.isIntersecting) {
           setVisibleState((prev) => ({
             key: resultsKey,
-            count: (prev.key === resultsKey ? prev.count : DEX_PAGE) + DEX_PAGE,
+            count: (prev.key === resultsKey ? prev.count : DEX_PAGE) + DEX_STEP,
           }));
         }
       },

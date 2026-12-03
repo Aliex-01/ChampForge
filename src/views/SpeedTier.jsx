@@ -393,13 +393,42 @@ export function SpeedTierView({ data }) {
 
   const maxSpeed = Math.max(1, ...groups.map((g) => g.speed));
 
-  // Las filas se deslizan a su nueva posición al reordenar (Tailwind, TR, Scarf…).
-  const flipBodyRef = useFlip(visibleGroups);
+  // Renderizado progresivo de filas dentro de la tabla para no bloquear el hilo principal.
+  const SPEED_PAGE = 30;
+  const SPEED_STEP = 40;
+  const filterKey = `${searchQuery}|${typeFilter}|${speedMin}|${speedMax}|${tailwind}|${weather}|${trickRoom}|${unburden}`;
+  const [rowsState, setRowsState] = useState({ key: '', count: SPEED_PAGE });
+  const renderedCount = rowsState.key === filterKey ? rowsState.count : SPEED_PAGE;
+  const shownGroups = useMemo(() => visibleGroups.slice(0, renderedCount), [visibleGroups, renderedCount]);
+
+  // Las filas se deslizan a su nueva posición al reordenar (solo con listas manejables).
+  const flipBodyRef = useFlip(shownGroups, shownGroups.length <= 60);
 
   // id de fila a partir de su key (sin caracteres problemáticos para el DOM).
   const tableScrollRef = useRef(null);
+  const sentinelRowRef = useRef(null);
+
+  useEffect(() => {
+    const el = sentinelRowRef.current;
+    const root = tableScrollRef.current;
+    if (!el || !root || renderedCount >= visibleGroups.length) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setRowsState((prev) => ({
+            key: filterKey,
+            count: (prev.key === filterKey ? prev.count : SPEED_PAGE) + SPEED_STEP,
+          }));
+        }
+      },
+      { root, rootMargin: '240px' },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [renderedCount, visibleGroups.length, filterKey]);
+
   const rowId = (key) => `speedrow-${key.replace(/[^a-z0-9]/gi, '-')}`;
-  const goToRow = (key) => {
+  const scrollToRowEl = (key) => {
     const container = tableScrollRef.current;
     const el = document.getElementById(rowId(key));
     if (!container || !el) return;
@@ -413,6 +442,15 @@ export function SpeedTierView({ data }) {
     void el.offsetWidth; // reinicia la animación
     el.classList.add('row-flash');
   };
+  const goToRow = (key) => {
+    const idx = visibleGroups.findIndex((g) => g.key === key);
+    if (idx >= renderedCount) {
+      setRowsState({ key: filterKey, count: idx + 15 });
+      setTimeout(() => scrollToRowEl(key), 30);
+    } else {
+      scrollToRowEl(key);
+    }
+  };
 
   // Si se llega desde un atajo del Team Builder (?mon=speciesId), centra su fila.
   useEffect(() => {
@@ -424,22 +462,14 @@ export function SpeedTierView({ data }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monParam]);
 
-  // Al entrar, las barras crecen desde 0 hasta su anchura (transición en el render).
-  // setTimeout (no rAF) para que dispare aunque la pestaña no esté en primer plano.
-  const [barsReady, setBarsReady] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setBarsReady(true), 50);
-    return () => clearTimeout(id);
-  }, []);
-
   // Reordenamiento animado (FLIP): cuando las filas cambian de posición al togglear
   // un modificador, se deslizan suavemente a su nuevo sitio en vez de saltar.
-  // Se omite con listas muy largas (>80 grupos) para evitar forced-reflow pesado.
+  // Se omite con listas muy largas (>60 grupos) para evitar forced-reflow pesado.
   const prevRects = useRef(new Map());
   useLayoutEffect(() => {
     const container = tableScrollRef.current;
     if (!container) return;
-    if (visibleGroups.length > 80 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (shownGroups.length > 60 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       prevRects.current = new Map();
       return;
     }
@@ -462,7 +492,7 @@ export function SpeedTierView({ data }) {
       }
     });
     prevRects.current = newRects;
-  }, [visibleGroups]);
+  }, [shownGroups]);
 
   const toggleWeather = (w) => setWeather((cur) => (cur === w ? 'none' : w));
 
@@ -700,7 +730,7 @@ export function SpeedTierView({ data }) {
                   {t('Ningún Pokémon coincide con los filtros.')}
                 </td>
               </tr>
-            ) : visibleGroups.map((g, i) => {
+            ) : shownGroups.map((g, i) => {
               const barColor = g.hasTeam
                 ? 'bg-poke-pink'
                 : g.items[0].boostItem
@@ -757,10 +787,9 @@ export function SpeedTierView({ data }) {
                 <td className="px-3 py-2 align-top pt-2.5">
                   <div className="h-2 rounded-full bg-black/35 overflow-hidden">
                     <div
-                      className={`h-full rounded-full transition-[width] duration-700 ease-out ${barColor}`}
+                      className={`h-full rounded-full ${barColor}`}
                       style={{
-                        width: `${barsReady ? (g.speed / maxSpeed) * 100 : 0}%`,
-                        transitionDelay: barsReady ? `${Math.min(i * 12, 400)}ms` : '0ms',
+                        width: `${(g.speed / maxSpeed) * 100}%`,
                       }}
                     />
                   </div>
@@ -783,6 +812,19 @@ export function SpeedTierView({ data }) {
               </tr>
               );
             })}
+            {renderedCount < visibleGroups.length && (
+              <tr ref={sentinelRowRef}>
+                <td colSpan={4} className="py-3 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setRowsState({ key: filterKey, count: renderedCount + SPEED_STEP })}
+                    className="btn-secondary text-xs py-1.5 px-3"
+                  >
+                    {t('Mostrar más')} ({renderedCount} / {visibleGroups.length})
+                  </button>
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
         </div>
