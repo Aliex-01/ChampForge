@@ -8,43 +8,36 @@ import { AuthProvider } from './lib/auth';
 import { loadChampionsData, loadLearnsets } from './lib/championsData';
 import { loadMetaBuilds } from './lib/metaBuilds';
 
-// Loaders de cada vista (compartidos entre React.lazy y el prefetch inicial en paralelo).
-const ROUTE_LOADERS = {
-  '/': () => import('./views/TeamBuilder').then((m) => ({ default: m.TeamBuilder })),
-  '/speed': () => import('./views/SpeedTier').then((m) => ({ default: m.SpeedTierView })),
-  '/builds': () => import('./views/BuildsView').then((m) => ({ default: m.BuildsView })),
-  '/sets': () => import('./views/SavedSetsView').then((m) => ({ default: m.SavedSetsView })),
-  '/coverage': () => import('./views/CoverageView').then((m) => ({ default: m.CoverageView })),
+import { TeamBuilder } from './views/TeamBuilder';
+import { SpeedTierView } from './views/SpeedTier';
+import { BuildsView } from './views/BuildsView';
+import { SavedSetsView } from './views/SavedSetsView';
+import { CoverageView } from './views/CoverageView';
+import { TeamAnalysisView } from './views/TeamAnalysisView';
+import { ReplaysView } from './views/ReplaysView';
+import { TournamentTeamsView } from './views/TournamentTeamsView';
+import { PokedexView } from './views/PokedexView';
+
+// Solo las 2 vistas que arrastran @smogon/calc (~112 KB gzip) se cargan en diferido;
+// el resto vienen en el bundle principal para cambiar de pestaña sin espera ni salto extra de red.
+const HEAVY_LOADERS = {
   '/damage': () => import('./views/DamageCalcView').then((m) => ({ default: m.DamageCalcView })),
-  '/analysis': () => import('./views/TeamAnalysisView').then((m) => ({ default: m.TeamAnalysisView })),
-  '/replays': () => import('./views/ReplaysView').then((m) => ({ default: m.ReplaysView })),
   '/optimizer': () => import('./views/OptimizerView').then((m) => ({ default: m.OptimizerView })),
-  '/tournament': () => import('./views/TournamentTeamsView').then((m) => ({ default: m.TournamentTeamsView })),
-  '/dex': () => import('./views/PokedexView').then((m) => ({ default: m.PokedexView })),
 };
 
-// Arranca la carga de champions.json, el chunk de la ruta activa y builds.json
-// EN PARALELO antes incluso de montar React (elimina la cascada JS -> datos -> vista).
+// Arranca la carga de champions.json, el chunk pesado si aplica y builds.json
+// EN PARALELO antes incluso de montar React.
 const initialDataPromise = loadChampionsData();
 if (typeof window !== 'undefined') {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
-  ROUTE_LOADERS[path]?.();
+  HEAVY_LOADERS[path]?.();
   if (/^\/(dex|speed|builds|damage|analysis|optimizer)/.test(path)) {
     loadMetaBuilds();
   }
 }
 
-const TeamBuilder = lazy(ROUTE_LOADERS['/']);
-const SpeedTierView = lazy(ROUTE_LOADERS['/speed']);
-const BuildsView = lazy(ROUTE_LOADERS['/builds']);
-const SavedSetsView = lazy(ROUTE_LOADERS['/sets']);
-const CoverageView = lazy(ROUTE_LOADERS['/coverage']);
-const DamageCalcView = lazy(ROUTE_LOADERS['/damage']);
-const TeamAnalysisView = lazy(ROUTE_LOADERS['/analysis']);
-const ReplaysView = lazy(ROUTE_LOADERS['/replays']);
-const OptimizerView = lazy(ROUTE_LOADERS['/optimizer']);
-const TournamentTeamsView = lazy(ROUTE_LOADERS['/tournament']);
-const PokedexView = lazy(ROUTE_LOADERS['/dex']);
+const DamageCalcView = lazy(HEAVY_LOADERS['/damage']);
+const OptimizerView = lazy(HEAVY_LOADERS['/optimizer']);
 
 function AppRoutes({ data, error }) {
   const { t } = useLang();
