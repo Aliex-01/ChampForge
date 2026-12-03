@@ -4,6 +4,11 @@ const AuthContext = createContext(null);
 const TEAMS_KEY = 'champions-teams';
 const REPLAYS_KEY = 'champions-replays';
 const SDUSER_KEY = 'champions-sd-username';
+const CALC_SHEETS_KEY = 'dmgcalc-saved-sheets';
+const OPTIMIZER_GOALS_KEY = 'optimizer-goals';
+const TOURNAMENT_FAVS_KEY = 'champions-tournament-favs';
+const SPEEDTIER_CUSTOM_KEY = 'speedtier-custom';
+const SPEEDTIER_TOP_KEY = 'speedtier-topN';
 
 function safeParse(raw, fallback) {
   if (raw == null) return fallback;
@@ -45,13 +50,27 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
   const pushTeams = async () => {
-    // Equipos.
+    // Equipos (incluye sus etiquetas y regulaciones).
     const teams = safeParse(localStorage.getItem(TEAMS_KEY), []);
     const d = await api('/api/teams', { method: 'PUT', body: JSON.stringify({ teams }) });
     // Repeticiones + usuario de Showdown.
     const replays = safeParse(localStorage.getItem(REPLAYS_KEY), []);
     const sdUsername = safeParse(localStorage.getItem(SDUSER_KEY), '');
     await api('/api/replays', { method: 'PUT', body: JSON.stringify({ data: { replays, sdUsername } }) });
+    // Datos extra: cálculos guardados, combinador del optimizador, favoritos de torneo y Speed Tier.
+    const calcSheets = safeParse(localStorage.getItem(CALC_SHEETS_KEY), {});
+    const optimizerGoals = safeParse(localStorage.getItem(OPTIMIZER_GOALS_KEY), {});
+    const tournamentFavs = safeParse(localStorage.getItem(TOURNAMENT_FAVS_KEY), []);
+    const speedTierCustom = safeParse(localStorage.getItem(SPEEDTIER_CUSTOM_KEY), { include: [], exclude: [] });
+    const rawTopN = localStorage.getItem(SPEEDTIER_TOP_KEY);
+    const parsedTopN = rawTopN != null ? parseInt(rawTopN, 10) : null;
+    const speedTierTopN = Number.isFinite(parsedTopN) ? parsedTopN : null;
+    await api('/api/userdata', {
+      method: 'PUT',
+      body: JSON.stringify({
+        data: { calcSheets, optimizerGoals, tournamentFavs, speedTierCustom, speedTierTopN },
+      }),
+    });
     return d.count;
   };
   const pullTeams = async () => {
@@ -61,6 +80,26 @@ export function AuthProvider({ children }) {
     if (dr.data) {
       if (Array.isArray(dr.data.replays)) localStorage.setItem(REPLAYS_KEY, JSON.stringify(dr.data.replays));
       if (typeof dr.data.sdUsername === 'string') localStorage.setItem(SDUSER_KEY, JSON.stringify(dr.data.sdUsername));
+    }
+    const du = await api('/api/userdata');
+    if (du.data && typeof du.data === 'object') {
+      if (du.data.calcSheets && typeof du.data.calcSheets === 'object' && !Array.isArray(du.data.calcSheets)) {
+        localStorage.setItem(CALC_SHEETS_KEY, JSON.stringify(du.data.calcSheets));
+      }
+      if (du.data.optimizerGoals && typeof du.data.optimizerGoals === 'object' && !Array.isArray(du.data.optimizerGoals)) {
+        localStorage.setItem(OPTIMIZER_GOALS_KEY, JSON.stringify(du.data.optimizerGoals));
+      }
+      if (Array.isArray(du.data.tournamentFavs)) {
+        localStorage.setItem(TOURNAMENT_FAVS_KEY, JSON.stringify(du.data.tournamentFavs));
+      }
+      if (du.data.speedTierCustom && typeof du.data.speedTierCustom === 'object') {
+        const include = Array.isArray(du.data.speedTierCustom.include) ? du.data.speedTierCustom.include : [];
+        const exclude = Array.isArray(du.data.speedTierCustom.exclude) ? du.data.speedTierCustom.exclude : [];
+        localStorage.setItem(SPEEDTIER_CUSTOM_KEY, JSON.stringify({ include, exclude }));
+      }
+      if (typeof du.data.speedTierTopN === 'number' && Number.isFinite(du.data.speedTierTopN)) {
+        localStorage.setItem(SPEEDTIER_TOP_KEY, String(du.data.speedTierTopN));
+      }
     }
     location.reload();
   };

@@ -83,7 +83,7 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `InfoTooltip.jsx` | Icono (i) que muestra un texto explicativo al hacer hover o al recibir foco por teclado (accesible, tema oscuro, respeta `prefers-reduced-motion`). |
 | `Icons.jsx` | Biblioteca de iconos SVG monocromos de trazo fino (`1.75px`) reutilizados en Optimizador, Análisis y Repeticiones. |
 | `StatValue.jsx` | Muestra el valor de una estadística con destello breve verde (si sube) o rojo (si baja) al cambiar, manteniendo su animación original. |
-| `AccountMenu.jsx` | Menú de cuenta: login, registro, cerrar sesión, subir/bajar equipos y repeticiones a la nube. |
+| `AccountMenu.jsx` | Menú de cuenta: login, registro, cerrar sesión, subir/bajar equipos, repeticiones, cálculos, optimizador y preferencias a la nube. |
 | `Logo.jsx` | El logo SVG de la app (una Poké Ball estilizada). |
 
 ---
@@ -101,7 +101,7 @@ Aquí vive el "cerebro" de la app: cálculos y utilidades, sin JSX.
 | `i18n.jsx` | Contexto de idioma (`LanguageProvider`/`useLang`): guarda ES/EN en `localStorage` y expone `t()`, que además pone el texto en *Title Case* (mayúscula inicial salvo preposiciones). |
 | `translations.js` | El diccionario ES→EN. La clave es el texto español tal cual aparece en el código; si falta una clave, se muestra en español. |
 | `seo.js` | `useRouteSeo`: actualiza `<title>`, meta description, canonical y Open Graph según la ruta activa y el idioma (para que cada página tenga sus propios metadatos en una SPA). |
-| `auth.jsx` | Contexto de autenticación (`AuthProvider`/`useAuth`): login, registro, logout, y subir/bajar equipos y repeticiones a la nube. Habla con `/api/auth/*`, `/api/teams`, `/api/replays`. |
+| `auth.jsx` | Contexto de autenticación (`AuthProvider`/`useAuth`): login, registro, logout, y subir/bajar equipos, repeticiones y datos extra a la nube. Habla con `/api/auth/*`, `/api/teams`, `/api/replays`, `/api/userdata`. |
 | `devPages.js` | `canSeeDevPages`: helper minúsculo que decide si una página "oculta" se muestra (en local o si el usuario es admin). |
 | `showdownImport.js` | `parseShowdownTeam`: convierte un pegado de texto en formato Showdown a una lista de Pokémon de equipo. |
 | `metaBuilds.js` | Carga `public/data/builds.json` (sets más usados por Pokémon, generados desde Smogon). |
@@ -147,10 +147,11 @@ Cada archivo es un endpoint; el nombre de archivo/carpeta define la URL.
 | `api/auth/me.js` | `GET /api/auth/me` | Devuelve el usuario de la sesión actual (o `null`). |
 | `api/teams.js` | `GET`/`PUT /api/teams` | Lee o reemplaza los equipos guardados en la nube del usuario. |
 | `api/replays.js` | `GET`/`PUT /api/replays` | Lee o guarda el historial de repeticiones del usuario. |
+| `api/userdata.js` | `GET`/`PUT /api/userdata` | Lee o guarda los datos extra del usuario (cálculos guardados, combinador del optimizador, favoritos de torneo y personalización del Speed Tier). |
 | `api/pokepaste.js` | `GET /api/pokepaste?url=…` | Proxy que descarga un Poképaste (evita el bloqueo de CORS al importar por URL). |
 
 La base de datos es **D1** (SQL de Cloudflare), con tablas `users`, `sessions`,
-`teams`, `user_replays`, `login_attempts` (el binding se llama `DB`).
+`teams`, `user_replays`, `user_data`, `login_attempts` (el binding se llama `DB`).
 
 ---
 

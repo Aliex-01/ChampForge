@@ -478,7 +478,11 @@ export const TRANSLATIONS = {
     'Save your teams to the cloud to access them on any device.',
   'Guarda tus equipos y repeticiones en la nube para tenerlos en cualquier dispositivo.':
     'Save your teams and replays to the cloud to access them on any device.',
+  'Guarda tus equipos, repeticiones, cálculos, optimizador y preferencias en la nube para tenerlos en cualquier dispositivo.':
+    'Save your teams, replays, calcs, optimizer, and preferences to the cloud to access them on any device.',
   'Guardado en la nube (equipos y repeticiones).': 'Saved to the cloud (teams and replays).',
+  'Guardado en la nube (equipos, repeticiones, cálculos y más).':
+    'Saved to the cloud (teams, replays, calcs, and more).',
   'Guardar en la nube': 'Save to cloud',
   'Cargar de la nube': 'Load from cloud',
   'Equipos guardados en la nube': 'Teams saved to the cloud',
@@ -486,6 +490,8 @@ export const TRANSLATIONS = {
   'No se pudo cargar de la nube.': 'Could not load from the cloud.',
   'Esto reemplazará tus equipos locales por los de la nube. ¿Continuar?':
     'This will replace your local teams with the cloud ones. Continue?',
+  'Esto reemplazará tus datos locales (equipos, repeticiones, cálculos y optimizador) por los de la nube. ¿Continuar?':
+    'This will replace your local data (teams, replays, calcs, and optimizer) with the cloud data. Continue?',
   '¿No tienes cuenta? Regístrate': "Don't have an account? Sign up",
   '¿Ya tienes cuenta? Inicia sesión': 'Already have an account? Sign in',
   'Correo no válido.': 'Invalid email.',

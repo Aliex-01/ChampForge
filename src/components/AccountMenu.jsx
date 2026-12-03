@@ -33,12 +33,12 @@ export function AccountMenu() {
 
   const doPush = async () => {
     setBusy(true); setNote(null); setError(null);
-    try { await pushTeams(); setNote(t('Guardado en la nube (equipos y repeticiones).')); }
+    try { await pushTeams(); setNote(t('Guardado en la nube (equipos, repeticiones, cálculos y más).')); }
     catch { setError(t('No se pudo guardar en la nube.')); }
     finally { setBusy(false); }
   };
   const doPull = async () => {
-    if (!confirm(t('Esto reemplazará tus equipos locales por los de la nube. ¿Continuar?'))) return;
+    if (!confirm(t('Esto reemplazará tus datos locales (equipos, repeticiones, cálculos y optimizador) por los de la nube. ¿Continuar?'))) return;
     setBusy(true); setError(null);
     try { await pullTeams(); } catch { setError(t('No se pudo cargar de la nube.')); setBusy(false); }
   };
@@ -59,7 +59,7 @@ export function AccountMenu() {
           <div className="space-y-3">
             <p className="text-sm text-gray-300">{t('Sesión iniciada como')} <span className="text-poke-pink">{user.username ?? user.email}</span></p>
             {user.username && <p className="text-xs text-gray-500 -mt-2">{user.email}</p>}
-            <p className="text-xs text-gray-400">{t('Guarda tus equipos y repeticiones en la nube para tenerlos en cualquier dispositivo.')}</p>
+            <p className="text-xs text-gray-400">{t('Guarda tus equipos, repeticiones, cálculos, optimizador y preferencias en la nube para tenerlos en cualquier dispositivo.')}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={doPush} disabled={busy} className="btn-primary py-2 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="cloudUp" className="w-4 h-4" />{t('Guardar en la nube')}</button>
               <button type="button" onClick={doPull} disabled={busy} className="btn-secondary py-2 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="cloudDown" className="w-4 h-4" />{t('Cargar de la nube')}</button>
