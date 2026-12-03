@@ -53,7 +53,7 @@ export function PokemonSprite({ speciesId, className = 'w-12 h-12 object-contain
     return (
       <span className="relative inline-flex items-center justify-center shrink-0">
         {glowEl}
-        <img src={src} alt={alt} className={`relative drop-shadow ${className}`} loading="lazy" decoding="async" onLoad={onLoad} onError={onError} />
+        <img src={src} alt={alt} className={`relative ${className}`} loading="lazy" decoding="async" onLoad={onLoad} onError={onError} />
       </span>
     );
   }
@@ -67,7 +67,7 @@ export function PokemonSprite({ speciesId, className = 'w-12 h-12 object-contain
       <img
         src={src}
         alt={alt}
-        className={`relative w-full h-full object-contain transition-opacity duration-200 ${glow ? 'drop-shadow' : ''} ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        className={`relative w-full h-full object-contain transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         loading="lazy"
         decoding="async"
         onLoad={onLoad}

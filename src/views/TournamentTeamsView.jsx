@@ -290,7 +290,7 @@ export function TournamentTeamsView({ data }) {
                     </div>
                     <div className="text-xs text-slate-400 truncate mt-0.5">
                       {tm.event && tm.event !== '-' ? tm.event : t('Sin evento')}
-                      {tm.date && <span className="text-slate-500"> · {tm.date}</span>}
+                      {tm.date && <span className="text-slate-400"> · {tm.date}</span>}
                     </div>
                   </div>
                   <FavoriteButton
@@ -310,7 +310,7 @@ export function TournamentTeamsView({ data }) {
                     return (
                       <div key={j} title={m} className="poke-hover-card relative flex items-center justify-center py-0.5">
                         {primary && <div className={`poke-glow-boost absolute inset-1 rounded-full blur-md pointer-events-none opacity-65 type-glow-${primary}`} />}
-                        <PokemonSprite speciesId={spId} skeleton className="poke-sprite-hop relative w-11 h-11 object-contain drop-shadow" />
+                        <PokemonSprite speciesId={spId} className="poke-sprite-hop relative w-11 h-11 object-contain" />
                       </div>
                     );
                   })}

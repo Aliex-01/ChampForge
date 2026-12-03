@@ -528,7 +528,7 @@ export function DamageCalcView({ data }) {
             ))}
           </div>
           {!yourMon?.speciesId && (
-            <p className="text-xs text-gray-500">{t('Selecciona un Pokémon de tu equipo.')}</p>
+            <p className="text-xs text-gray-400">{t('Selecciona un Pokémon de tu equipo.')}</p>
           )}
           {yourMon?.speciesId && effectiveYourSp && (
             <div className="border-t border-poke-accent/30 pt-2 mt-2 space-y-2.5">
@@ -1114,7 +1114,7 @@ function FieldButton({ label, active, onClick, className = '' }) {
         active ? 'border-poke-pink text-white' : 'bg-poke-dark border-poke-accent text-gray-300 hover:bg-poke-accent/40'
       }`}
     >
-      <span className={`absolute inset-0 bg-poke-pink origin-left transition-transform duration-300 ease-out ${active ? 'scale-x-100' : 'scale-x-0'}`} />
+      <span className={`absolute inset-0 bg-[#d63653] origin-left transition-transform duration-300 ease-out ${active ? 'scale-x-100' : 'scale-x-0'}`} />
       <span className="relative">{label}</span>
     </button>
   );

@@ -745,7 +745,7 @@ export function SpeedTierView({ data }) {
                 data-flip-id={g.key}
                 className={`border-t border-poke-accent/30 transition-colors hover:bg-white/[0.03] ${g.hasTeam ? 'bg-poke-pink/10 border-l-4 border-l-poke-pink' : i % 2 ? 'bg-white/[0.015]' : ''}`}
               >
-                <td className="px-3 py-2 text-xs font-mono text-gray-500 align-top pt-3">{i + 1}</td>
+                <td className="px-3 py-2 text-xs font-mono text-gray-400 align-top pt-3">{i + 1}</td>
                 <td className="px-3 py-2">
                   <div className="flex flex-wrap gap-2">
                     {g.items.map((e) => (

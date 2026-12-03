@@ -8,26 +8,43 @@ import { AuthProvider } from './lib/auth';
 import { loadChampionsData, loadLearnsets } from './lib/championsData';
 import { loadMetaBuilds } from './lib/metaBuilds';
 
-// Arranca la carga de champions.json antes incluso de montar React,
-// y precarga builds.json en paralelo si la ruta inicial lo necesita.
+// Loaders de cada vista (compartidos entre React.lazy y el prefetch inicial en paralelo).
+const ROUTE_LOADERS = {
+  '/': () => import('./views/TeamBuilder').then((m) => ({ default: m.TeamBuilder })),
+  '/speed': () => import('./views/SpeedTier').then((m) => ({ default: m.SpeedTierView })),
+  '/builds': () => import('./views/BuildsView').then((m) => ({ default: m.BuildsView })),
+  '/sets': () => import('./views/SavedSetsView').then((m) => ({ default: m.SavedSetsView })),
+  '/coverage': () => import('./views/CoverageView').then((m) => ({ default: m.CoverageView })),
+  '/damage': () => import('./views/DamageCalcView').then((m) => ({ default: m.DamageCalcView })),
+  '/analysis': () => import('./views/TeamAnalysisView').then((m) => ({ default: m.TeamAnalysisView })),
+  '/replays': () => import('./views/ReplaysView').then((m) => ({ default: m.ReplaysView })),
+  '/optimizer': () => import('./views/OptimizerView').then((m) => ({ default: m.OptimizerView })),
+  '/tournament': () => import('./views/TournamentTeamsView').then((m) => ({ default: m.TournamentTeamsView })),
+  '/dex': () => import('./views/PokedexView').then((m) => ({ default: m.PokedexView })),
+};
+
+// Arranca la carga de champions.json, el chunk de la ruta activa y builds.json
+// EN PARALELO antes incluso de montar React (elimina la cascada JS -> datos -> vista).
 const initialDataPromise = loadChampionsData();
-if (typeof window !== 'undefined' && /^\/(dex|speed|builds|damage|analysis|optimizer)/.test(window.location.pathname)) {
-  loadMetaBuilds();
+if (typeof window !== 'undefined') {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  ROUTE_LOADERS[path]?.();
+  if (/^\/(dex|speed|builds|damage|analysis|optimizer)/.test(path)) {
+    loadMetaBuilds();
+  }
 }
 
-// Carga diferida por ruta: cada vista (y sus dependencias pesadas, como
-// @smogon/calc en la Calculadora) se descarga solo cuando se visita.
-const TeamBuilder = lazy(() => import('./views/TeamBuilder').then((m) => ({ default: m.TeamBuilder })));
-const SpeedTierView = lazy(() => import('./views/SpeedTier').then((m) => ({ default: m.SpeedTierView })));
-const BuildsView = lazy(() => import('./views/BuildsView').then((m) => ({ default: m.BuildsView })));
-const SavedSetsView = lazy(() => import('./views/SavedSetsView').then((m) => ({ default: m.SavedSetsView })));
-const CoverageView = lazy(() => import('./views/CoverageView').then((m) => ({ default: m.CoverageView })));
-const DamageCalcView = lazy(() => import('./views/DamageCalcView').then((m) => ({ default: m.DamageCalcView })));
-const TeamAnalysisView = lazy(() => import('./views/TeamAnalysisView').then((m) => ({ default: m.TeamAnalysisView })));
-const ReplaysView = lazy(() => import('./views/ReplaysView').then((m) => ({ default: m.ReplaysView })));
-const OptimizerView = lazy(() => import('./views/OptimizerView').then((m) => ({ default: m.OptimizerView })));
-const TournamentTeamsView = lazy(() => import('./views/TournamentTeamsView').then((m) => ({ default: m.TournamentTeamsView })));
-const PokedexView = lazy(() => import('./views/PokedexView').then((m) => ({ default: m.PokedexView })));
+const TeamBuilder = lazy(ROUTE_LOADERS['/']);
+const SpeedTierView = lazy(ROUTE_LOADERS['/speed']);
+const BuildsView = lazy(ROUTE_LOADERS['/builds']);
+const SavedSetsView = lazy(ROUTE_LOADERS['/sets']);
+const CoverageView = lazy(ROUTE_LOADERS['/coverage']);
+const DamageCalcView = lazy(ROUTE_LOADERS['/damage']);
+const TeamAnalysisView = lazy(ROUTE_LOADERS['/analysis']);
+const ReplaysView = lazy(ROUTE_LOADERS['/replays']);
+const OptimizerView = lazy(ROUTE_LOADERS['/optimizer']);
+const TournamentTeamsView = lazy(ROUTE_LOADERS['/tournament']);
+const PokedexView = lazy(ROUTE_LOADERS['/dex']);
 
 function AppRoutes({ data }) {
   return (

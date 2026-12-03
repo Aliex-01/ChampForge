@@ -248,7 +248,7 @@ export function ReplaysView(_props) {
             <Icon name="refresh" className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? `${t('Importando…')} ${syncing.done}/${syncing.total}` : t('Importar mis últimas partidas')}
           </button>
-          <span className="text-xs text-gray-500 inline-flex items-center gap-1.5">
+          <span className="text-xs text-gray-400 inline-flex items-center gap-1.5">
             {t('Trae automáticamente tus repeticiones públicas de Champions en Showdown.')}
             <InfoTooltip label={t('Más información')} side="bottom">
               {lang === 'en'

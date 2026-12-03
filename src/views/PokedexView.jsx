@@ -149,12 +149,12 @@ const PokedexCard = memo(function PokedexCard({ s, isMega, usage, onSelect }) {
         {s.types?.[0] && (
           <div className={`poke-glow-boost absolute inset-1 rounded-full blur-md pointer-events-none opacity-80 type-glow-${s.types[0].toLowerCase()}`} />
         )}
-        <PokemonSprite speciesId={s.id} skeleton className="poke-sprite-hop relative w-14 h-14 object-contain drop-shadow" alt={s.name} />
+        <PokemonSprite speciesId={s.id} className="poke-sprite-hop relative w-14 h-14 object-contain" alt={s.name} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="font-semibold text-white truncate">{s.name}</span>
-          <span className="text-[10px] text-gray-500">#{s.num}</span>
+          <span className="text-[10px] text-gray-400">#{s.num}</span>
           {isMega && (
             <span className="mega-badge ml-auto shrink-0 text-[9px] font-bold tracking-wide px-1.5 py-0.5 rounded bg-gradient-to-r from-poke-pink to-purple-500 text-white">
               MEGA
@@ -179,7 +179,7 @@ const PokedexCard = memo(function PokedexCard({ s, isMega, usage, onSelect }) {
             </span>
           ) : <span />}
           <span>
-            <span className="text-gray-500">BST</span> <span className="text-poke-pink font-semibold">{bst(s)}</span>
+            <span className="text-gray-400">BST</span> <span className="text-poke-pink font-semibold">{bst(s)}</span>
           </span>
         </div>
       </div>
@@ -561,8 +561,14 @@ export function PokedexView({ data }) {
                     key={tp}
                     type="button"
                     onClick={() => toggleType(tp)}
-                    className={`type-${tp.toLowerCase()} px-2 py-0.5 rounded text-[11px] font-medium transition-all ${on ? 'ring-2 ring-white' : 'opacity-50 hover:opacity-90'}`}
+                    aria-pressed={on}
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
+                      on
+                        ? `type-${tp.toLowerCase()} ring-2 ring-white`
+                        : 'bg-poke-dark text-gray-200 border border-poke-accent/70 hover:border-poke-pink/60'
+                    }`}
                   >
+                    {!on && <span aria-hidden className={`w-2 h-2 rounded-full shrink-0 type-${tp.toLowerCase()}`} />}
                     {t(tp)}
                   </button>
                 );
