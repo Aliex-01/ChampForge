@@ -13,7 +13,7 @@ import { formatNatureLabel, clampInvestment, calcAllStats, getStatNatureClass, c
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { useLang } from '../lib/i18n';
 import { calcMove, emptySide } from '../lib/damageCalc';
-import { formatCalcSheetText, exportCalcSheetPng, printCalcSheetPdf } from '../lib/calcSheetExport';
+import { formatCalcSheetText, exportCalcSheetPng, printCalcSheetPdf, getCalcSideDetails, summarizeFieldConditions } from '../lib/calcSheetExport';
 import { DEFAULT_IVS } from '../types/pokemon';
 
 /** useState que se guarda en localStorage bajo `key` (persiste entre vistas/recargas). */
@@ -301,6 +301,8 @@ export function DamageCalcView({ data }) {
       rivalBest: bestOf(rivalAttacks),
       snapshot: {
         attackerSlot,
+        yourSp: effectiveYourSp ? { ...effectiveYourSp } : null,
+        yourNature: effectiveYourNature,
         tempSp: hasTempChanges ? { ...effectiveYourSp } : null,
         tempNature: hasTempChanges ? effectiveYourNature : null,
         yourBoosts: { ...yourBoosts },
@@ -348,7 +350,7 @@ export function DamageCalcView({ data }) {
   };
 
   const copyCalcSheet = async () => {
-    const txt = formatCalcSheetText({ teamName: activeTeam?.name, calcs: teamCalcs, data, lang });
+    const txt = formatCalcSheetText({ teamName: activeTeam?.name, team: activeTeam, calcs: teamCalcs, data, lang });
     try {
       await navigator.clipboard.writeText(txt);
       setToastMsg(t('Cálculos copiados al portapapeles'));
@@ -358,14 +360,14 @@ export function DamageCalcView({ data }) {
   const downloadCalcSheetPng = async () => {
     setExportingPng(true);
     try {
-      await exportCalcSheetPng({ teamName: activeTeam?.name, calcs: teamCalcs, data, lang });
+      await exportCalcSheetPng({ teamName: activeTeam?.name, team: activeTeam, calcs: teamCalcs, data, lang });
     } finally {
       setExportingPng(false);
     }
   };
 
   const openCalcSheetPdf = () => {
-    printCalcSheetPdf({ teamName: activeTeam?.name, calcs: teamCalcs, data, lang });
+    printCalcSheetPdf({ teamName: activeTeam?.name, team: activeTeam, calcs: teamCalcs, data, lang });
   };
 
   return (
@@ -736,55 +738,157 @@ export function DamageCalcView({ data }) {
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
-            {teamCalcs.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center gap-2.5 bg-poke-dark/40 hover:bg-poke-dark/70 border border-poke-accent/40 hover:border-poke-pink/50 rounded-lg p-2.5 transition-colors"
-              >
-                <button
-                  type="button"
-                  onClick={() => loadSavedCalc(c)}
-                  className="flex items-center gap-2.5 flex-1 min-w-0 text-left"
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {teamCalcs.map((c) => {
+              const yourDetails = getCalcSideDetails(c, 'your', { fallbackTeam: activeTeam, lang });
+              const rivalDetails = getCalcSideDetails(c, 'rival', { fallbackTeam: activeTeam, lang });
+              const conds = summarizeFieldConditions(c.snapshot, lang);
+              return (
+                <div
+                  key={c.id}
+                  className="relative group bg-poke-dark/45 hover:bg-poke-dark/65 border border-poke-accent/45 hover:border-poke-pink/55 rounded-xl p-3 transition-colors"
                 >
-                  <div className="flex items-center shrink-0">
-                    <PokemonSprite speciesId={c.yourSpeciesId} className="w-9 h-9 object-contain" />
-                    <span className="text-[10px] text-gray-500 mx-0.5">vs</span>
-                    <PokemonSprite speciesId={c.rivalSpeciesId} className="w-9 h-9 object-contain" />
-                  </div>
-                  <div className="min-w-0 flex-1 text-xs space-y-0.5">
-                    <div className="font-semibold truncate text-white">
-                      {c.yourSpeciesName} <span className="text-gray-500 font-normal">vs</span> {c.rivalSpeciesName}
+                  <button
+                    type="button"
+                    aria-label={t('Eliminar')}
+                    onClick={() => deleteSavedCalc(c.id)}
+                    className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-poke-panel border border-poke-accent/80 text-gray-400 hover:text-red-400 hover:border-red-400/70 hover:bg-poke-dark shadow-md flex items-center justify-center text-sm leading-none transition-colors"
+                  >
+                    ×
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => loadSavedCalc(c)}
+                    className="w-full text-left flex flex-col gap-2.5"
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <SavedCalcTwinBox
+                        speciesId={c.yourSpeciesId}
+                        speciesName={c.yourSpeciesName}
+                        topBorderClass="border-t-poke-pink"
+                        natureColorClass="text-rose-300"
+                        details={yourDetails}
+                      />
+                      <SavedCalcTwinBox
+                        speciesId={c.rivalSpeciesId}
+                        speciesName={c.rivalSpeciesName}
+                        topBorderClass="border-t-sky-400"
+                        natureColorClass="text-sky-300"
+                        details={rivalDetails}
+                      />
                     </div>
-                    {c.yourBest && (
-                      <div className="truncate text-gray-300">
-                        <span className="text-poke-pink">→</span> {localizeName('moves', data.moveNames?.[c.yourBest.moveId] ?? c.yourBest.moveId, lang)}{' '}
-                        <span className={`font-mono font-semibold ${pctClass(c.yourBest.pctMax)}`}>{c.yourBest.pctMin}–{c.yourBest.pctMax}%</span>
+
+                    {conds.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {conds.map((tag) => (
+                          <span key={tag} className="px-2 py-0.5 rounded bg-poke-accent/45 border border-poke-accent/70 text-[10.5px] leading-none text-gray-200 font-medium">
+                            {tag}
+                          </span>
+                        ))}
                       </div>
                     )}
-                    {c.rivalBest && (
-                      <div className="truncate text-gray-400">
-                        <span className="text-sky-400">←</span> {localizeName('moves', data.moveNames?.[c.rivalBest.moveId] ?? c.rivalBest.moveId, lang)}{' '}
-                        <span className={`font-mono font-semibold ${pctClass(c.rivalBest.pctMax)}`}>{c.rivalBest.pctMin}–{c.rivalBest.pctMax}%</span>
-                      </div>
-                    )}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('Eliminar')}
-                  onClick={() => deleteSavedCalc(c.id)}
-                  className="shrink-0 px-1.5 py-0.5 text-gray-500 hover:text-red-400 transition-colors"
-                >
-                  ×
-                </button>
-              </div>
-            ))}
+
+                    <div className="bg-poke-dark/75 rounded-lg px-2.5 py-2 space-y-1.5 text-xs">
+                      {c.yourBest && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-gray-200">
+                            <span className="text-poke-pink font-bold mr-1">→</span>
+                            {localizeName('moves', data.moveNames?.[c.yourBest.moveId] ?? c.yourBest.moveId, lang)}
+                          </span>
+                          <span className="shrink-0 inline-flex items-center gap-1.5 font-mono">
+                            <span className={`font-semibold ${pctClass(c.yourBest.pctMax)}`}>{c.yourBest.pctMin}–{c.yourBest.pctMax}%</span>
+                            {c.yourBest.koChance && (
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold leading-none border ${koBadgeClass(c.yourBest.pctMax)}`}>
+                                {c.yourBest.koChance}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      )}
+                      {c.rivalBest && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-gray-300">
+                            <span className="text-sky-400 font-bold mr-1">←</span>
+                            {localizeName('moves', data.moveNames?.[c.rivalBest.moveId] ?? c.rivalBest.moveId, lang)}
+                          </span>
+                          <span className="shrink-0 inline-flex items-center gap-1.5 font-mono">
+                            <span className={`font-semibold ${pctClass(c.rivalBest.pctMax)}`}>{c.rivalBest.pctMin}–{c.rivalBest.pctMax}%</span>
+                            {c.rivalBest.koChance && (
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold leading-none border ${koBadgeClass(c.rivalBest.pctMax)}`}>
+                                {c.rivalBest.koChance}
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
 
       <Toast message={toastMsg} onClose={() => setToastMsg('')} />
+    </div>
+  );
+}
+
+const STATUS_BADGE_STYLE = {
+  brn: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+  par: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+  psn: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+  tox: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
+  slp: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+  frz: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+};
+
+function koBadgeClass(pct) {
+  if (pct >= 100) return 'bg-blue-500/20 text-blue-300 border-blue-400/40';
+  if (pct >= 50) return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35';
+  if (pct >= 33.4) return 'bg-amber-500/15 text-amber-300 border-amber-400/35';
+  return 'bg-rose-500/15 text-rose-300 border-rose-400/35';
+}
+
+function SavedCalcTwinBox({ speciesId, speciesName, topBorderClass, natureColorClass, details }) {
+  const { natureText, spText, statusCode, statusLabel, boosts, sideTags = [] } = details;
+  return (
+    <div className={`bg-poke-dark/80 border border-poke-accent/35 border-t-2 ${topBorderClass} rounded-lg px-2.5 py-2 min-w-0 flex flex-col gap-1`}>
+      <div className="flex items-center gap-2 min-w-0">
+        <PokemonSprite speciesId={speciesId} className="w-8 h-8 object-contain shrink-0" />
+        <span className="text-xs font-bold text-white truncate">{speciesName}</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-1 min-h-[18px]">
+        {natureText && <span className={`text-[11px] font-semibold ${natureColorClass}`}>{natureText}</span>}
+        {statusLabel && (
+          <span className={`px-1.5 py-0.5 rounded border text-[10px] leading-none font-medium ${STATUS_BADGE_STYLE[statusCode] ?? 'bg-poke-accent/40 text-gray-200 border-poke-accent'}`}>
+            {statusLabel}
+          </span>
+        )}
+        {boosts.map((b) => (
+          <span
+            key={b.stat}
+            className={`px-1 py-0.5 rounded font-mono text-[10px] leading-none font-semibold ${
+              b.value > 0
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
+                : 'bg-rose-500/15 text-rose-300 border border-rose-500/35'
+            }`}
+          >
+            {b.text}
+          </span>
+        ))}
+        {sideTags.map((tag) => (
+          <span key={tag} className="px-1.5 py-0.5 rounded bg-poke-accent/40 border border-poke-accent/60 text-[10px] leading-none text-gray-300 font-medium">
+            {tag}
+          </span>
+        ))}
+      </div>
+      {spText && (
+        <div className="font-mono text-[10.5px] leading-snug text-gray-400">
+          {spText}
+        </div>
+      )}
     </div>
   );
 }
