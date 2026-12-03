@@ -188,6 +188,29 @@ const PokedexCard = memo(function PokedexCard({ s, isMega, usage, onSelect }) {
 });
 
 export function PokedexView({ data }) {
+  const { t } = useLang();
+  if (!data) {
+    return (
+      <div className="page-enter min-h-screen">
+        <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
+              {t('Pokédex del formato')}
+            </h2>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="panel p-3 h-32 skeleton" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return <PokedexViewInner data={data} />;
+}
+
+function PokedexViewInner({ data }) {
   const { t, lang } = useLang();
   const { activeTeam, updatePokemon } = useTeam();
 
@@ -339,9 +362,9 @@ export function PokedexView({ data }) {
   const moveLabel = (id) => localizeName('moves', data.moveNames[id] ?? id, lang);
   const abilityLabel = (a) => localizeName('abilities', a, lang);
 
-  // Renderizado progresivo: monta 24 tarjetas iniciales y carga +36 al hacer scroll.
-  const DEX_PAGE = 24;
-  const DEX_STEP = 36;
+  // Renderizado progresivo: monta 12 tarjetas iniciales y carga +24 al hacer scroll.
+  const DEX_PAGE = 12;
+  const DEX_STEP = 24;
   const resultsKey = `${debouncedQuery}|${selTypes.join(',')}|${ability}|${selMoves.join(',')}|${megaFilter}|${sort}|${asc}|${JSON.stringify(statMins)}`;
   const [visibleState, setVisibleState] = useState({ key: '', count: DEX_PAGE });
   const visibleCount = visibleState.key === resultsKey ? visibleState.count : DEX_PAGE;

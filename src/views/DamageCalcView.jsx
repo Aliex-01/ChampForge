@@ -105,6 +105,26 @@ function pctClass(pct) {
 }
 
 export function DamageCalcView({ data }) {
+  const { t } = useLang();
+  if (!data) {
+    return (
+      <div className="page-enter min-h-screen">
+        <div className="panel p-4 mb-4 flex items-center justify-between gap-3 flex-wrap">
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            {t('Calculadora de Daño')}
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="panel p-6 space-y-3"><div className="skeleton h-6 w-40" /><div className="skeleton h-40 w-full" /></div>
+          <div className="panel p-6 space-y-3"><div className="skeleton h-6 w-40" /><div className="skeleton h-40 w-full" /></div>
+        </div>
+      </div>
+    );
+  }
+  return <DamageCalcViewInner data={data} />;
+}
+
+function DamageCalcViewInner({ data }) {
   const { activeTeam, updatePokemon } = useTeam();
   const { t, lang } = useLang();
   const [searchParams] = useSearchParams();

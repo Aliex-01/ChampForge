@@ -397,8 +397,8 @@ export function TournamentTeamsView({ data }) {
                       )}
                       <div className="w-full grid grid-cols-2 gap-1 mt-0.5 pt-1.5 border-t border-poke-accent/25">
                         {moves.map((mid, k) => {
-                          const label = localizeName('moves', data.moveNames[mid] ?? mid, lang);
-                          const mType = data.moveData?.[mid]?.type;
+                          const label = localizeName('moves', data?.moveNames?.[mid] ?? mid, lang);
+                          const mType = data?.moveData?.[mid]?.type;
                           return (
                             <span
                               key={k}

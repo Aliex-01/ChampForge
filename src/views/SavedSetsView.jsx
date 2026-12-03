@@ -100,7 +100,7 @@ export function SavedSetsView({ data }) {
       const p = entry.pokemon;
       const moveNames = (p.moves ?? [])
         .filter(Boolean)
-        .map((m) => localizeName('moves', data.moveNames?.[m] ?? m, lang).toLowerCase());
+        .map((m) => localizeName('moves', data?.moveNames?.[m] ?? m, lang).toLowerCase());
       const haystack = [
         p.speciesName,
         entry.label,
@@ -498,8 +498,8 @@ export function SavedSetsView({ data }) {
                 {/* Movimientos */}
                 <div className="grid grid-cols-2 gap-1.5">
                   {(p.moves ?? []).map((mv, idx) => {
-                    const md = mv ? data.moveData?.[mv] : null;
-                    const moveLabel = mv ? localizeName('moves', data.moveNames?.[mv] ?? mv, lang) : '—';
+                    const md = mv ? data?.moveData?.[mv] : null;
+                    const moveLabel = mv ? localizeName('moves', data?.moveNames?.[mv] ?? mv, lang) : '—';
                     return (
                       <div
                         key={idx}

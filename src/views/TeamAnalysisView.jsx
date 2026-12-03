@@ -221,6 +221,41 @@ function GlowSprite({ speciesId, types, size = 'w-9 h-9' }) {
 
 export function TeamAnalysisView({ data }) {
   const { activeTeam } = useTeam();
+  const { t } = useLang();
+  const hasTeam = (activeTeam?.pokemon ?? []).some((p) => p.speciesId);
+
+  if (!hasTeam) {
+    return (
+      <div className="page-enter">
+        <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            {t('Análisis del Equipo')}
+          </h2>
+        </div>
+        <div className="panel p-6 text-gray-400 text-center">{t('Añade Pokémon a tu equipo para ver el análisis.')}</div>
+      </div>
+    );
+  }
+  if (!data) {
+    return (
+      <div className="page-enter min-h-screen">
+        <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+            {t('Análisis del Equipo')}
+          </h2>
+        </div>
+        <div className="panel p-6 space-y-3">
+          <div className="skeleton h-6 w-48" />
+          <div className="skeleton h-32 w-full" />
+        </div>
+      </div>
+    );
+  }
+  return <TeamAnalysisInner data={data} />;
+}
+
+function TeamAnalysisInner({ data }) {
+  const { activeTeam } = useTeam();
   const { t, lang } = useLang();
   const tc = data.typeChart;
   const [meta, setMeta] = useState(null);

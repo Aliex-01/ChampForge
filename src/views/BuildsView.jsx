@@ -46,7 +46,7 @@ export function BuildsView({ data }) {
 
   const moveIdByName = useMemo(() => {
     const m = new Map();
-    for (const [id, name] of Object.entries(data.moveNames ?? {})) {
+    for (const [id, name] of Object.entries(data?.moveNames ?? {})) {
       m.set(name.toLowerCase().replace(/[^a-z0-9]/g, ''), id);
     }
     return m;
@@ -54,7 +54,7 @@ export function BuildsView({ data }) {
 
   const moveTooltip = (name) => {
     const id = moveIdByName.get(name.toLowerCase().replace(/[^a-z0-9]/g, '')) ?? '';
-    const md = data.moveData?.[id];
+    const md = data?.moveData?.[id];
     if (!md) return null;
     const cat = md.category === 'Physical' ? 'Físico' : md.category === 'Special' ? 'Especial' : 'Estado';
     const catBg = md.category === 'Physical' ? 'bg-red-600' : md.category === 'Special' ? 'bg-blue-600' : 'bg-gray-500';
@@ -340,7 +340,7 @@ export function BuildsView({ data }) {
                   tooltip={moveTooltip}
                   badge={(n) => {
                     const id = moveIdByName.get(n.toLowerCase().replace(/[^a-z0-9]/g, '')) ?? '';
-                    const mType = data.moveData?.[id]?.type;
+                    const mType = data?.moveData?.[id]?.type;
                     return mType ? <span className={`type-${mType.toLowerCase()} px-1.5 py-0.5 rounded text-[9px] font-bold leading-none shrink-0`}>{mType}</span> : null;
                   }}
                   label={(n) => localizeName('moves', n, lang)}

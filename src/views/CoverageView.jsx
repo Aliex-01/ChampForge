@@ -102,7 +102,7 @@ export function CoverageView({ data }) {
         const sp = getSpecies(p.speciesId);
         const attackMoves = p.moves
           .filter(Boolean)
-          .map((id) => ({ id, md: data.moveData?.[id] }))
+          .map((id) => ({ id, md: data?.moveData?.[id] }))
           .filter(({ md }) => !!md && md.category !== 'Status')
           // Aplica habilidades "-ate" (Pixilate, etc.): un ataque Normal pasa a su tipo real.
           .map(({ id, md }) => ({ id, type: abilityMoveType(md.type, p.ability) }));
@@ -110,9 +110,10 @@ export function CoverageView({ data }) {
       });
   }, [activeTeam, data]);
 
-  const tc = data.typeChart;
+  const tc = data?.typeChart;
 
   const cellValue = (type, mon) => {
+    if (!tc) return 1;
     if (mode === 'def') return applyAbility(getTypeEffectiveness(type, mon.types, tc), type, mon.ability);
     return mon.attackMoves.length ? Math.max(...mon.attackMoves.map((mv) => moveEffAgainstType(mv, type, tc))) : 1;
   };
@@ -122,6 +123,7 @@ export function CoverageView({ data }) {
     const weakTypes = [];
     const noResistTypes = [];
     const offGaps = [];
+    if (!tc) return { weakTypes, noResistTypes, offGaps };
     for (const type of TYPE_NAMES) {
       const defVals = team.map((m) => applyAbility(getTypeEffectiveness(type, m.types, tc), type, m.ability));
       const defWeak = defVals.filter((v) => v > 1).length;

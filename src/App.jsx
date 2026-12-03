@@ -67,15 +67,15 @@ function AppRoutes({ data, error }) {
       <Route element={<Layout />}>
         <Route index element={ready(<TeamBuilder data={data} />)} />
         <Route path="speed" element={ready(<SpeedTierView data={data} />)} />
-        <Route path="builds" element={ready(<BuildsView data={data} />)} />
-        <Route path="sets" element={ready(<SavedSetsView data={data} />)} />
-        <Route path="coverage" element={ready(<CoverageView data={data} />)} />
-        <Route path="damage" element={ready(<DamageCalcView data={data} />)} />
-        <Route path="analysis" element={ready(<TeamAnalysisView data={data} />)} />
-        <Route path="replays" element={ready(<ReplaysView data={data} />)} />
-        <Route path="optimizer" element={ready(<OptimizerView data={data} />)} />
-        <Route path="tournament" element={ready(<TournamentTeamsView data={data} />)} />
-        <Route path="dex" element={ready(<PokedexView data={data} />)} />
+        <Route path="builds" element={error ? ready(null) : <BuildsView data={data} />} />
+        <Route path="sets" element={error ? ready(null) : <SavedSetsView data={data} />} />
+        <Route path="coverage" element={error ? ready(null) : <CoverageView data={data} />} />
+        <Route path="damage" element={error ? ready(null) : <DamageCalcView data={data} />} />
+        <Route path="analysis" element={error ? ready(null) : <TeamAnalysisView data={data} />} />
+        <Route path="replays" element={<ReplaysView />} />
+        <Route path="optimizer" element={error ? ready(null) : <OptimizerView data={data} />} />
+        <Route path="tournament" element={error ? ready(null) : <TournamentTeamsView data={data} />} />
+        <Route path="dex" element={error ? ready(null) : <PokedexView data={data} />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
