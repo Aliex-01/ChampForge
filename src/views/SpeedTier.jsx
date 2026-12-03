@@ -434,10 +434,15 @@ export function SpeedTierView({ data }) {
 
   // Reordenamiento animado (FLIP): cuando las filas cambian de posición al togglear
   // un modificador, se deslizan suavemente a su nuevo sitio en vez de saltar.
+  // Se omite con listas muy largas (>80 grupos) para evitar forced-reflow pesado.
   const prevRects = useRef(new Map());
   useLayoutEffect(() => {
     const container = tableScrollRef.current;
     if (!container) return;
+    if (visibleGroups.length > 80 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      prevRects.current = new Map();
+      return;
+    }
     const rows = container.querySelectorAll('tr[id^="speedrow-"]');
     const newRects = new Map();
     rows.forEach((row) => {
@@ -680,10 +685,12 @@ export function SpeedTierView({ data }) {
         <table className="w-full text-sm">
           <thead className="bg-poke-dark border-b border-poke-accent/70 sticky top-0 z-10 text-[11px] uppercase tracking-wider text-gray-400">
             <tr>
-              <th className="text-left px-3 py-2.5 w-12 font-semibold">#</th>
-              <th className="text-left px-3 py-2.5 font-semibold">{t('Pokémon')}</th>
-              <th className="text-right px-3 py-2.5 w-20 font-semibold">{t('Vel.')}</th>
-              <th className="text-left px-3 py-2.5 w-[28%] font-semibold"></th>
+              <th scope="col" className="text-left px-3 py-2.5 w-12 font-semibold">#</th>
+              <th scope="col" className="text-left px-3 py-2.5 font-semibold">{t('Pokémon')}</th>
+              <th scope="col" className="text-right px-3 py-2.5 w-20 font-semibold">{t('Vel.')}</th>
+              <th scope="col" className="text-left px-3 py-2.5 w-[28%] font-semibold">
+                <span className="sr-only">{t('Barra de velocidad')}</span>
+              </th>
             </tr>
           </thead>
           <tbody ref={flipBodyRef}>

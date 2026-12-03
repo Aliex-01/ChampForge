@@ -6,6 +6,14 @@ import { Logo } from './components/Logo';
 import { LanguageProvider, useLang } from './lib/i18n';
 import { AuthProvider } from './lib/auth';
 import { loadChampionsData, loadLearnsets } from './lib/championsData';
+import { loadMetaBuilds } from './lib/metaBuilds';
+
+// Arranca la carga de champions.json antes incluso de montar React,
+// y precarga builds.json en paralelo si la ruta inicial lo necesita.
+const initialDataPromise = loadChampionsData();
+if (typeof window !== 'undefined' && /^\/(dex|speed|builds|damage|analysis|optimizer)/.test(window.location.pathname)) {
+  loadMetaBuilds();
+}
 
 // Carga diferida por ruta: cada vista (y sus dependencias pesadas, como
 // @smogon/calc en la Calculadora) se descarga solo cuando se visita.
@@ -63,7 +71,7 @@ function AppInner() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    loadChampionsData()
+    initialDataPromise
       .then((loaded) => {
         setData(loaded);
         // Precarga silenciosa de learnsets en segundo plano tras el primer pintado.

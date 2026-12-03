@@ -66,24 +66,27 @@ body {
 .type-fairy { @apply bg-pink-300 text-gray-900; }
 
 /* Halo sutil del tipo principal detrás de sprites */
-.type-glow-normal   { background: rgba(156, 163, 175, 0.22); }
-.type-glow-fire     { background: rgba(249, 115, 22, 0.26); }
-.type-glow-water    { background: rgba(59, 130, 246, 0.26); }
-.type-glow-electric { background: rgba(250, 204, 21, 0.24); }
-.type-glow-grass    { background: rgba(34, 197, 94, 0.24); }
-.type-glow-ice      { background: rgba(103, 232, 249, 0.24); }
-.type-glow-fighting { background: rgba(185, 28, 28, 0.28); }
-.type-glow-poison   { background: rgba(168, 85, 247, 0.26); }
-.type-glow-ground   { background: rgba(180, 83, 9, 0.28); }
-.type-glow-flying   { background: rgba(129, 140, 248, 0.26); }
-.type-glow-psychic  { background: rgba(236, 72, 153, 0.26); }
-.type-glow-bug      { background: rgba(132, 204, 22, 0.24); }
-.type-glow-rock     { background: rgba(161, 98, 7, 0.28); }
-.type-glow-ghost    { background: rgba(126, 34, 206, 0.28); }
-.type-glow-dragon   { background: rgba(67, 56, 202, 0.30); }
-.type-glow-dark     { background: rgba(107, 114, 128, 0.28); }
-.type-glow-steel    { background: rgba(148, 163, 184, 0.24); }
-.type-glow-fairy    { background: rgba(249, 168, 212, 0.26); }
+[class*="type-glow-"] {
+  filter: none !important;
+}
+.type-glow-normal   { background: radial-gradient(circle, rgba(156, 163, 175, 0.36) 0%, rgba(156, 163, 175, 0.12) 48%, transparent 74%); }
+.type-glow-fire     { background: radial-gradient(circle, rgba(249, 115, 22, 0.42) 0%, rgba(249, 115, 22, 0.14) 48%, transparent 74%); }
+.type-glow-water    { background: radial-gradient(circle, rgba(59, 130, 246, 0.42) 0%, rgba(59, 130, 246, 0.14) 48%, transparent 74%); }
+.type-glow-electric { background: radial-gradient(circle, rgba(250, 204, 21, 0.38) 0%, rgba(250, 204, 21, 0.13) 48%, transparent 74%); }
+.type-glow-grass    { background: radial-gradient(circle, rgba(34, 197, 94, 0.38) 0%, rgba(34, 197, 94, 0.13) 48%, transparent 74%); }
+.type-glow-ice      { background: radial-gradient(circle, rgba(103, 232, 249, 0.38) 0%, rgba(103, 232, 249, 0.13) 48%, transparent 74%); }
+.type-glow-fighting { background: radial-gradient(circle, rgba(185, 28, 28, 0.44) 0%, rgba(185, 28, 28, 0.15) 48%, transparent 74%); }
+.type-glow-poison   { background: radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(168, 85, 247, 0.14) 48%, transparent 74%); }
+.type-glow-ground   { background: radial-gradient(circle, rgba(180, 83, 9, 0.44) 0%, rgba(180, 83, 9, 0.15) 48%, transparent 74%); }
+.type-glow-flying   { background: radial-gradient(circle, rgba(129, 140, 248, 0.42) 0%, rgba(129, 140, 248, 0.14) 48%, transparent 74%); }
+.type-glow-psychic  { background: radial-gradient(circle, rgba(236, 72, 153, 0.42) 0%, rgba(236, 72, 153, 0.14) 48%, transparent 74%); }
+.type-glow-bug      { background: radial-gradient(circle, rgba(132, 204, 22, 0.38) 0%, rgba(132, 204, 22, 0.13) 48%, transparent 74%); }
+.type-glow-rock     { background: radial-gradient(circle, rgba(161, 98, 7, 0.44) 0%, rgba(161, 98, 7, 0.15) 48%, transparent 74%); }
+.type-glow-ghost    { background: radial-gradient(circle, rgba(126, 34, 206, 0.44) 0%, rgba(126, 34, 206, 0.15) 48%, transparent 74%); }
+.type-glow-dragon   { background: radial-gradient(circle, rgba(67, 56, 202, 0.46) 0%, rgba(67, 56, 202, 0.16) 48%, transparent 74%); }
+.type-glow-dark     { background: radial-gradient(circle, rgba(107, 114, 128, 0.42) 0%, rgba(107, 114, 128, 0.14) 48%, transparent 74%); }
+.type-glow-steel    { background: radial-gradient(circle, rgba(148, 163, 184, 0.38) 0%, rgba(148, 163, 184, 0.13) 48%, transparent 74%); }
+.type-glow-fairy    { background: radial-gradient(circle, rgba(249, 168, 212, 0.42) 0%, rgba(249, 168, 212, 0.14) 48%, transparent 74%); }
 
 .panel {
   @apply bg-poke-panel rounded-xl border border-poke-accent/50 shadow-lg transition-colors duration-200;

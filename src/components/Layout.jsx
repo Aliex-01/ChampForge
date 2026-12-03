@@ -332,10 +332,10 @@ export function Layout() {
           </div>
         </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
+      <main className="flex-1 min-h-[82vh] max-w-7xl mx-auto w-full px-4 py-6">
         <Suspense
           fallback={
-            <div className="flex items-center justify-center py-24">
+            <div className="min-h-[75vh] flex items-center justify-center py-24">
               <Logo className="w-10 h-10 animate-bounce" />
             </div>
           }
@@ -354,14 +354,14 @@ export function Layout() {
               <p className="text-sm font-semibold text-white">
                 Pokémon Champions <span className="text-poke-pink">Team Lab</span>
               </p>
-              <p className="text-xs text-gray-400 mt-0.5 whitespace-nowrap">
+              <p className="text-xs text-gray-300 mt-0.5 whitespace-nowrap">
                 {t('Constructor y análisis de equipos para VGC Champions.')}
               </p>
             </div>
           </div>
           <div className="text-xs sm:text-right">
-            <span className="text-gray-500 uppercase tracking-wide text-[10px]">{t('Datos y código')}</span>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 sm:justify-end">
+            <span className="text-gray-400 uppercase tracking-wide text-[10px]">{t('Datos y código')}</span>
+            <div className="flex flex-wrap gap-x-2 gap-y-1.5 mt-1.5 sm:justify-end">
               {[
                 { href: 'https://pokeapi.co', label: 'PokéAPI' },
                 { href: 'https://pokemonshowdown.com', label: 'Pokémon Showdown' },
@@ -377,7 +377,7 @@ export function Layout() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-poke-pink transition-colors"
+                  className="inline-flex items-center py-1.5 px-1.5 rounded text-gray-300 hover:text-poke-pink transition-colors"
                 >
                   {label}
                 </a>
@@ -385,7 +385,7 @@ export function Layout() {
             </div>
           </div>
         </div>
-        <div className="border-t border-poke-accent/20 px-4 py-3 text-center text-[11px] text-gray-500">
+        <div className="border-t border-poke-accent/20 px-4 py-3 text-center text-[11px] text-gray-400">
           {t('Proyecto fan sin ánimo de lucro. Pokémon © Nintendo · Game Freak · The Pokémon Company.')}
         </div>
       </footer>

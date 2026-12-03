@@ -206,7 +206,7 @@ export function TeamBuilder({ data }) {
             draggable
             tabIndex={0}
             role="button"
-            aria-label={`${mon.speciesName || t('Hueco vacío')} — ${t('posición')} ${i + 1}. ${t('Usa las flechas para reordenar.')}`}
+            aria-label={`${mon.speciesName || t('Vacío')} — ${t('posición')} ${i + 1}. ${t('Usa las flechas para reordenar.')}`}
             onDragStart={(e) => { setDragIndex(i); e.dataTransfer.effectAllowed = 'move'; }}
             onDragOver={(e) => { e.preventDefault(); if (dragIndex !== null) setOverIndex(i); }}
             onDragLeave={() => setOverIndex((cur) => (cur === i ? null : cur))}

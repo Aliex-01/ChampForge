@@ -613,6 +613,7 @@ export function PokedexView({ data }) {
                     <span className={`w-12 shrink-0 text-[11px] ${val > 0 ? 'text-poke-pink font-semibold' : 'text-gray-300'}`}>{label}</span>
                     <input
                       type="range"
+                      aria-label={`${label} ${t('mínimo')}`}
                       min={0}
                       max={max}
                       step={5}
