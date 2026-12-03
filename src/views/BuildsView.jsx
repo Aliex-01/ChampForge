@@ -146,6 +146,8 @@ export function BuildsView({ data }) {
     setApplyKey((k) => k + 1);
   };
 
+  const hasTeam = (activeTeam?.pokemon ?? []).some((p) => p.speciesId);
+
   return (
     <div className="page-enter">
       <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -161,7 +163,21 @@ export function BuildsView({ data }) {
         ) : null}
       </div>
 
-      {loading ? (
+      {!hasTeam && activeTeam ? (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-4">
+            {activeTeam.pokemon.map((p) => (
+              <div
+                key={p.slotId}
+                className="panel p-2 flex flex-col items-center justify-center border-dashed opacity-50 text-gray-400 text-xs text-center min-h-[5.5rem]"
+              >
+                {t('Vacío')}
+              </div>
+            ))}
+          </div>
+          <p className="text-gray-400 text-center py-12">{t('Selecciona un Pokémon de tu equipo para ver y elegir su build')}</p>
+        </>
+      ) : loading ? (
         <>
           {/* Skeleton: fila de 6 huecos + panel de build (imita el layout real) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-4">

@@ -189,28 +189,55 @@ const PokedexCard = memo(function PokedexCard({ s, isMega, usage, onSelect }) {
 
 export function PokedexView({ data }) {
   const { t } = useLang();
-  if (!data) {
-    return (
-      <div className="page-enter min-h-screen">
-        <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
-              {t('Pokédex del formato')}
-            </h2>
-          </div>
+  const [showCompare, setShowCompare] = useState(false);
+  const [resultCount, setResultCount] = useState(null);
+
+  return (
+    <div className="page-enter">
+      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
+            {t('Pokédex del formato')}
+          </h2>
+          {resultCount != null && (
+            <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/35 text-poke-pink">
+              {resultCount} Pokémon
+            </span>
+          )}
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <button
+          type="button"
+          onClick={() => setShowCompare((v) => !v)}
+          disabled={!data}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50 ${
+            showCompare
+              ? 'bg-[#d63653] text-white border-[#d63653]'
+              : 'bg-poke-dark border-poke-accent text-gray-200 hover:border-poke-pink/60'
+          }`}
+        >
+          {t('Comparar')} A vs B
+        </button>
+      </div>
+
+      {data ? (
+        <PokedexViewInner
+          data={data}
+          showCompare={showCompare}
+          setShowCompare={setShowCompare}
+          onCountChange={setResultCount}
+        />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 min-h-screen">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="panel p-3 h-32 skeleton" />
           ))}
         </div>
-      </div>
-    );
-  }
-  return <PokedexViewInner data={data} />;
+      )}
+    </div>
+  );
 }
 
-function PokedexViewInner({ data }) {
+function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) {
   const { t, lang } = useLang();
   const { activeTeam, updatePokemon } = useTeam();
 
@@ -225,7 +252,6 @@ function PokedexViewInner({ data }) {
   const [sort, setSort] = useState('num');
   const [asc, setAsc] = useState(true);
   const [selected, setSelected] = useState(null);
-  const [showCompare, setShowCompare] = useState(false);
   const [cmpA, setCmpA] = useState('');
   const [cmpB, setCmpB] = useState('');
   const [builds, setBuilds] = useState(null);
@@ -419,30 +445,12 @@ function PokedexViewInner({ data }) {
   const speciesIds = useMemo(() => data.species.map((s) => s.id), [data.species]);
   const speciesLabel = (id) => data.species.find((s) => s.id === id)?.name ?? id;
 
-  return (
-    <div className="page-enter">
-      <div className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="flex items-center gap-2 text-2xl font-bold text-white">
-            {t('Pokédex del formato')}
-          </h2>
-          <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-poke-pink/15 border border-poke-pink/35 text-poke-pink">
-            {results.length} Pokémon
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowCompare((v) => !v)}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-            showCompare
-              ? 'bg-poke-pink text-white border-poke-pink'
-              : 'bg-poke-dark border-poke-accent text-gray-200 hover:border-poke-pink/60'
-          }`}
-        >
-          {t('Comparar')} A vs B
-        </button>
-      </div>
+  useEffect(() => {
+    onCountChange(results.length);
+  }, [results.length, onCountChange]);
 
+  return (
+    <>
       {/* Comparador A vs B */}
       {showCompare && cmpSpeciesA && cmpSpeciesB && (
         <div className="panel p-4 mb-4 animate-fade-in-up">
@@ -930,6 +938,6 @@ function PokedexViewInner({ data }) {
         )}
       </Modal>
       <Toast message={toastMsg} onClose={() => setToastMsg('')} tone={toastTone} />
-    </div>
+    </>
   );
 }
