@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://champions-team-lab.pages.dev/sitemap.xml
+Sitemap: https://champforge.pages.dev/sitemap.xml

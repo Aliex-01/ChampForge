@@ -521,7 +521,7 @@ export async function exportCalcSheetPng({ teamName, team = null, calcs, data, l
 
   ctx.fillStyle = '#64748b';
   ctx.font = '500 11px Inter, "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('champions-team-lab.pages.dev', padX, H - 14);
+  ctx.fillText('champforge.pages.dev', padX, H - 14);
 
   return downloadCanvasPng(canvas, `${toFileSlug(teamName)}-calcs.png`);
 }

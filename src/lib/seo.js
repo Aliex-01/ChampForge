@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLang } from './i18n';
 
-export const SITE_URL = 'https://champions-team-lab.pages.dev';
+export const SITE_URL = 'https://champforge.pages.dev';
 const SITE_NAME = 'ChampForge';
 
 // Título y descripción propios por ruta: en una SPA, sin esto todas las URLs

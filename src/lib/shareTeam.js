@@ -80,7 +80,7 @@ export function encodeSharedTeam(team, { openSheet = false } = {}) {
 
 /** Genera la URL completa para compartir el equipo (/share#<payload>). */
 export function buildShareUrl(team, { openSheet = false } = {}) {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://champions-team-lab.pages.dev';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://champforge.pages.dev';
   return `${origin}/share#${encodeSharedTeam(team, { openSheet })}`;
 }
 
@@ -103,7 +103,7 @@ export async function encodeCompactPayload(team, { openSheet = false } = {}) {
  * Si /api/share no está disponible (p. ej. vite dev local u offline), cae al hash /share#<payload>.
  */
 export async function createShortShareUrl(team, { openSheet = false } = {}) {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://champions-team-lab.pages.dev';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://champforge.pages.dev';
   const payload = await encodeCompactPayload(team, { openSheet });
   try {
     const res = await fetch('/api/share', {

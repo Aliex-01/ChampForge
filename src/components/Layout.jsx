@@ -512,7 +512,7 @@ export function Layout() {
                 { href: 'https://pokepast.es', label: 'Poképaste' },
                 { href: 'https://twitter.com/VGCPastes', label: 'VGCPastes' },
                 { href: 'https://www.championslab.xyz', label: 'ChampionsLab' },
-                { href: 'https://github.com/Aliex-01/Pokemon-Champions-Team-Lab', label: 'GitHub' },
+                { href: 'https://github.com/Aliex-01/ChampForge', label: 'GitHub' },
               ].map(({ href, label }) => (
                 <a
                   key={label}
