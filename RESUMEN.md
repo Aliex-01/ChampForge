@@ -58,6 +58,7 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `SpeedTier.jsx` | **Speed Tier** (`/speed`) | Tabla de velocidades basada en el Top X de uso en Smogon (configurable, con añadir/quitar manual) y tu equipo resaltado. Filtros de búsqueda, tipo y rango de velocidad; toggles para Tailwind, Trick Room, clima, Liviano, Choice Scarf. Las filas se reordenan con animación (FLIP) al cambiar un toggle. |
 | `BuildsView.jsx` | **Builds Meta** (`/builds`) | Sets más usados (según Smogon) para cada Pokémon de tu equipo: habilidad, objeto, naturaleza, EVs, movimientos, compañeros. Aplicable con un clic. |
 | `SavedSetsView.jsx` | **Mis Sets** (`/sets`) | Biblioteca personal de sets reutilizables: guarda Pokémon desde el Constructor o importando Showdown, filtra por texto/etiqueta y añádelos a cualquier equipo en un clic (sincronizado con D1). |
+| `SharedTeamView.jsx` | **Equipo compartido** (`/share#<payload>`) | Vista pública de solo lectura para abrir equipos compartidos por enlace o QR, importarlos como equipo nuevo o al activo, copiar Showdown o descargar PNG. |
 | `CoverageView.jsx` | **Cobertura** (`/coverage`) | Debilidades defensivas de tu equipo (incluye habilidades) y qué tipos golpeas supereficaz ofensivamente. |
 | `DamageCalcView.jsx` | **Calculadora** (`/damage`) | Calculadora de daño Gen 9 dobles (`@smogon/calc`): tu Pokémon contra cualquiera del formato, con clima, terreno, pantallas, gravedad, crítico, aliados debilitados, barra arrastrable de HP actual, selector de golpes multigolpe, ajuste temporal de SP (con guardado al equipo) y hoja de cálculos guardados exportable a texto, PNG y PDF/imprimir. |
 | `TeamAnalysisView.jsx` | **Análisis** (`/analysis`) | Dashboard del equipo: puntuación por categorías, arquetipo, roles de cada Pokémon, balance físico/especial y conteo de Protección, sinergias/anti-sinergias VGC dobles y amenazas del meta que tu equipo no cubre. |
@@ -101,8 +102,10 @@ Aquí vive el "cerebro" de la app: cálculos y utilidades, sin JSX.
 | `stats.js` | Cálculo de estadísticas: fórmula de stats Gen 9, conversión entre *stat points* (Champions) y EVs tradicionales, formateo de EVs, efecto de naturaleza. |
 | `damageCalc.js` | Envoltorio sobre `@smogon/calc` para calcular daño: expone `calcMove` y las mecánicas propias de Champions que la librería no cubre. |
 | `typeChart.js` | Efectividad de tipos: `getTypeEffectiveness`, análisis de cobertura defensiva y ofensiva del equipo. |
-| `i18n.jsx` | Contexto de idioma (`LanguageProvider`/`useLang`): guarda ES/EN en `localStorage` y expone `t()`, que además pone el texto en *Title Case* (mayúscula inicial salvo preposiciones). |
+| `i18n.jsx` | Contexto de idioma (`LanguageProvider`/`useLang`): guarda `es`/`es-419`/`en`/`it` en `localStorage`, carga bajo demanda los packs `i18n-it.json`/`i18n-es419.json` y expone `t()` con *Title Case*. |
 | `translations.js` | El diccionario ES→EN. La clave es el texto español tal cual aparece en el código; si falta una clave, se muestra en español. |
+| `translationsIt.js` | Diccionario ES→IT de la interfaz para el modo italiano (`it`). |
+| `shareTeam.js` | Codificación/decodificación Base64URL compacta de equipos para compartir por enlace directo (`/share#<payload>`) y QR sin cuenta. |
 | `seo.js` | `useRouteSeo`: actualiza `<title>`, meta description, canonical y Open Graph según la ruta activa y el idioma (para que cada página tenga sus propios metadatos en una SPA). |
 | `auth.jsx` | Contexto de autenticación (`AuthProvider`/`useAuth`): login, registro, logout, y subir/bajar equipos, repeticiones y datos extra a la nube. Habla con `/api/auth/*`, `/api/teams`, `/api/replays`, `/api/userdata`. |
 | `devPages.js` | `canSeeDevPages`: helper minúsculo que decide si una página "oculta" se muestra (en local o si el usuario es admin). |
@@ -154,6 +157,7 @@ Cada archivo es un endpoint; el nombre de archivo/carpeta define la URL.
 | `api/teams.js` | `GET`/`PUT /api/teams` | Lee o reemplaza los equipos guardados en la nube del usuario. |
 | `api/replays.js` | `GET`/`PUT /api/replays` | Lee o guarda el historial de repeticiones del usuario. |
 | `api/userdata.js` | `GET`/`PUT /api/userdata` | Lee o guarda los datos extra del usuario (cálculos guardados, combinador del optimizador, favoritos de torneo y personalización del Speed Tier). |
+| `api/share.js` | `GET`/`POST /api/share` | Crea y resuelve enlaces cortos en D1 (`/share/<id>`) para compartir equipos con URLs y QR compactos sin requerir cuenta. |
 | `api/pokepaste.js` | `GET /api/pokepaste?url=…` | Proxy que descarga un Poképaste (evita el bloqueo de CORS al importar por URL). |
 
 La base de datos es **D1** (SQL de Cloudflare), con tablas `users`, `sessions`,

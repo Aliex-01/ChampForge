@@ -17,6 +17,7 @@ import { TeamAnalysisView } from './views/TeamAnalysisView';
 import { ReplaysView } from './views/ReplaysView';
 import { TournamentTeamsView } from './views/TournamentTeamsView';
 import { PokedexView } from './views/PokedexView';
+import { SharedTeamView } from './views/SharedTeamView';
 
 // Solo las 2 vistas que arrastran @smogon/calc (~112 KB gzip) se cargan en diferido;
 // el resto vienen en el bundle principal para cambiar de pestaña sin espera ni salto extra de red.
@@ -69,6 +70,8 @@ function AppRoutes({ data, error }) {
         <Route path="optimizer" element={error ? ready(null) : <OptimizerView data={data} />} />
         <Route path="tournament" element={error ? ready(null) : <TournamentTeamsView data={data} />} />
         <Route path="dex" element={error ? ready(null) : <PokedexView data={data} />} />
+        <Route path="share" element={error ? ready(null) : <SharedTeamView data={data} />} />
+        <Route path="share/:id" element={error ? ready(null) : <SharedTeamView data={data} />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

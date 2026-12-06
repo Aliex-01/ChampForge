@@ -60,7 +60,7 @@ export async function exportTeamSheetPng({ team, data, mode = 'full', lang = 'es
 
   ctx.fillStyle = '#9ca3af';
   ctx.font = '500 13px Inter, "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('Pokémon Champions Team Lab · VGC Reg M-D', 54, 74);
+  ctx.fillText('ChampForge · Pokémon Champions VGC Reg M-D', 54, 74);
 
   // Badge de modo arriba a la derecha
   const modeLabel = mode === 'full'

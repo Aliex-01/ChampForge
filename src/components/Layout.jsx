@@ -1,4 +1,4 @@
-import { useState, useRef, useLayoutEffect, Suspense } from 'react';
+import { useState, useRef, useLayoutEffect, useEffect, Suspense } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
 import { useTeam } from '../store/teamStore';
@@ -38,6 +38,102 @@ function FlagGB() {
         <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" strokeWidth="6" />
       </g>
     </svg>
+  );
+}
+
+function FlagMX() {
+  return (
+    <svg viewBox="0 0 3 2" preserveAspectRatio="none" className={flagClass} aria-label="Español Latino">
+      <rect width="1" height="2" x="0" fill="#006847" />
+      <rect width="1" height="2" x="1" fill="#ffffff" />
+      <rect width="1" height="2" x="2" fill="#ce1126" />
+      <circle cx="1.5" cy="1" r="0.28" fill="#8b5a2b" />
+    </svg>
+  );
+}
+
+function FlagIT() {
+  return (
+    <svg viewBox="0 0 3 2" preserveAspectRatio="none" className={flagClass} aria-label="Italiano">
+      <rect width="1" height="2" x="0" fill="#009246" />
+      <rect width="1" height="2" x="1" fill="#ffffff" />
+      <rect width="1" height="2" x="2" fill="#ce2b37" />
+    </svg>
+  );
+}
+
+const LANG_OPTIONS = [
+  { code: 'es', short: 'ES', label: 'Español (ES)', Flag: FlagES },
+  { code: 'es-419', short: 'LATAM', label: 'Español (LATAM)', Flag: FlagMX },
+  { code: 'en', short: 'EN', label: 'English', Flag: FlagGB },
+  { code: 'it', short: 'IT', label: 'Italiano', Flag: FlagIT },
+];
+
+function LanguagePicker({ lang, setLang, compact = false }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const current = LANG_OPTIONS.find((o) => o.code === lang) ?? LANG_OPTIONS[0];
+  const CurrentFlag = current.Flag;
+
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={current.label}
+        className={`${compact ? 'px-2.5 py-1.5 text-xs sm:text-sm gap-1.5' : 'px-3 py-2 text-sm gap-2'} rounded-lg font-medium border border-poke-accent text-gray-200 hover:bg-poke-accent/40 hover:border-poke-pink/60 transition-all duration-150 active:scale-95 inline-flex items-center`}
+      >
+        <CurrentFlag />
+        <span>{current.short}</span>
+        <svg className={`w-3.5 h-3.5 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="dropdown-unfold absolute right-0 mt-1.5 w-44 rounded-xl bg-poke-panel border border-poke-accent shadow-2xl p-1 z-50"
+        >
+          {LANG_OPTIONS.map(({ code, label, Flag }) => {
+            const active = code === lang;
+            return (
+              <button
+                key={code}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => { setLang(code); setOpen(false); }}
+                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors text-left ${
+                  active
+                    ? 'bg-poke-pink/20 text-white'
+                    : 'text-gray-200 hover:bg-poke-accent/50 hover:text-white'
+                }`}
+              >
+                <Flag />
+                <span className="flex-1 truncate">{label}</span>
+                {active && <span className="text-poke-pink text-xs font-bold">✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -129,15 +225,30 @@ function NavLinks({ t, onNavigate }) {
 }
 
 // Contenido del menú lateral: marca arriba, navegación, y abajo la cuenta.
-function SidebarContent({ t, onNavigate }) {
+function SidebarContent({ t, onNavigate, onClose }) {
   return (
     <div className="flex flex-col h-full">
-      <Link to="/" onClick={onNavigate} className="flex items-center gap-2 px-4 h-16 border-b border-poke-accent/40 hover:bg-poke-accent/20 transition-colors">
-        <Logo className="w-8 h-8 shrink-0" />
-        <span className="text-sm font-bold text-white leading-tight">
-          Pokémon Champions<br /><span className="text-poke-pink">Team Lab</span>
-        </span>
-      </Link>
+      <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-poke-accent/40">
+        <Link to="/" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity">
+          <Logo className="w-11 h-9 shrink-0" />
+          <span className="text-base font-extrabold text-white leading-tight truncate tracking-tight">
+            Champ<span className="text-poke-pink">Forge</span>
+            <span className="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Pokémon Champions</span>
+          </span>
+        </Link>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('Cerrar')}
+            className="lg:hidden p-2 rounded-lg text-gray-300 hover:text-white hover:bg-poke-accent/40 transition-colors shrink-0"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        )}
+      </div>
       <nav className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1">
         <NavLinks t={t} onNavigate={onNavigate} />
       </nav>
@@ -155,7 +266,7 @@ const TAG_FILTER_KEY = 'champions-team-tag-filter';
 
 export function Layout() {
   const { teams, activeTeamId, setActiveTeamId, createTeam, deleteTeam, renameTeam, setTeamTags, duplicateTeam } = useTeam();
-  const { t, lang, toggle } = useLang();
+  const { t, lang, setLang } = useLang();
   const activeTeam = teams.find((t) => t.id === activeTeamId);
   // Actualiza title/description/canonical/OG según la ruta y el idioma.
   useRouteSeo();
@@ -168,9 +279,23 @@ export function Layout() {
   const [tagFilter, setTagFilter] = useState(() => {
     try { return localStorage.getItem(TAG_FILTER_KEY) || ''; } catch { return ''; }
   });
-  // Menú de navegación colapsable en móvil.
+  // Menú de navegación colapsable en móvil/tablet y barra de acciones en móvil.
   const [navOpen, setNavOpen] = useState(false);
+  const [teamActionsOpen, setTeamActionsOpen] = useState(false);
   const location = useLocation();
+
+  // Bloquea scroll del fondo y permite cerrar el drawer con Escape.
+  useEffect(() => {
+    if (!navOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') setNavOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [navOpen]);
 
   const updateTagFilter = (tg) => {
     setTagFilter(tg);
@@ -231,41 +356,47 @@ export function Layout() {
         <SidebarContent t={t} />
       </aside>
 
-      {/* Drawer lateral (pantallas pequeñas) */}
+      {/* Drawer lateral (móvil y tablet) */}
       {navOpen && (
         <>
-          <div className="fixed inset-0 z-50 bg-black/50 lg:hidden" onClick={() => setNavOpen(false)} />
-          <aside className="fixed left-0 top-0 z-50 h-full w-64 bg-poke-panel border-r border-poke-accent/50 lg:hidden">
-            <SidebarContent t={t} onNavigate={() => setNavOpen(false)} />
+          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] lg:hidden" onClick={() => setNavOpen(false)} />
+          <aside className="fixed left-0 top-0 z-50 h-full w-72 max-w-[85vw] bg-poke-panel border-r border-poke-accent/50 shadow-2xl lg:hidden">
+            <SidebarContent t={t} onNavigate={() => setNavOpen(false)} onClose={() => setNavOpen(false)} />
           </aside>
         </>
       )}
 
       {/* Columna principal */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-40 bg-poke-panel/95 backdrop-blur">
-          <div className="px-4 py-3 lg:py-0 min-h-16 lg:h-16 flex items-center gap-3 flex-wrap border-b border-poke-accent/50">
-            {/* Móvil: hamburguesa + marca compacta */}
-            <button
-              type="button"
-              aria-label={t('Menú')}
-              onClick={() => setNavOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-poke-accent text-gray-200 hover:bg-poke-accent/40 transition-colors active:scale-95"
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
-            </button>
-            <Link to="/" className="lg:hidden flex items-center gap-2">
-              <Logo className="w-7 h-7" />
-              <span className="font-bold text-white">Champions <span className="text-poke-pink">Lab</span></span>
-            </Link>
+        {/* Barra superior móvil/tablet (< lg): siempre limpia en 1 fila */}
+        <div className="lg:hidden sticky top-0 z-40 h-14 px-3 sm:px-4 bg-poke-panel/95 backdrop-blur border-b border-poke-accent/50 flex items-center gap-2.5">
+          <button
+            type="button"
+            aria-label={t('Menú')}
+            onClick={() => setNavOpen(true)}
+            className="p-2 -ml-1 rounded-lg border border-poke-accent text-gray-200 hover:bg-poke-accent/40 transition-colors active:scale-95"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <Link to="/" className="flex items-center gap-2 min-w-0">
+            <Logo className="w-9 h-7 shrink-0" />
+            <span className="font-extrabold text-white text-base tracking-tight truncate">Champ<span className="text-poke-pink">Forge</span></span>
+          </Link>
+          <div className="ml-auto">
+            <LanguagePicker lang={lang} setLang={setLang} compact />
+          </div>
+        </div>
 
-            {/* Controles de equipo */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <label className="text-sm text-gray-400">{t('Equipo activo:')}</label>
+        {/* Barra de equipo (en escritorio es la cabecera sticky única; en móvil/tablet va debajo sin ocupar pantalla fija) */}
+        <header className="lg:sticky lg:top-0 z-30 bg-poke-panel/90 lg:bg-poke-panel/95 backdrop-blur border-b border-poke-accent/50">
+          <div className="px-3 sm:px-4 py-2.5 lg:py-0 lg:min-h-16 flex items-center gap-2 lg:gap-3 flex-wrap">
+            {/* Selector de equipo + filtro de etiquetas */}
+            <div className="flex items-center gap-2 flex-1 sm:flex-none min-w-0 flex-wrap sm:flex-nowrap">
+              <label className="hidden md:inline text-sm text-gray-400 shrink-0">{t('Equipo activo:')}</label>
               <Dropdown
-                className="w-auto min-w-[180px]"
+                className="flex-1 sm:flex-none sm:w-auto min-w-[140px] sm:min-w-[180px]"
                 value={activeTeamId ?? ''}
                 options={visibleTeams.map((tm) => tm.id)}
                 onChange={(id) => setActiveTeamId(id)}
@@ -273,7 +404,7 @@ export function Layout() {
               />
               {allUsedTags.length > 0 && (
                 <Dropdown
-                  className="w-auto min-w-[130px]"
+                  className="w-auto min-w-[104px] sm:min-w-[130px]"
                   value={effectiveTagFilter}
                   options={['', ...allUsedTags]}
                   placeholder={t('Todas')}
@@ -287,22 +418,39 @@ export function Layout() {
                   render={(tg) => (tg ? (REG_TEAM_TAGS.includes(tg) ? tg : `#${tg}`) : t('Todas'))}
                 />
               )}
-              <button type="button" className="btn-secondary text-sm py-1 border border-transparent active:scale-95" onClick={openCreate}>
+              <button
+                type="button"
+                onClick={() => setTeamActionsOpen((v) => !v)}
+                aria-expanded={teamActionsOpen}
+                aria-label={t('Opciones del equipo')}
+                className={`sm:hidden px-2.5 py-2 rounded-lg text-xs font-medium border transition-colors shrink-0 ${
+                  teamActionsOpen
+                    ? 'border-poke-pink bg-poke-pink/15 text-poke-pink'
+                    : 'border-poke-accent bg-poke-dark text-gray-200'
+                }`}
+              >
+                {teamActionsOpen ? '×' : '⋯'}
+              </button>
+            </div>
+
+            {/* Acciones de equipo (siempre visibles en tablet/escritorio; desplegables en móvil) */}
+            <div className={`${teamActionsOpen ? 'flex' : 'hidden'} sm:flex items-center gap-1.5 sm:gap-2 flex-wrap w-full sm:w-auto`}>
+              <button type="button" className="btn-secondary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-1 border border-transparent active:scale-95" onClick={openCreate}>
                 {t('+ Nuevo')}
               </button>
-              <button type="button" className="btn-secondary text-sm py-1 border border-transparent active:scale-95" onClick={openRename}>
+              <button type="button" className="btn-secondary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-1 border border-transparent active:scale-95" onClick={openRename}>
                 {t('Renombrar')}
               </button>
               <button
                 type="button"
-                className="btn-secondary text-sm py-1 border border-transparent active:scale-95"
+                className="btn-secondary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-1 border border-transparent active:scale-95"
                 onClick={() => { if (activeTeamId) duplicateTeam(activeTeamId); }}
               >
                 {t('Duplicar')}
               </button>
               <button
                 type="button"
-                className={`btn-secondary text-sm py-1 border active:scale-95 ${
+                className={`btn-secondary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-1 border active:scale-95 ${
                   (activeTeam?.tags?.length ?? 0) > 0
                     ? 'border-poke-pink/50 text-poke-pink'
                     : 'border-transparent'
@@ -313,26 +461,20 @@ export function Layout() {
                 {(activeTeam?.tags?.length ?? 0) > 0 ? ` (${activeTeam.tags.length})` : ''}
               </button>
               {teams.length > 1 && (
-                <button type="button" className="px-3 py-2 rounded-lg border border-red-700/50 text-red-400 text-sm hover:bg-red-900/30 transition-colors active:scale-95" onClick={() => setDialog('delete')}>
+                <button type="button" className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-red-700/50 text-red-400 text-xs sm:text-sm hover:bg-red-900/30 transition-colors active:scale-95" onClick={() => setDialog('delete')}>
                   {t('Eliminar')}
                 </button>
               )}
             </div>
 
-            {/* Idioma, a la derecha de la barra superior */}
-            <button
-              type="button"
-              onClick={toggle}
-              title={lang === 'es' ? 'Switch to English' : 'Cambiar a Español'}
-              className="ml-auto px-3 py-2 rounded-lg text-sm font-medium border border-poke-accent text-gray-200 hover:bg-poke-accent/40 hover:border-poke-pink/60 transition-all duration-150 active:scale-95 inline-flex items-center gap-2"
-            >
-              {lang === 'es' ? <FlagES /> : <FlagGB />}
-              {lang.toUpperCase()}
-            </button>
+            {/* Idioma en escritorio */}
+            <div className="hidden lg:block ml-auto">
+              <LanguagePicker lang={lang} setLang={setLang} />
+            </div>
           </div>
         </header>
 
-      <main className="flex-1 min-h-screen max-w-7xl mx-auto w-full px-4 py-6">
+      <main className="flex-1 min-h-screen max-w-7xl mx-auto w-full px-3 sm:px-4 py-4 sm:py-6">
         <Suspense
           fallback={
             <div className="min-h-screen flex items-center justify-center py-24">
@@ -348,13 +490,13 @@ export function Layout() {
 
       <footer className="mt-auto border-t border-poke-accent/30 bg-poke-panel/40">
         <div className="max-w-7xl mx-auto px-4 py-6 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-start">
-          <div className="flex items-start gap-3">
-            <Logo className="w-8 h-8 shrink-0" />
+          <div className="flex items-center gap-3">
+            <Logo className="w-11 h-9 shrink-0" />
             <div>
-              <p className="text-sm font-semibold text-white">
-                Pokémon Champions <span className="text-poke-pink">Team Lab</span>
+              <p className="text-sm font-bold text-white">
+                Champ<span className="text-poke-pink">Forge</span>
               </p>
-              <p className="text-xs text-gray-300 mt-0.5 whitespace-nowrap">
+              <p className="text-xs text-gray-300 mt-0.5">
                 {t('Constructor y análisis de equipos para VGC Champions.')}
               </p>
             </div>

@@ -3,15 +3,15 @@ import { useLocation } from 'react-router-dom';
 import { useLang } from './i18n';
 
 export const SITE_URL = 'https://champions-team-lab.pages.dev';
-const SITE_NAME = 'Pokémon Champions Team Lab';
+const SITE_NAME = 'ChampForge';
 
 // Título y descripción propios por ruta: en una SPA, sin esto todas las URLs
 // comparten metadatos y compiten entre sí en buscadores.
 const ROUTE_META = {
   '/': {
     title: {
-      es: 'Constructor de Equipos VGC — Pokémon Champions Team Lab',
-      en: 'VGC Team Builder — Pokémon Champions Team Lab',
+      es: 'Constructor de Equipos VGC — ChampForge',
+      en: 'VGC Team Builder — ChampForge',
     },
     desc: {
       es: 'Construye equipos de Pokémon Champions (VGC Reg M-D, dobles) con EVs en stat points, naturalezas, objetos y movimientos legales del formato.',
@@ -20,8 +20,8 @@ const ROUTE_META = {
   },
   '/speed': {
     title: {
-      es: 'Speed Tier VGC — Pokémon Champions Team Lab',
-      en: 'VGC Speed Tier — Pokémon Champions Team Lab',
+      es: 'Speed Tier VGC — ChampForge',
+      en: 'VGC Speed Tier — ChampForge',
     },
     desc: {
       es: 'Compara la velocidad de tu equipo con el meta de Champions: Tailwind ×2, Trick Room, Scarf y benchmarks neutros.',
@@ -30,8 +30,8 @@ const ROUTE_META = {
   },
   '/builds': {
     title: {
-      es: 'Builds del Meta VGC — Pokémon Champions Team Lab',
-      en: 'Meta Builds VGC — Pokémon Champions Team Lab',
+      es: 'Builds del Meta VGC — ChampForge',
+      en: 'Meta Builds VGC — ChampForge',
     },
     desc: {
       es: 'Sets más usados del meta de Pokémon Champions: spreads de EVs, objetos, habilidades, naturalezas y compañeros por porcentaje de uso.',
@@ -40,8 +40,8 @@ const ROUTE_META = {
   },
   '/sets': {
     title: {
-      es: 'Mis Sets Guardados — Pokémon Champions Team Lab',
-      en: 'My Saved Sets — Pokémon Champions Team Lab',
+      es: 'Mis Sets Guardados — ChampForge',
+      en: 'My Saved Sets — ChampForge',
     },
     desc: {
       es: 'Biblioteca personal de sets de Pokémon Champions para guardar tus builds favoritas y pegarlas en cualquier equipo con un clic.',
@@ -50,8 +50,8 @@ const ROUTE_META = {
   },
   '/coverage': {
     title: {
-      es: 'Cobertura de Tipos VGC — Pokémon Champions Team Lab',
-      en: 'Type Coverage VGC — Pokémon Champions Team Lab',
+      es: 'Cobertura de Tipos VGC — ChampForge',
+      en: 'Type Coverage VGC — ChampForge',
     },
     desc: {
       es: 'Analiza la cobertura ofensiva y defensiva de tu equipo de Champions, con habilidades y debilidades compartidas.',
@@ -60,8 +60,8 @@ const ROUTE_META = {
   },
   '/damage': {
     title: {
-      es: 'Calculadora de Daño VGC — Pokémon Champions Team Lab',
-      en: 'Damage Calculator VGC — Pokémon Champions Team Lab',
+      es: 'Calculadora de Daño VGC — ChampForge',
+      en: 'Damage Calculator VGC — ChampForge',
     },
     desc: {
       es: 'Calculadora de daño de Pokémon Champions (Gen 9, dobles): clima, terreno, pantallas, objetivo único o de área y sets del meta.',
@@ -70,8 +70,8 @@ const ROUTE_META = {
   },
   '/analysis': {
     title: {
-      es: 'Análisis de Equipo VGC — Pokémon Champions Team Lab',
-      en: 'Team Analysis VGC — Pokémon Champions Team Lab',
+      es: 'Análisis de Equipo VGC — ChampForge',
+      en: 'Team Analysis VGC — ChampForge',
     },
     desc: {
       es: 'Análisis del equipo de Champions: arquetipo, puntuación por categoría, roles, sinergias, amenazas del meta y avisos.',
@@ -80,8 +80,8 @@ const ROUTE_META = {
   },
   '/tournament': {
     title: {
-      es: 'Equipos de torneo VGC — Pokémon Champions Team Lab',
-      en: 'Tournament Teams VGC — Pokémon Champions Team Lab',
+      es: 'Equipos de torneo VGC — ChampForge',
+      en: 'Tournament Teams VGC — ChampForge',
     },
     desc: {
       es: 'Equipos de torneos de Pokémon Champions (Reg M-A/M-D): explóralos por evento o Pokémon e impórtalos a tu equipo.',
@@ -90,8 +90,8 @@ const ROUTE_META = {
   },
   '/dex': {
     title: {
-      es: 'Pokédex del formato VGC — Pokémon Champions Team Lab',
-      en: 'Format Pokédex VGC — Pokémon Champions Team Lab',
+      es: 'Pokédex del formato VGC — ChampForge',
+      en: 'Format Pokédex VGC — ChampForge',
     },
     desc: {
       es: 'Filtra los Pokémon legales de Pokémon Champions por movimientos que aprenden, tipos, habilidad y estadísticas base.',
@@ -100,8 +100,8 @@ const ROUTE_META = {
   },
   '/optimizer': {
     title: {
-      es: 'Optimizador de EVs VGC — Pokémon Champions Team Lab',
-      en: 'EV Optimizer VGC — Pokémon Champions Team Lab',
+      es: 'Optimizador de EVs VGC — ChampForge',
+      en: 'EV Optimizer VGC — ChampForge',
     },
     desc: {
       es: 'Calcula los EVs mínimos para superar en velocidad, sobrevivir a un ataque o hacer OHKO/2HKO en Pokémon Champions (VGC).',
@@ -110,12 +110,22 @@ const ROUTE_META = {
   },
   '/replays': {
     title: {
-      es: 'Análisis de Repeticiones VGC — Pokémon Champions Team Lab',
-      en: 'Replay Analysis VGC — Pokémon Champions Team Lab',
+      es: 'Análisis de Repeticiones VGC — ChampForge',
+      en: 'Replay Analysis VGC — ChampForge',
     },
     desc: {
       es: 'Importa repeticiones de Pokémon Showdown y analiza tus resultados: win-rate por equipo, leads, bring-rate y rivales más enfrentados.',
       en: 'Import Pokémon Showdown replays and analyze your results: win rate by team, leads, bring rate and most-faced opponents.',
+    },
+  },
+  '/share': {
+    title: {
+      es: 'Equipo Compartido — ChampForge',
+      en: 'Shared Team — ChampForge',
+    },
+    desc: {
+      es: 'Visualiza e importa un equipo compartido de Pokémon Champions (VGC) con un clic en ChampForge.',
+      en: 'View and import a shared Pokémon Champions (VGC) team in one click on ChampForge.',
     },
   },
 };
@@ -149,9 +159,11 @@ export function useRouteSeo() {
 
   useEffect(() => {
     const meta = ROUTE_META[pathname] ?? FALLBACK;
-    const title = meta.title[lang];
-    const desc = meta.desc[lang];
+    const key = lang === 'es' || lang === 'es-419' ? 'es' : 'en';
+    const title = meta.title[key];
+    const desc = meta.desc[key];
     const url = SITE_URL + (pathname === '/' ? '' : pathname);
+    const ogLocale = lang === 'es' ? 'es_ES' : lang === 'es-419' ? 'es_MX' : lang === 'it' ? 'it_IT' : 'en_US';
 
     document.title = title;
     setMeta('meta[name="description"]', 'name', 'description', desc);
@@ -160,7 +172,7 @@ export function useRouteSeo() {
     setMeta('meta[property="og:title"]', 'property', 'og:title', title);
     setMeta('meta[property="og:description"]', 'property', 'og:description', desc);
     setMeta('meta[property="og:url"]', 'property', 'og:url', url);
-    setMeta('meta[property="og:locale"]', 'property', 'og:locale', lang === 'es' ? 'es_ES' : 'en_US');
+    setMeta('meta[property="og:locale"]', 'property', 'og:locale', ogLocale);
     setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', SITE_NAME);
 
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);

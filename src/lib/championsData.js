@@ -7,6 +7,30 @@ let megaByStoneMap = null;
 let megaStonesByBaseMap = null;
 let learnsetsCache = null;
 let learnsetsPromise = null;
+const langPacks = {};
+const langPackPromises = {};
+
+const LANG_PACK_URLS = {
+  it: '/data/i18n-it.json',
+  'es-419': '/data/i18n-es419.json',
+};
+
+/** Carga bajo demanda el pack de nombres oficiales (IT o ES-419) y lo cachea. */
+export function loadLangPack(lang) {
+  const url = LANG_PACK_URLS[lang];
+  if (!url) return Promise.resolve(null);
+  if (langPacks[lang]) return Promise.resolve(langPacks[lang]);
+  if (!langPackPromises[lang]) {
+    langPackPromises[lang] = fetch(url)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((pack) => {
+        if (pack) langPacks[lang] = pack;
+        return pack;
+      })
+      .catch(() => null);
+  }
+  return langPackPromises[lang];
+}
 
 const normName = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -74,7 +98,7 @@ export function getSpecies(id) {
 
 /**
  * Devuelve el nombre localizado de un movimiento/habilidad/objeto/naturaleza.
- * En inglés (o si falta la traducción) devuelve el nombre EN tal cual.
+ * Soporta ES (España), ES-419 (Latino, con fallback a ES), IT (Italiano) y EN.
  */
 export function localizeName(
   kind,
@@ -82,15 +106,22 @@ export function localizeName(
   lang,
 ) {
   if (!enName) return enName ?? '';
-  if (lang !== 'es') return enName;
-  return cache?.es?.[kind]?.[normName(enName)] ?? enName;
+  if (lang === 'en') return enName;
+  const k = normName(enName);
+  if (lang === 'es-419') {
+    return langPacks['es-419']?.[kind]?.[k] ?? cache?.es?.[kind]?.[k] ?? enName;
+  }
+  if (lang === 'it') {
+    return langPacks.it?.[kind]?.[k] ?? enName;
+  }
+  return cache?.es?.[kind]?.[k] ?? enName;
 }
 
 /** Descripción de efecto del movimiento en el idioma dado (id = id de movimiento). */
 export function localizeMoveDesc(moveId, enDesc, lang) {
   if (!enDesc) return enDesc ?? '';
-  if (lang !== 'es') return enDesc;
-  return cache?.es?.moveDesc?.[moveId] ?? enDesc;
+  if (lang === 'es' || lang === 'es-419') return cache?.es?.moveDesc?.[moveId] ?? enDesc;
+  return enDesc;
 }
 
 /** Descripción de una habilidad en el idioma dado. */
@@ -98,7 +129,9 @@ export function localizeAbilityDesc(abilityName, lang) {
   if (!abilityName) return '';
   const k = normName(abilityName);
   const en = cache?.abilityDesc?.[k] ?? '';
-  if (lang !== 'es') return en;
+  if (lang === 'en') return en;
+  if (lang === 'es-419') return langPacks['es-419']?.abilityDesc?.[k] ?? cache?.es?.abilityDesc?.[k] ?? en;
+  if (lang === 'it') return langPacks.it?.abilityDesc?.[k] ?? en;
   return cache?.es?.abilityDesc?.[k] ?? en;
 }
 
@@ -107,7 +140,9 @@ export function localizeItemDesc(itemName, lang) {
   if (!itemName) return '';
   const k = normName(itemName);
   const en = cache?.itemDesc?.[k] ?? '';
-  if (lang !== 'es') return en;
+  if (lang === 'en') return en;
+  if (lang === 'es-419') return langPacks['es-419']?.itemDesc?.[k] ?? cache?.es?.itemDesc?.[k] ?? en;
+  if (lang === 'it') return langPacks.it?.itemDesc?.[k] ?? en;
   return cache?.es?.itemDesc?.[k] ?? en;
 }
 

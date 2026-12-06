@@ -199,6 +199,7 @@ export function SavedSetsView({ data }) {
     setEditTags(['Reg M-D']);
     setEditNotes('');
     setEditorOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openEdit = (entry) => {
@@ -208,6 +209,7 @@ export function SavedSetsView({ data }) {
     setEditTags(entry.tags ?? []);
     setEditNotes(entry.notes ?? '');
     setEditorOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const saveDraftSet = (e) => {
@@ -272,6 +274,113 @@ export function SavedSetsView({ data }) {
   };
 
   const activeFilledMons = (activeTeam?.pokemon ?? []).filter((p) => p.speciesId);
+
+  // Subvista a pantalla completa para crear o editar un set (sin modal).
+  if (editorOpen) {
+    return (
+      <div className="page-enter space-y-4">
+        <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              className="btn-secondary text-xs px-3 py-2 inline-flex items-center gap-1.5"
+            >
+              <span aria-hidden>←</span>
+              {t('Volver a Mis Sets')}
+            </button>
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              {editingSetId
+                ? `${t('Editar set')}${draftPokemon?.speciesName ? ` — ${draftPokemon.speciesName}` : ''}`
+                : t('Crear nuevo set')}
+            </h2>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setEditorOpen(false)}
+              className="btn-secondary text-xs px-3 py-2"
+            >
+              {t('Cancelar')}
+            </button>
+            <button
+              type="submit"
+              form="saved-set-editor-form"
+              disabled={!draftPokemon?.speciesId}
+              className="btn-primary text-xs px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {editingSetId ? t('Guardar cambios') : t('Guardar en Mis Sets')}
+            </button>
+          </div>
+        </div>
+
+        <form id="saved-set-editor-form" onSubmit={saveDraftSet} className="space-y-4">
+          {data ? (
+            <PokemonEditor
+              data={data}
+              builds={builds}
+              pokemon={draftPokemon}
+              isActive
+              hideSaveSet
+              onUpdate={(updates) => setDraftPokemon((prev) => ({ ...prev, ...updates }))}
+              onDelete={() => setDraftPokemon(createEmptyPokemon('draft-set'))}
+            />
+          ) : (
+            <div className="panel p-6 space-y-3">
+              <div className="skeleton h-6 w-48" />
+              <div className="skeleton h-40 w-full" />
+            </div>
+          )}
+
+          <div className="panel p-4 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">{t('Nombre del set (opcional)')}</label>
+                  <input
+                    type="text"
+                    value={editLabel}
+                    onChange={(e) => setEditLabel(e.target.value)}
+                    placeholder={t('Ej. Bulky AV, Rápido, Anti-TR…')}
+                    className="input-field w-full text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">{t('Notas')}</label>
+                  <textarea
+                    rows={3}
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    placeholder={t('Para qué sirve este reparto, matchups clave…')}
+                    className="input-field w-full text-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-gray-400 mb-1.5">{t('Etiquetas')}</label>
+                <TagPicker tags={editTags} onChange={setEditTags} />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-poke-accent/30">
+              <button type="button" onClick={() => setEditorOpen(false)} className="btn-secondary text-xs px-3 py-2">
+                {t('Cancelar')}
+              </button>
+              <button
+                type="submit"
+                disabled={!draftPokemon?.speciesId}
+                className="btn-primary text-xs px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {editingSetId ? t('Guardar cambios') : t('Guardar en Mis Sets')}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <Toast message={toast.msg} tone={toast.tone} action={toast.action} onClose={() => setToast({ msg: '', tone: 'success', action: null })} />
+      </div>
+    );
+  }
 
   return (
     <div className="page-enter space-y-4">
@@ -465,7 +574,7 @@ export function SavedSetsView({ data }) {
                 )}
 
                 {/* Stats reales a Nivel 50 + Stat Points */}
-                <div className="grid grid-cols-6 gap-1 bg-poke-dark/75 border border-poke-accent/35 rounded-lg px-1.5 py-2 text-center font-mono">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-1 bg-poke-dark/75 border border-poke-accent/35 rounded-lg px-2 sm:px-1.5 py-2 text-center font-mono">
                   {STAT_KEYS.map((k) => {
                     const mod = k === 'hp' ? 0 : getNatureMod(p.nature, k);
                     const lblColor = mod > 0
@@ -624,72 +733,6 @@ export function SavedSetsView({ data }) {
             </button>
             <button type="submit" className="btn-primary text-xs px-4 py-1.5">
               {t('Importar')}
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Modal: crear set desde 0 o editar set existente con PokemonEditor */}
-      <Modal
-        open={editorOpen}
-        onClose={() => setEditorOpen(false)}
-        title={
-          editingSetId
-            ? `${t('Editar set')}${draftPokemon?.speciesName ? ` — ${draftPokemon.speciesName}` : ''}`
-            : t('Crear nuevo set')
-        }
-        widthClass="max-w-4xl"
-      >
-        <form onSubmit={saveDraftSet} className="space-y-4">
-          <PokemonEditor
-            data={data}
-            builds={builds}
-            pokemon={draftPokemon}
-            isActive
-            hideSaveSet
-            onUpdate={(updates) => setDraftPokemon((prev) => ({ ...prev, ...updates }))}
-            onDelete={() => setDraftPokemon(createEmptyPokemon('draft-set'))}
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-poke-accent/35">
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('Nombre del set (opcional)')}</label>
-                <input
-                  type="text"
-                  value={editLabel}
-                  onChange={(e) => setEditLabel(e.target.value)}
-                  placeholder={t('Ej. Bulky AV, Rápido, Anti-TR…')}
-                  className="input-field w-full text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-gray-400 mb-1">{t('Notas')}</label>
-                <textarea
-                  rows={3}
-                  value={editNotes}
-                  onChange={(e) => setEditNotes(e.target.value)}
-                  placeholder={t('Para qué sirve este reparto, matchups clave…')}
-                  className="input-field w-full text-sm"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs text-gray-400 mb-1.5">{t('Etiquetas')}</label>
-              <TagPicker tags={editTags} onChange={setEditTags} />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2 border-t border-poke-accent/30">
-            <button type="button" onClick={() => setEditorOpen(false)} className="btn-secondary text-xs px-3 py-2">
-              {t('Cancelar')}
-            </button>
-            <button
-              type="submit"
-              disabled={!draftPokemon?.speciesId}
-              className="btn-primary text-xs px-4 py-2 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {editingSetId ? t('Guardar cambios') : t('Guardar en Mis Sets')}
             </button>
           </div>
         </form>

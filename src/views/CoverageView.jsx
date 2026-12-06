@@ -176,7 +176,7 @@ export function CoverageView({ data }) {
           </div>
 
           <div className="panel p-2 overflow-x-auto">
-            <table className="w-full table-fixed text-sm border-separate border-spacing-y-1">
+            <table className="w-full min-w-[600px] table-fixed text-sm border-separate border-spacing-y-1">
               <thead>
                 <tr>
                   <th className="px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-400 sticky left-0 bg-poke-panel z-10 w-24">{t('Tipo')}</th>

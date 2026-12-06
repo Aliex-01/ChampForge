@@ -712,7 +712,7 @@ export function SpeedTierView({ data }) {
 
       <div className="panel overflow-hidden">
         <div ref={tableScrollRef} className="max-h-[72vh] overflow-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[540px] text-sm">
           <thead className="bg-poke-dark border-b border-poke-accent/70 sticky top-0 z-10 text-[11px] uppercase tracking-wider text-gray-400">
             <tr>
               <th scope="col" className="text-left px-3 py-2.5 w-12 font-semibold">#</th>

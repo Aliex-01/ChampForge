@@ -74,7 +74,7 @@ function StatsRow({ mon, field }) {
   const stats = calcAllStats(sp.baseStats, mon.evs, mon.ivs, mon.nature, mon.level || 50, mon.evMode);
   const abilityMult = speedAbilityMult(mon, field);
   return (
-    <div className="grid grid-cols-6 gap-1 text-center mt-2">
+    <div className="grid grid-cols-3 sm:grid-cols-6 gap-1 text-center mt-2">
       {STAT_FULL.map((k) => {
         const stage = k === 'hp' ? 0 : mon.boosts[k];
         let value = stage ? Math.floor(stats[k] * boostMultiplier(stage)) : stats[k];
@@ -519,7 +519,7 @@ function DamageCalcViewInner({ data }) {
         );
       })()}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px_minmax(0,1fr)] items-start">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px_minmax(0,1fr)] items-start">
         {/* Tu equipo */}
         <div className="panel p-4 border-t-2 border-t-poke-pink/60">
           <h3 className="font-semibold mb-3 text-poke-pink flex items-center gap-1.5">
@@ -1345,7 +1345,7 @@ function RivalEditor({ data, mon, onChange, hasMeta, onApplyMeta, moveUsageMap, 
 
           <div>
             <span className="text-xs text-gray-400 uppercase">{t('Subidas/Bajadas')}</span>
-            <div className="grid grid-cols-5 gap-1 mt-1">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 mt-1">
               {BOOST_STATS.map((k) => (
                 <div key={k} className="text-center">
                   <div className="text-[10px] text-gray-400">{STAT_LABEL[k]}</div>
@@ -1390,7 +1390,7 @@ function BoostsEditor({ boosts, onBoosts }) {
   return (
     <div>
       <span className="text-xs text-gray-400 uppercase">{t('Subidas/Bajadas')}</span>
-      <div className="grid grid-cols-5 gap-1 mt-1">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 mt-1">
         {BOOST_STATS.map((k) => (
           <div key={k} className="text-center">
             <div className="text-[10px] text-gray-400">{STAT_LABEL[k]}</div>

@@ -380,36 +380,51 @@ async function fetchCsvRowsMultiline(file) {
 
 const nrm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-// Construye { normalize(nombreEN): nombreES } y { id: nombreEN } de un *_names.csv (lang 9 = EN, 7 = ES).
-async function esMapFrom(namesCsv, idField) {
+// Construye { [langId]: { normalize(nombreEN): nombreLocal } } y { id: nombreEN }
+// de un *_names.csv en una sola lectura (9 = EN, 7 = ES, 8 = IT, 14 = ES-419).
+const LANG_IDS = { es: '7', it: '8', 'es-419': '14' };
+
+async function langMapsFrom(namesCsv, idField) {
   const rows = await fetchCsvRows(namesCsv);
-  const en = {}, es = {};
+  const en = {};
+  const byLang = { es: {}, it: {}, 'es-419': {} };
   for (const r of rows) {
-    if (r.local_language_id === '9') en[r[idField]] = r.name;
-    else if (r.local_language_id === '7') es[r[idField]] = r.name;
+    const lid = r.local_language_id;
+    if (lid === '9') en[r[idField]] = r.name;
+    else if (lid === LANG_IDS.es) byLang.es[r[idField]] = r.name;
+    else if (lid === LANG_IDS.it) byLang.it[r[idField]] = r.name;
+    else if (lid === LANG_IDS['es-419']) byLang['es-419'][r[idField]] = r.name;
   }
-  const out = {};
-  for (const id in es) if (en[id]) out[nrm(en[id])] = es[id];
+  const out = { es: {}, it: {}, 'es-419': {} };
+  for (const code of Object.keys(out)) {
+    for (const id in byLang[code]) {
+      if (en[id]) out[code][nrm(en[id])] = byLang[code][id];
+    }
+  }
   return { out, en };
 }
 
-// Construye { normalize(nombreEN): flavor_text_ES } tomando la versión más reciente.
-async function esFlavorFrom(flavorCsv, idField, enById) {
+// Construye { [lang]: { normalize(nombreEN): flavor_text } } tomando la versión más reciente.
+async function langFlavorsFrom(flavorCsv, idField, enById) {
   const rows = await fetchCsvRowsMultiline(flavorCsv);
-  const best = {};
+  const best = { es: {}, it: {}, 'es-419': {} };
+  const idToCode = { [LANG_IDS.es]: 'es', [LANG_IDS.it]: 'it', [LANG_IDS['es-419']]: 'es-419' };
   for (const r of rows) {
-    if (r.language_id !== '7') continue;
+    const code = idToCode[r.language_id];
+    if (!code) continue;
     const id = r[idField];
     const enName = enById[id];
     if (!enName || !r.flavor_text) continue;
     const vg = parseInt(r.version_group_id, 10) || 0;
     const key = nrm(enName);
-    if (!best[key] || vg >= best[key].vg) {
-      best[key] = { vg, text: r.flavor_text.replace(/[\r\n\f]+/g, ' ').replace(/\s{2,}/g, ' ').trim() };
+    if (!best[code][key] || vg >= best[code][key].vg) {
+      best[code][key] = { vg, text: r.flavor_text.replace(/[\r\n\f]+/g, ' ').replace(/\s{2,}/g, ' ').trim() };
     }
   }
-  const out = {};
-  for (const [k, v] of Object.entries(best)) out[k] = v.text;
+  const out = { es: {}, it: {}, 'es-419': {} };
+  for (const code of Object.keys(out)) {
+    for (const [k, v] of Object.entries(best[code])) out[code][k] = v.text;
+  }
   return out;
 }
 
@@ -435,16 +450,18 @@ const MOVE_ES_OVERRIDES = {
 };
 
 let esNames = { moves: {}, abilities: {}, items: {}, natures: {}, abilityDesc: {}, itemDesc: {} };
+let itNames = { moves: {}, abilities: {}, items: {}, natures: {}, abilityDesc: {}, itemDesc: {} };
+let es419Names = { moves: {}, abilities: {}, items: {}, natures: {}, abilityDesc: {}, itemDesc: {} };
 try {
-  const [esMoves, esAbilities, esItems, esNatures] = await Promise.all([
-    esMapFrom('move_names.csv', 'move_id'),
-    esMapFrom('ability_names.csv', 'ability_id'),
-    esMapFrom('item_names.csv', 'item_id'),
-    esMapFrom('nature_names.csv', 'nature_id'),
+  const [mMaps, aMaps, iMaps, nMaps] = await Promise.all([
+    langMapsFrom('move_names.csv', 'move_id'),
+    langMapsFrom('ability_names.csv', 'ability_id'),
+    langMapsFrom('item_names.csv', 'item_id'),
+    langMapsFrom('nature_names.csv', 'nature_id'),
   ]);
-  const [esAbilityFlavors, esItemFlavors] = await Promise.all([
-    esFlavorFrom('ability_flavor_text.csv', 'ability_id', esAbilities.en),
-    esFlavorFrom('item_flavor_text.csv', 'item_id', esItems.en),
+  const [aFlavors, iFlavors] = await Promise.all([
+    langFlavorsFrom('ability_flavor_text.csv', 'ability_id', aMaps.en),
+    langFlavorsFrom('item_flavor_text.csv', 'item_id', iMaps.en),
   ]);
   // Filtramos a lo que usa el formato para no inflar el JSON.
   const pick = (full, names) => {
@@ -452,25 +469,31 @@ try {
     for (const n of names) { const k = nrm(n); if (full[k]) o[k] = full[k]; }
     return o;
   };
-  esNames = {
-    moves: pick(esMoves.out, Object.values(moveNames)),
-    abilities: pick(esAbilities.out, [...allAbilities]),
-    items: pick(esItems.out, [...items]),
-    natures: pick(esNatures.out, NATURES),
-    abilityDesc: pick(esAbilityFlavors, [...allAbilities]),
-    itemDesc: pick(esItemFlavors, [...items]),
-  };
+  const buildPack = (code) => ({
+    moves: pick(mMaps.out[code], Object.values(moveNames)),
+    abilities: pick(aMaps.out[code], [...allAbilities]),
+    items: pick(iMaps.out[code], [...items]),
+    natures: pick(nMaps.out[code], NATURES),
+    abilityDesc: pick(aFlavors[code], [...allAbilities]),
+    itemDesc: pick(iFlavors[code], [...items]),
+  });
+  esNames = buildPack('es');
+  itNames = buildPack('it');
+  es419Names = buildPack('es-419');
+
   // Rellena megapiedras nuevas sin descripción en PokeAPI a partir de shortDesc.
   for (const [k, desc] of Object.entries(itemDesc)) {
-    if (!esNames.itemDesc[k]) {
-      const m = desc.match(/^If held by an? (.+?), this item allows it to Mega Evolve in battle\.$/i);
-      if (m) esNames.itemDesc[k] = `Si lo lleva ${m[1]}, le permite megaevolucionar en combate.`;
-    }
+    const m = desc.match(/^If held by an? (.+?), this item allows it to Mega Evolve in battle\.$/i);
+    if (!m) continue;
+    if (!esNames.itemDesc[k]) esNames.itemDesc[k] = `Si lo lleva ${m[1]}, le permite megaevolucionar en combate.`;
+    if (!itNames.itemDesc[k]) itNames.itemDesc[k] = `Se assegnato a ${m[1]}, gli permette di megaevolversi nella lotta.`;
   }
   console.log(`Nombres ES: ${Object.keys(esNames.moves).length} mov · ${Object.keys(esNames.abilities).length} hab · ${Object.keys(esNames.items).length} obj · ${Object.keys(esNames.natures).length} nat`);
+  console.log(`Nombres ES-419: ${Object.keys(es419Names.moves).length} mov · ${Object.keys(es419Names.abilities).length} hab · ${Object.keys(es419Names.items).length} obj · ${Object.keys(es419Names.natures).length} nat`);
+  console.log(`Nombres IT: ${Object.keys(itNames.moves).length} mov · ${Object.keys(itNames.abilities).length} hab · ${Object.keys(itNames.items).length} obj · ${Object.keys(itNames.natures).length} nat`);
   console.log(`Desc ES: ${Object.keys(esNames.abilityDesc).length}/${Object.keys(abilityDesc).length} hab · ${Object.keys(esNames.itemDesc).length}/${Object.keys(itemDesc).length} obj`);
 } catch (e) {
-  console.warn('No se pudieron obtener nombres ES de PokeAPI (se usará inglés):', e.message);
+  console.warn('No se pudieron obtener nombres de PokeAPI (se usará inglés):', e.message);
 }
 
 // Rellena los que PokeAPI no trae en español (movimientos nuevos de Gen 9).
@@ -511,7 +534,9 @@ const output = {
 
 writeFileSync(join(outDir, 'champions.json'), JSON.stringify(output));
 writeFileSync(join(outDir, 'learnsets.json'), JSON.stringify(learnsets));
-console.log(`Wrote ${speciesList.length} species to public/data/champions.json and learnsets to public/data/learnsets.json`);
+writeFileSync(join(outDir, 'i18n-it.json'), JSON.stringify(itNames));
+writeFileSync(join(outDir, 'i18n-es419.json'), JSON.stringify(es419Names));
+console.log(`Wrote ${speciesList.length} species to public/data/champions.json, learnsets.json, i18n-it.json and i18n-es419.json`);
 
 // --- Builds Meta: estadísticas de uso de Smogon (chaos JSON, sin CORS desde Node) ---
 const STATS_RATING = '1760';

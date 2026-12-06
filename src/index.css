@@ -115,6 +115,15 @@ body {
   @apply w-full px-3 py-2 bg-poke-dark border border-poke-accent rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-poke-pink/50;
 }
 
+/* Oculta scrollbar en contenedores desplazables horizontales (tabs en móvil) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Oculta las flechas nativas de los input number */
 .no-spinner::-webkit-inner-spin-button,
 .no-spinner::-webkit-outer-spin-button {

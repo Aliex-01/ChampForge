@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTeam } from '../store/teamStore';
 import { PokemonEditor } from '../components/PokemonEditor';
 import { Toast } from '../components/Toast';
+import { Modal } from '../components/Modal';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { Icon } from '../components/Icons';
 import { useLang } from '../lib/i18n';
@@ -11,6 +12,7 @@ import { convertInvestment, totalInvestment, maxInvestment } from '../lib/stats'
 import { parseShowdownTeam } from '../lib/showdownImport';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { exportTeamSheetPng } from '../lib/teamSheetPng';
+import { createShortShareUrl } from '../lib/shareTeam';
 import { createEmptyPokemon } from '../types/pokemon';
 
 const SHOWDOWN_STAT_LABELS = {
@@ -35,6 +37,7 @@ export function TeamBuilder({ data }) {
   const [builds, setBuilds] = useState(null);
   const [undo, setUndo] = useState(null);
   const [showChecks, setShowChecks] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const undoTimerRef = useRef(null);
   // Al cambiar de equipo, deseleccionar (sin hueco activo).
   const [prevTeamId, setPrevTeamId] = useState(activeTeam?.id);
@@ -175,6 +178,17 @@ export function TeamBuilder({ data }) {
               <Icon name="sliders" className="w-3.5 h-3.5 text-poke-pink" />
               {t('Optimizador')}
             </Link>
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className="btn-primary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              {t('Compartir')}
+            </button>
           </div>
         )}
       </div>
@@ -266,7 +280,8 @@ export function TeamBuilder({ data }) {
           }
         }}
       />
-      <ShowdownExport team={activeTeam} data={data} />
+      <ShowdownExport team={activeTeam} data={data} onOpenShare={() => setShareOpen(true)} />
+      <ShareTeamModal open={shareOpen} onClose={() => setShareOpen(false)} team={activeTeam} />
 
       {undo && (
         <div
@@ -510,7 +525,7 @@ function ShowdownImport({ data, activeSlot, teamPokemon, onImportSlot, onBeforeI
   );
 }
 
-function ShowdownExport({ team, data }) {
+function ShowdownExport({ team, data, onOpenShare }) {
   const { t, lang } = useLang();
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
@@ -616,6 +631,9 @@ function ShowdownExport({ team, data }) {
           >
             {exportingPng ? t('Generando…') : t('Descargar PNG')}
           </button>
+          <button type="button" className="btn-secondary text-sm" onClick={onOpenShare}>
+            {t('Compartir enlace / QR')}
+          </button>
           <button type="button" className="btn-secondary text-sm min-w-[90px] text-center" onClick={() => setOpen((o) => !o)}>
             {open ? t('Ocultar') : t('Mostrar')}
           </button>
@@ -627,5 +645,107 @@ function ShowdownExport({ team, data }) {
         </pre>
       )}
     </div>
+  );
+}
+
+function ShareTeamModal({ open, onClose, team }) {
+  const { t } = useLang();
+  const [mode, setMode] = useState('full');
+  const [copied, setCopied] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
+  const [qrSrc, setQrSrc] = useState('');
+
+  useEffect(() => {
+    if (!open || !team) return;
+    let active = true;
+    createShortShareUrl(team, { openSheet: mode === 'open' })
+      .then(async (url) => {
+        if (!active) return;
+        setShareUrl(url);
+        const { default: QRCode } = await import('qrcode');
+        const dataUrl = await QRCode.toDataURL(url, {
+          width: 220,
+          margin: 2,
+          errorCorrectionLevel: 'L',
+          color: { dark: '#16213e', light: '#ffffff' },
+        });
+        if (active) setQrSrc(dataUrl);
+      })
+      .catch(() => { if (active) setQrSrc(''); });
+    return () => { active = false; };
+  }, [open, team, mode]);
+
+  const copyLink = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch { /* ignore */ }
+  };
+
+  return (
+    <Modal open={open} onClose={onClose} title={t('Compartir equipo')} widthClass="max-w-md">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-xs text-gray-400">{t('Formato del enlace')}</span>
+          <SegmentedControl
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'full', label: t('Completo') },
+              { value: 'open', label: t('Lista abierta') },
+            ]}
+          />
+        </div>
+
+        <p className="text-xs text-gray-400">
+          {mode === 'open'
+            ? t('Comparte el equipo sin EVs/Stat Points (ideal para torneos o listas abiertas).')
+            : t('Cualquiera con este enlace podrá ver e importar el equipo completo sin necesidad de cuenta.')}
+        </p>
+
+        <div className="flex gap-2">
+          <input
+            type="text"
+            readOnly
+            value={shareUrl}
+            onFocus={(e) => e.target.select()}
+            aria-label={t('Enlace para compartir')}
+            className="input-field flex-1 text-xs font-mono truncate"
+          />
+          <button type="button" onClick={copyLink} className="btn-primary text-xs px-3.5 py-2 shrink-0">
+            {copied ? t('¡Copiado!') : t('Copiar enlace')}
+          </button>
+        </div>
+
+        <div className="flex flex-col items-center gap-2 pt-2">
+          <div className="p-3 rounded-xl bg-white shadow-lg">
+            {qrSrc ? (
+              <img src={qrSrc} alt="QR" className="w-44 h-44 block" />
+            ) : (
+              <div className="w-44 h-44 bg-gray-200 animate-pulse rounded" />
+            )}
+          </div>
+          <span className="text-[11px] text-gray-400 text-center">
+            {t('Escanea el QR con el móvil para abrir el equipo al instante.')}
+          </span>
+        </div>
+
+        <div className="flex justify-between items-center pt-2 border-t border-poke-accent/30">
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-poke-pink hover:underline"
+          >
+            {t('Abrir vista compartida')} ↗
+          </a>
+          <button type="button" onClick={onClose} className="btn-secondary text-xs px-3 py-1.5">
+            {t('Cerrar')}
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }

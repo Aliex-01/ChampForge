@@ -303,7 +303,7 @@ export function TournamentTeamsView({ data }) {
                 </div>
 
                 {/* Escaparate de los 6 Pokémon */}
-                <div className="grid grid-cols-6 gap-1.5 bg-poke-dark/55 border border-white/[0.07] rounded-xl p-2">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 bg-poke-dark/55 border border-white/[0.07] rounded-xl p-2">
                   {tm.mons.map((m, j) => {
                     const spId = spriteId(m);
                     const primary = getSpecies(spId)?.types?.[0]?.toLowerCase();

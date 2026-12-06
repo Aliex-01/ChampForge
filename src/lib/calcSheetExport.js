@@ -390,7 +390,7 @@ export async function exportCalcSheetPng({ teamName, team = null, calcs, data, l
   );
   ctx.fillStyle = '#9ca3af';
   ctx.font = '500 12px Inter, "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(`Pokémon Champions Team Lab · VGC Reg M-D · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}`, padX + 18, 70);
+  ctx.fillText(`ChampForge · VGC Reg M-D · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}`, padX + 18, 70);
 
   // Precargar sprites únicos
   const uniqueIds = [...new Set(calcs.flatMap((c) => [c.yourSpeciesId, c.rivalSpeciesId]).filter(Boolean))];
@@ -625,7 +625,7 @@ export function printCalcSheetPdf({ teamName, team = null, calcs, data, lang = '
 </head>
 <body>
   <h1>${escHtml(teamName || 'Equipo')} — ${lang === 'en' ? 'Calc Sheet' : 'Hoja de Cálculos'}</h1>
-  <div class="sub">Pokémon Champions Team Lab · VGC Reg M-D · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}</div>
+  <div class="sub">ChampForge · VGC Reg M-D · ${calcs.length} ${lang === 'en' ? 'calcs' : 'cálculos'}</div>
   <div class="grid">${cardsHtml}</div>
   <script>window.onload = () => { setTimeout(() => window.print(), 250); };</script>
 </body>

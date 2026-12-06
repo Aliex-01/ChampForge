@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Pokémon Champions Team Lab',
-        short_name: 'Champions Lab',
+        name: 'ChampForge — Pokémon Champions VGC',
+        short_name: 'ChampForge',
         description: 'Constructor y analizador de equipos de Pokémon Champions (VGC, dobles).',
         lang: 'es',
         theme_color: '#1a1a2e',

@@ -252,6 +252,7 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
   const [sort, setSort] = useState('num');
   const [asc, setAsc] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [cmpA, setCmpA] = useState('');
   const [cmpB, setCmpB] = useState('');
   const [builds, setBuilds] = useState(null);
@@ -542,9 +543,33 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
         </div>
       )}
 
+      {/* En móvil/tablet (< lg), botón para desplegar filtros sin tapar la lista */}
+      <div className="lg:hidden mb-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((v) => !v)}
+          aria-expanded={filtersOpen}
+          className={`btn-secondary text-xs px-3 py-2 inline-flex items-center gap-2 border ${
+            filtersOpen || anyFilter ? 'border-poke-pink/60 text-poke-pink' : 'border-transparent'
+          }`}
+        >
+          <span>{filtersOpen ? t('Ocultar filtros') : t('Mostrar filtros')}</span>
+          {anyFilter ? (
+            <span className="px-1.5 py-0.5 rounded-full bg-poke-pink/20 text-poke-pink text-[10px] font-bold leading-none">
+              •
+            </span>
+          ) : null}
+        </button>
+        {anyFilter ? (
+          <button type="button" onClick={clearAll} className="text-xs text-gray-300 hover:text-white px-2 py-1.5">
+            {t('Limpiar filtros')}
+          </button>
+        ) : null}
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-[320px_1fr] items-start">
         {/* Panel de filtros */}
-        <div className="panel p-4 flex flex-col gap-4 lg:sticky lg:top-20">
+        <div className={`${filtersOpen ? 'flex' : 'hidden'} lg:flex panel p-4 flex-col gap-4 lg:sticky lg:top-20`}>
           <div>
             <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
               {t('Nombre')}

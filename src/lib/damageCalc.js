@@ -157,6 +157,18 @@ export function calcMove(
     let descNote = '';
     if (isSpreadMove) descNote += field.singleTarget ? ' — objetivo único' : ' — área ×0.75';
 
+    // Toxic Boost (Ímpetu Tóxico) en Champions: ×2 a ataques físicos envenenado
+    // (en Gen 9 / @smogon/calc es ×1.5, así que ajustamos ×(2 / 1.5) = ×4/3).
+    if (
+      a.ability === 'Toxic Boost' &&
+      defender.ability !== 'Neutralizing Gas' &&
+      (a.status === 'psn' || a.status === 'tox') &&
+      move.category === 'Physical'
+    ) {
+      scaleDmg(4 / 3);
+      descNote += ' — Ímpetu Tóxico ×2';
+    }
+
     // Habilidades nuevas de Z-A que @smogon/calc no implementa:
     // Fire Mane (Pyroar-Mega): +50% en ataques de Fuego.
     if (attacker.ability === 'Fire Mane' && move.type === 'Fire') scaleDmg(1.5);

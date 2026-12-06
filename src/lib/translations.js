@@ -761,9 +761,31 @@ export const TRANSLATIONS = {
   En: 'In',
   'Nuevo set': 'New set',
   'Crear nuevo set': 'Create new set',
+  'Volver a Mis Sets': 'Back to My Sets',
+  'Opciones del equipo': 'Team options',
+  'Mostrar filtros': 'Show filters',
+  'Ocultar filtros': 'Hide filters',
   'Guardar cambios': 'Save changes',
   'No se detectan sinergias específicas todavía.': 'No specific synergies detected yet.',
   sin: 'without',
   'en el equipo.': 'on the team.',
   Desde: 'From',
+  Compartir: 'Share',
+  'Compartir equipo': 'Share team',
+  'Compartir enlace / QR': 'Share link / QR',
+  'Formato del enlace': 'Link format',
+  'Comparte el equipo sin EVs/Stat Points (ideal para torneos o listas abiertas).':
+    'Share the team without EVs/Stat Points (ideal for tournaments or open team sheets).',
+  'Cualquiera con este enlace podrá ver e importar el equipo completo sin necesidad de cuenta.':
+    'Anyone with this link can view and import the full team without needing an account.',
+  'Enlace para compartir': 'Share link',
+  'Copiar enlace': 'Copy link',
+  'Escanea el QR con el móvil para abrir el equipo al instante.':
+    'Scan the QR code with your phone to open the team instantly.',
+  'Abrir vista compartida': 'Open shared view',
+  'Equipo compartido': 'Shared team',
+  'Importar como equipo nuevo': 'Import as new team',
+  'Enlace de equipo no válido': 'Invalid team link',
+  'Este enlace está incompleto o corrupto. Pide que te vuelvan a compartir el equipo.':
+    'This link is incomplete or corrupted. Ask for the team link to be shared again.',
 };

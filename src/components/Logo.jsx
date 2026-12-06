@@ -1,21 +1,19 @@
-/** Logo de la app: una Poké Ball estilizada con los colores del tema. */
+/** Logo de ChampForge: yunque de forja estilizado con motivo Poké Ball (SVG vectorial puro). */
 export function Logo({ className = 'w-8 h-8' }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} xmlns="http://www.w3.org/2000/svg" aria-label="Logo">
-      <defs>
-        <clipPath id="ball-clip">
-          <circle cx="32" cy="32" r="29" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#ball-clip)">
-        <rect x="0" y="0" width="64" height="32" fill="#e94560" />
-        <rect x="0" y="32" width="64" height="32" fill="#eef0f7" />
-        <rect x="0" y="28.5" width="64" height="7" fill="#16213e" />
-      </g>
-      <circle cx="32" cy="32" r="29" fill="none" stroke="#16213e" strokeWidth="3" />
-      <circle cx="32" cy="32" r="11" fill="#16213e" />
-      <circle cx="32" cy="32" r="6.5" fill="#eef0f7" />
-      <circle cx="32" cy="32" r="3" fill="#e94560" />
+    <svg viewBox="9 28 82 46" className={className} fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="ChampForge">
+      {/* Parte superior del yunque (coral) */}
+      <path
+        d="M31.2 31.3H89.5V35.1L78.5 38.2V41.6L70.8 45.7H56.1A6.7 6.7 0 0 0 43.9 45.7H25C16.2 43.2 11.8 38.2 10.4 33.8H31.2V31.3Z"
+        fill="#ea4158"
+      />
+      {/* Base del yunque (acero claro) */}
+      <path
+        d="M31.6 50.4H43.8A6.7 6.7 0 0 0 56.2 50.4H67.8C64.8 57.5 67.5 62.5 77.1 65.5V70.8H61A12.2 12.2 0 0 0 39 70.8H22.9V65.5C32.5 62.5 35.2 57.5 31.6 50.4Z"
+        fill="#f1f3fb"
+      />
+      {/* Núcleo central estilo Poké Ball */}
+      <circle cx="50" cy="48.2" r="4.2" fill="#f1f3fb" />
     </svg>
   );
 }

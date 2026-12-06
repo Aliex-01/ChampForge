@@ -1,4 +1,4 @@
-# Pokémon Champions Team Lab
+# ChampForge
 
 Aplicación web personal para construir y analizar equipos de **Pokémon Champions** (VGC 2026 Reg M-B, dobles). Hecha con **React 19 + JavaScript + Vite + Tailwind CSS v4**, con backend serverless en **Cloudflare Pages Functions + D1** para las cuentas.
 
