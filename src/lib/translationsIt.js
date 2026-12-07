@@ -582,4 +582,5 @@ export const TRANSLATIONS_IT = {
   'Enlace de equipo no válido': 'Link squadra non valido',
   'Este enlace está incompleto o corrupto. Pide que te vuelvan a compartir el equipo.':
     'Questo link è incompleto o danneggiato. Chiedi di condividere nuovamente la squadra.',
+  'Sí, cargar': 'Sì, carica',
 };

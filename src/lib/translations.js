@@ -788,4 +788,5 @@ export const TRANSLATIONS = {
   'Enlace de equipo no válido': 'Invalid team link',
   'Este enlace está incompleto o corrupto. Pide que te vuelvan a compartir el equipo.':
     'This link is incomplete or corrupted. Ask for the team link to be shared again.',
+  'Sí, cargar': 'Yes, load',
 };
