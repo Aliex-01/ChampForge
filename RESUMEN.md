@@ -106,6 +106,7 @@ Aquí vive el "cerebro" de la app: cálculos y utilidades, sin JSX.
 | `translations.js` | El diccionario ES→EN. La clave es el texto español tal cual aparece en el código; si falta una clave, se muestra en español. |
 | `translationsIt.js` | Diccionario ES→IT de la interfaz para el modo italiano (`it`). |
 | `shareTeam.js` | Codificación/decodificación Base64URL compacta de equipos para compartir por enlace directo (`/share#<payload>`) y QR sin cuenta. |
+| `cloudStore.js` | Capa de almacenamiento dual: `localStorage` en modo invitado, o memoria + auto-guardado con *debounce* a `/api/sync` (D1) cuando hay sesión iniciada, sin pisar los datos locales de invitado. |
 | `seo.js` | `useRouteSeo`: actualiza `<title>`, meta description, canonical y Open Graph según la ruta activa y el idioma (para que cada página tenga sus propios metadatos en una SPA). |
 | `auth.jsx` | Contexto de autenticación (`AuthProvider`/`useAuth`): login, registro, logout, y subir/bajar equipos, repeticiones y datos extra a la nube. Habla con `/api/auth/*`, `/api/teams`, `/api/replays`, `/api/userdata`. |
 | `devPages.js` | `canSeeDevPages`: helper minúsculo que decide si una página "oculta" se muestra (en local o si el usuario es admin). |
@@ -158,6 +159,7 @@ Cada archivo es un endpoint; el nombre de archivo/carpeta define la URL.
 | `api/replays.js` | `GET`/`PUT /api/replays` | Lee o guarda el historial de repeticiones del usuario. |
 | `api/userdata.js` | `GET`/`PUT /api/userdata` | Lee o guarda los datos extra del usuario (cálculos guardados, combinador del optimizador, favoritos de torneo y personalización del Speed Tier). |
 | `api/share.js` | `GET`/`POST /api/share` | Crea y resuelve enlaces cortos en D1 (`/share/<id>`) para compartir equipos con URLs y QR compactos sin requerir cuenta. |
+| `api/sync.js` | `GET`/`PUT /api/sync` | Sincronización unificada en D1 (`teams` + `user_replays` + `user_data`): soporta `?since=<ms>` para actualizaciones ligeras entre dispositivos y escrituras parciales solo de las secciones modificadas. |
 | `api/pokepaste.js` | `GET /api/pokepaste?url=…` | Proxy que descarga un Poképaste (evita el bloqueo de CORS al importar por URL). |
 
 La base de datos es **D1** (SQL de Cloudflare), con tablas `users`, `sessions`,

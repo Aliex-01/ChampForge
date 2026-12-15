@@ -8,30 +8,12 @@ import { PokemonSprite } from '../components/PokemonSprite';
 import { Dropdown } from '../components/Dropdown';
 import { useFlip } from '../lib/useFlip';
 import { useLang } from '../lib/i18n';
+import { usePersistedState } from '../lib/usePersistedState';
 import { TYPE_NAMES } from '../lib/typeChart';
 
 const CUSTOM_KEY = 'speedtier-custom';
 const TOP_KEY = 'speedtier-topN';
 const TOP_OPTIONS = [25, 50, 75, 100, 150, 0]; // 0 = todos los de Smogon
-
-function loadTopN() {
-  try {
-    const raw = localStorage.getItem(TOP_KEY);
-    if (raw != null) {
-      const n = parseInt(raw, 10);
-      if (TOP_OPTIONS.includes(n)) return n;
-    }
-  } catch { /* ignore */ }
-  return 50;
-}
-
-function loadCustom() {
-  try {
-    const raw = localStorage.getItem(CUSTOM_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch { /* ignore */ }
-  return { include: [], exclude: [] };
-}
 
 // Color por benchmark para distinguir las variantes de un vistazo.
 const BENCHMARK_COLOR = {
@@ -98,29 +80,30 @@ export function SpeedTierView({ data }) {
   const [showAbilities, setShowAbilities] = useState(false);
   const [showScarf, setShowScarf] = useState(false);
   const [builds, setBuilds] = useState(null);
-  const [topN, setTopN] = useState(loadTopN);
+  const [rawTopN, setTopN] = usePersistedState(TOP_KEY, 50);
+  const topN = TOP_OPTIONS.includes(rawTopN) ? rawTopN : 50;
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [speedMin, setSpeedMin] = useState('');
   const [speedMax, setSpeedMax] = useState('');
   useEffect(() => { loadMetaBuilds().then(setBuilds); }, []);
-  useEffect(() => { localStorage.setItem(TOP_KEY, String(topN)); }, [topN]);
-  const [userInclude, setUserInclude] = useState(() => new Set(loadCustom().include));
-  const [userExclude, setUserExclude] = useState(() => new Set(loadCustom().exclude));
-
-  useEffect(() => {
-    localStorage.setItem(CUSTOM_KEY, JSON.stringify({ include: [...userInclude], exclude: [...userExclude] }));
-  }, [userInclude, userExclude]);
+  const [customState, setCustomState] = usePersistedState(CUSTOM_KEY, { include: [], exclude: [] });
+  const userInclude = useMemo(() => new Set(customState?.include ?? []), [customState]);
+  const userExclude = useMemo(() => new Set(customState?.exclude ?? []), [customState]);
 
   const addPokemon = (id) => {
-    setUserInclude((s) => new Set(s).add(id));
-    setUserExclude((s) => { const n = new Set(s); n.delete(id); return n; });
+    setCustomState((cur) => ({
+      include: [...new Set([...(cur?.include ?? []), id])],
+      exclude: (cur?.exclude ?? []).filter((x) => x !== id),
+    }));
   };
   const removePokemon = (id) => {
-    setUserExclude((s) => new Set(s).add(id));
-    setUserInclude((s) => { const n = new Set(s); n.delete(id); return n; });
+    setCustomState((cur) => ({
+      include: (cur?.include ?? []).filter((x) => x !== id),
+      exclude: [...new Set([...(cur?.exclude ?? []), id])],
+    }));
   };
-  const resetCustom = () => { setUserInclude(new Set()); setUserExclude(new Set()); };
+  const resetCustom = () => { setCustomState({ include: [], exclude: [] }); };
 
   const benchmarks = useMemo(() => (showNeutral ? BENCHMARKS : BENCHMARKS.filter((b) => !b.neutral)), [showNeutral]);
 

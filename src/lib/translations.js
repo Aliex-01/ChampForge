@@ -789,4 +789,21 @@ export const TRANSLATIONS = {
   'Este enlace está incompleto o corrupto. Pide que te vuelvan a compartir el equipo.':
     'This link is incomplete or corrupted. Ask for the team link to be shared again.',
   'Sí, cargar': 'Yes, load',
+  'Guardando cambios…': 'Saving changes…',
+  'Error al sincronizar (se reintentará).': 'Sync error (will retry).',
+  'Sincronizado automáticamente en la nube.': 'Automatically synced to the cloud.',
+  'Sincronizado en la nube.': 'Synced to the cloud.',
+  'Datos actualizados desde la nube.': 'Data refreshed from the cloud.',
+  'Tus cambios en equipos, Mis Sets, repeticiones, cálculos y optimizador se guardan solos y se sincronizan entre tus dispositivos.':
+    'Your changes in teams, My Sets, replays, calcs, and optimizer save automatically and sync across your devices.',
+  'Guardar ahora': 'Save now',
+  Actualizar: 'Refresh',
+  equipo: 'team',
+  partida: 'match',
+  'Datos locales encontrados': 'Local data found',
+  'Tienes datos guardados como invitado en este navegador:': 'You have guest data saved in this browser:',
+  '¿Quieres añadirlos a tu cuenta en la nube? Si eliges «No», se quedarán guardados en este navegador para cuando cierres sesión.':
+    'Do you want to add them to your cloud account? If you choose "No", they will stay saved in this browser for when you sign out.',
+  'No, dejar en local': 'No, keep local',
+  'Sí, añadir a mi cuenta': 'Yes, add to my account',
 };

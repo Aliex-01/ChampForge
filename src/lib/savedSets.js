@@ -1,5 +1,6 @@
 import { STAT_KEYS, STAT_LABELS, toChampionsSp } from './stats';
 import { getSpecies } from './championsData';
+import { readUserKey, writeUserKey } from './cloudStore';
 import { DEFAULT_EVS, DEFAULT_IVS } from '../types/pokemon';
 
 export const SAVED_SETS_KEY = 'champions-saved-sets';
@@ -11,24 +12,19 @@ export function normalizeTags(tags, legacyTag = '') {
 }
 
 export function loadSavedSets() {
-  try {
-    const raw = localStorage.getItem(SAVED_SETS_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) {
-        return arr.map((entry) => ({
-          ...entry,
-          tags: normalizeTags(entry.tags, entry.tag),
-          favorite: Boolean(entry.favorite),
-        }));
-      }
-    }
-  } catch { /* ignore */ }
+  const arr = readUserKey(SAVED_SETS_KEY, []);
+  if (Array.isArray(arr)) {
+    return arr.map((entry) => ({
+      ...entry,
+      tags: normalizeTags(entry.tags, entry.tag),
+      favorite: Boolean(entry.favorite),
+    }));
+  }
   return [];
 }
 
 export function saveSavedSets(sets) {
-  localStorage.setItem(SAVED_SETS_KEY, JSON.stringify(sets));
+  writeUserKey(SAVED_SETS_KEY, sets);
 }
 
 /** Clona y normaliza un Pokémon para guardarlo como set reutilizable (en Stat Points de Champions). */

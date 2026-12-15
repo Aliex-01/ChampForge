@@ -5,7 +5,19 @@ import { Modal } from './Modal';
 import { Icon } from './Icons';
 
 export function AccountMenu() {
-  const { user, loading, login, register, logout, pushTeams, pullTeams } = useAuth();
+  const {
+    user,
+    loading,
+    syncStatus,
+    pendingGuestMerge,
+    login,
+    register,
+    logout,
+    pushTeams,
+    pullTeams,
+    acceptGuestMerge,
+    declineGuestMerge,
+  } = useAuth();
   const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState('login');
@@ -15,8 +27,8 @@ export function AccountMenu() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [merging, setMerging] = useState(false);
   const [note, setNote] = useState(null);
-  const [confirmPull, setConfirmPull] = useState(false);
 
   if (loading) return null;
 
@@ -34,52 +46,79 @@ export function AccountMenu() {
 
   const doPush = async () => {
     setBusy(true); setNote(null); setError(null);
-    try { await pushTeams(); setNote(t('Guardado en la nube (equipos, repeticiones, cálculos y más).')); }
+    try { await pushTeams(); setNote(t('Sincronizado en la nube.')); }
     catch { setError(t('No se pudo guardar en la nube.')); }
     finally { setBusy(false); }
   };
+
   const doPull = async () => {
-    setConfirmPull(false);
-    setBusy(true); setError(null);
-    try { await pullTeams(); } catch { setError(t('No se pudo cargar de la nube.')); setBusy(false); }
+    setBusy(true); setNote(null); setError(null);
+    try { await pullTeams(); setNote(t('Datos actualizados desde la nube.')); }
+    catch { setError(t('No se pudo cargar de la nube.')); }
+    finally { setBusy(false); }
   };
+
+  const handleAcceptMerge = async () => {
+    setMerging(true);
+    try { await acceptGuestMerge(); }
+    finally { setMerging(false); }
+  };
+
+  const statusDot = syncStatus === 'saving'
+    ? 'bg-amber-400 animate-pulse'
+    : syncStatus === 'error'
+      ? 'bg-red-400'
+      : 'bg-emerald-400';
+
+  const statusText = syncStatus === 'saving'
+    ? t('Guardando cambios…')
+    : syncStatus === 'error'
+      ? t('Error al sincronizar (se reintentará).')
+      : t('Sincronizado automáticamente en la nube.');
+
+  const guestSummaryParts = pendingGuestMerge ? [
+    pendingGuestMerge.teamCount > 0 && `${pendingGuestMerge.teamCount} ${pendingGuestMerge.teamCount === 1 ? t('equipo') : t('equipos')}`,
+    pendingGuestMerge.setCount > 0 && `${pendingGuestMerge.setCount} ${pendingGuestMerge.setCount === 1 ? 'set' : 'sets'}`,
+    pendingGuestMerge.replayCount > 0 && `${pendingGuestMerge.replayCount} ${pendingGuestMerge.replayCount === 1 ? t('partida') : t('partidas')}`,
+  ].filter(Boolean) : [];
 
   return (
     <>
       <button
         type="button"
-        onClick={() => { setOpen(true); setError(null); setNote(null); setConfirmPull(false); }}
+        onClick={() => { setOpen(true); setError(null); setNote(null); }}
         className="w-full px-3 py-2 rounded-lg text-sm font-medium border border-poke-accent text-gray-200 hover:bg-poke-accent/40 hover:border-poke-pink/60 transition-all duration-150 active:scale-95 inline-flex items-center justify-center gap-2 truncate"
-        title={user ? user.email : t('Iniciar sesión')}
+        title={user ? `${user.email} — ${statusText}` : t('Iniciar sesión')}
       >
-        {user ? (user.username ?? user.email.split('@')[0]) : t('Entrar')}
+        {user && <span aria-hidden className={`w-2 h-2 rounded-full shrink-0 ${statusDot}`} />}
+        <span className="truncate">{user ? (user.username ?? user.email.split('@')[0]) : t('Entrar')}</span>
       </button>
 
-      <Modal open={open} onClose={() => { setOpen(false); setConfirmPull(false); }} title={user ? t('Mi cuenta') : mode === 'login' ? t('Iniciar sesión') : t('Crear cuenta')}>
+      <Modal open={open} onClose={() => setOpen(false)} title={user ? t('Mi cuenta') : mode === 'login' ? t('Iniciar sesión') : t('Crear cuenta')}>
         {user ? (
           <div className="space-y-3">
             <p className="text-sm text-gray-300">{t('Sesión iniciada como')} <span className="text-poke-pink">{user.username ?? user.email}</span></p>
             {user.username && <p className="text-xs text-gray-400 -mt-2">{user.email}</p>}
-            <p className="text-xs text-gray-400">{t('Guarda tus equipos, repeticiones, cálculos, optimizador y preferencias en la nube para tenerlos en cualquier dispositivo.')}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={doPush} disabled={busy} className="btn-primary py-2 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="cloudUp" className="w-4 h-4" />{t('Guardar en la nube')}</button>
-              <button type="button" onClick={() => { setConfirmPull(true); setNote(null); setError(null); }} disabled={busy} className="btn-secondary py-2 disabled:opacity-50 inline-flex items-center justify-center gap-1.5"><Icon name="cloudDown" className="w-4 h-4" />{t('Cargar de la nube')}</button>
+
+            <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-poke-dark/60 border border-poke-accent/40 text-xs text-gray-300">
+              <span aria-hidden className={`w-2 h-2 rounded-full shrink-0 ${statusDot}`} />
+              <span>{statusText}</span>
             </div>
-            {confirmPull && (
-              <div className="p-3 rounded-lg bg-amber-950/40 border border-amber-500/45 space-y-2.5 animate-fade-in-up">
-                <p className="text-xs text-amber-200 leading-relaxed">
-                  {t('Esto reemplazará tus datos locales (equipos, repeticiones, cálculos y optimizador) por los de la nube. ¿Continuar?')}
-                </p>
-                <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setConfirmPull(false)} className="btn-secondary text-xs px-3 py-1.5">
-                    {t('Cancelar')}
-                  </button>
-                  <button type="button" onClick={doPull} disabled={busy} className="btn-primary text-xs px-3 py-1.5 disabled:opacity-50">
-                    {t('Sí, cargar')}
-                  </button>
-                </div>
-              </div>
-            )}
+
+            <p className="text-xs text-gray-400">
+              {t('Tus cambios en equipos, Mis Sets, repeticiones, cálculos y optimizador se guardan solos y se sincronizan entre tus dispositivos.')}
+            </p>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={doPush} disabled={busy} className="btn-primary py-2 text-xs disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+                <Icon name="cloudUp" className="w-4 h-4" />
+                {t('Guardar ahora')}
+              </button>
+              <button type="button" onClick={doPull} disabled={busy} className="btn-secondary py-2 text-xs disabled:opacity-50 inline-flex items-center justify-center gap-1.5">
+                <Icon name="cloudDown" className="w-4 h-4" />
+                {t('Actualizar')}
+              </button>
+            </div>
             {note && <p className="text-sm text-green-400">{note}</p>}
             {error && <p className="text-sm text-red-400">{error}</p>}
             <button type="button" onClick={async () => { await logout(); setOpen(false); }} className="w-full mt-2 py-2 rounded-lg border border-red-700/50 text-red-400 text-sm hover:bg-red-900/30 transition-colors">
@@ -118,6 +157,43 @@ export function AccountMenu() {
             </button>
           </form>
         )}
+      </Modal>
+
+      {/* Modal mixto al iniciar sesión si había datos locales de invitado */}
+      <Modal
+        open={Boolean(pendingGuestMerge)}
+        onClose={declineGuestMerge}
+        title={t('Datos locales encontrados')}
+        widthClass="max-w-md"
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-gray-200">
+            {t('Tienes datos guardados como invitado en este navegador:')}
+            {' '}
+            <strong className="text-poke-pink">{guestSummaryParts.join(', ')}</strong>.
+          </p>
+          <p className="text-xs text-gray-400 leading-relaxed">
+            {t('¿Quieres añadirlos a tu cuenta en la nube? Si eliges «No», se quedarán guardados en este navegador para cuando cierres sesión.')}
+          </p>
+          <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-poke-accent/30">
+            <button
+              type="button"
+              disabled={merging}
+              onClick={declineGuestMerge}
+              className="btn-secondary text-xs px-3 py-2"
+            >
+              {t('No, dejar en local')}
+            </button>
+            <button
+              type="button"
+              disabled={merging}
+              onClick={handleAcceptMerge}
+              className="btn-primary text-xs px-3.5 py-2 disabled:opacity-50"
+            >
+              {merging ? t('Guardando cambios…') : t('Sí, añadir a mi cuenta')}
+            </button>
+          </div>
+        </div>
       </Modal>
     </>
   );

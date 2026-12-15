@@ -1,6 +1,7 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useTeam } from '../store/teamStore';
 import { getSpecies, localizeName } from '../lib/championsData';
+import { subscribeCloudStore } from '../lib/cloudStore';
 import { calcAllStats, getNatureMod, STAT_KEYS, STAT_LABELS, toChampionsSp, CHAMPIONS_LEVEL } from '../lib/stats';
 import { DEFAULT_IVS, createEmptyPokemon } from '../types/pokemon';
 import { loadMetaBuilds } from '../lib/metaBuilds';
@@ -55,11 +56,21 @@ export function SavedSetsView({ data }) {
   const [targetTeamId, setTargetTeamId] = useState('');
   const [selectedSlot, setSelectedSlot] = useState(null);
 
+  const skipNextWrite = useRef(false);
+  useEffect(() => subscribeCloudStore(() => {
+    skipNextWrite.current = true;
+    setSets(loadSavedSets());
+  }), []);
+
   useEffect(() => {
     loadMetaBuilds().then(setBuilds);
   }, []);
 
   useEffect(() => {
+    if (skipNextWrite.current) {
+      skipNextWrite.current = false;
+      return;
+    }
     saveSavedSets(sets);
   }, [sets]);
 

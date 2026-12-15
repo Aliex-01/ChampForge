@@ -1,20 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  flushCloudSync,
+  getGuestLocalSummary,
+  getLastSyncedAt,
+  getSyncStatus,
+  hydrateFromCloud,
+  mergeGuestIntoCloud,
+  subscribeSyncStatus,
+  switchToGuestMode,
+} from './cloudStore';
 
 const AuthContext = createContext(null);
-const TEAMS_KEY = 'champions-teams';
-const REPLAYS_KEY = 'champions-replays';
-const SDUSER_KEY = 'champions-sd-username';
-const CALC_SHEETS_KEY = 'dmgcalc-saved-sheets';
-const OPTIMIZER_GOALS_KEY = 'optimizer-goals';
-const TOURNAMENT_FAVS_KEY = 'champions-tournament-favs';
-const SPEEDTIER_CUSTOM_KEY = 'speedtier-custom';
-const SPEEDTIER_TOP_KEY = 'speedtier-topN';
-const SAVED_SETS_KEY = 'champions-saved-sets';
-
-function safeParse(raw, fallback) {
-  if (raw == null) return fallback;
-  try { return JSON.parse(raw); } catch { return fallback; }
-}
+const FOCUS_SYNC_COOLDOWN_MS = 20_000;
 
 async function api(path, opts = {}) {
   const res = await fetch(path, {
@@ -30,88 +27,133 @@ async function api(path, opts = {}) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [syncStatus, setSyncStatus] = useState(getSyncStatus);
+  const [pendingGuestMerge, setPendingGuestMerge] = useState(null);
+  const lastCheckRef = useRef(0);
 
-  useEffect(() => {
-    api('/api/auth/me')
-      .then((d) => setUser(d.user))
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+  useEffect(() => subscribeSyncStatus(setSyncStatus), []);
+
+  const pullFromCloud = useCallback(async ({ incremental = false } = {}) => {
+    const since = incremental ? getLastSyncedAt() : 0;
+    const qs = since > 0 ? `?since=${since}` : '';
+    const d = await api(`/api/sync${qs}`);
+    lastCheckRef.current = Date.now();
+    if (!d.unchanged) hydrateFromCloud(d);
+    return d;
   }, []);
+
+  // Al arrancar la app: si la cookie HttpOnly sigue activa, carga la cuenta y sus datos desde D1.
+  useEffect(() => {
+    let active = true;
+    api('/api/auth/me')
+      .then(async (d) => {
+        if (!active) return;
+        if (d.user) {
+          setUser(d.user);
+          try { await pullFromCloud({ incremental: false }); } catch { /* ignore */ }
+        } else {
+          setUser(null);
+        }
+      })
+      .catch(() => { if (active) setUser(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [pullFromCloud]);
+
+  // Sincronización automática entre dispositivos (PC ↔ móvil) y guardado seguro al cerrar pestaña.
+  useEffect(() => {
+    if (!user) return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushCloudSync({ keepalive: true });
+      } else if (document.visibilityState === 'visible') {
+        if (Date.now() - lastCheckRef.current >= FOCUS_SYNC_COOLDOWN_MS) {
+          pullFromCloud({ incremental: true }).catch(() => {});
+        }
+      }
+    };
+    const onPageHide = () => { flushCloudSync({ keepalive: true }); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [user, pullFromCloud]);
+
+  const afterAuthSuccess = useCallback(async (loggedUser) => {
+    const guestSummary = getGuestLocalSummary();
+    setUser(loggedUser);
+    await pullFromCloud({ incremental: false });
+    if (guestSummary.hasData) {
+      setPendingGuestMerge(guestSummary);
+    }
+  }, [pullFromCloud]);
 
   const login = useCallback(async (identifier, password) => {
     const d = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ identifier, password }) });
-    setUser(d.user);
-  }, []);
+    await afterAuthSuccess(d.user);
+  }, [afterAuthSuccess]);
+
   const register = useCallback(async (email, username, password) => {
     const d = await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ email, username, password }) });
-    setUser(d.user);
-  }, []);
+    await afterAuthSuccess(d.user);
+  }, [afterAuthSuccess]);
+
   const logout = useCallback(async () => {
+    await flushCloudSync();
     await api('/api/auth/logout', { method: 'POST' });
+    setPendingGuestMerge(null);
+    switchToGuestMode();
     setUser(null);
   }, []);
-  const pushTeams = useCallback(async () => {
-    // Equipos (incluye sus etiquetas y regulaciones).
-    const teams = safeParse(localStorage.getItem(TEAMS_KEY), []);
-    const d = await api('/api/teams', { method: 'PUT', body: JSON.stringify({ teams }) });
-    // Repeticiones + usuario de Showdown.
-    const replays = safeParse(localStorage.getItem(REPLAYS_KEY), []);
-    const sdUsername = safeParse(localStorage.getItem(SDUSER_KEY), '');
-    await api('/api/replays', { method: 'PUT', body: JSON.stringify({ data: { replays, sdUsername } }) });
-    // Datos extra: cálculos guardados, combinador del optimizador, favoritos de torneo y Speed Tier.
-    const calcSheets = safeParse(localStorage.getItem(CALC_SHEETS_KEY), {});
-    const optimizerGoals = safeParse(localStorage.getItem(OPTIMIZER_GOALS_KEY), {});
-    const tournamentFavs = safeParse(localStorage.getItem(TOURNAMENT_FAVS_KEY), []);
-    const speedTierCustom = safeParse(localStorage.getItem(SPEEDTIER_CUSTOM_KEY), { include: [], exclude: [] });
-    const rawTopN = localStorage.getItem(SPEEDTIER_TOP_KEY);
-    const parsedTopN = rawTopN != null ? parseInt(rawTopN, 10) : null;
-    const speedTierTopN = Number.isFinite(parsedTopN) ? parsedTopN : null;
-    const savedSets = safeParse(localStorage.getItem(SAVED_SETS_KEY), []);
-    await api('/api/userdata', {
-      method: 'PUT',
-      body: JSON.stringify({
-        data: { calcSheets, optimizerGoals, tournamentFavs, speedTierCustom, speedTierTopN, savedSets },
-      }),
-    });
-    return d.count;
-  }, []);
-  const pullTeams = useCallback(async () => {
-    const dt = await api('/api/teams');
-    localStorage.setItem(TEAMS_KEY, JSON.stringify(dt.teams));
-    const dr = await api('/api/replays');
-    if (dr.data) {
-      if (Array.isArray(dr.data.replays)) localStorage.setItem(REPLAYS_KEY, JSON.stringify(dr.data.replays));
-      if (typeof dr.data.sdUsername === 'string') localStorage.setItem(SDUSER_KEY, JSON.stringify(dr.data.sdUsername));
-    }
-    const du = await api('/api/userdata');
-    if (du.data && typeof du.data === 'object') {
-      if (du.data.calcSheets && typeof du.data.calcSheets === 'object' && !Array.isArray(du.data.calcSheets)) {
-        localStorage.setItem(CALC_SHEETS_KEY, JSON.stringify(du.data.calcSheets));
-      }
-      if (du.data.optimizerGoals && typeof du.data.optimizerGoals === 'object' && !Array.isArray(du.data.optimizerGoals)) {
-        localStorage.setItem(OPTIMIZER_GOALS_KEY, JSON.stringify(du.data.optimizerGoals));
-      }
-      if (Array.isArray(du.data.tournamentFavs)) {
-        localStorage.setItem(TOURNAMENT_FAVS_KEY, JSON.stringify(du.data.tournamentFavs));
-      }
-      if (du.data.speedTierCustom && typeof du.data.speedTierCustom === 'object') {
-        const include = Array.isArray(du.data.speedTierCustom.include) ? du.data.speedTierCustom.include : [];
-        const exclude = Array.isArray(du.data.speedTierCustom.exclude) ? du.data.speedTierCustom.exclude : [];
-        localStorage.setItem(SPEEDTIER_CUSTOM_KEY, JSON.stringify({ include, exclude }));
-      }
-      if (typeof du.data.speedTierTopN === 'number' && Number.isFinite(du.data.speedTierTopN)) {
-        localStorage.setItem(SPEEDTIER_TOP_KEY, String(du.data.speedTierTopN));
-      }
-      if (Array.isArray(du.data.savedSets)) {
-        localStorage.setItem(SAVED_SETS_KEY, JSON.stringify(du.data.savedSets));
-      }
-    }
-    location.reload();
+
+  const acceptGuestMerge = useCallback(async () => {
+    await mergeGuestIntoCloud();
+    setPendingGuestMerge(null);
   }, []);
 
+  const declineGuestMerge = useCallback(() => {
+    // Deja el localStorage de invitado intacto para cuando cierre sesión.
+    setPendingGuestMerge(null);
+  }, []);
+
+  const pushTeams = useCallback(async () => {
+    const ok = await flushCloudSync({ forceAll: true });
+    if (!ok) throw new Error('sync_failed');
+  }, []);
+
+  const pullTeams = useCallback(async () => {
+    await pullFromCloud({ incremental: false });
+  }, [pullFromCloud]);
+
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, pushTeams, pullTeams }),
-    [user, loading, login, register, logout, pushTeams, pullTeams]
+    () => ({
+      user,
+      loading,
+      syncStatus,
+      pendingGuestMerge,
+      login,
+      register,
+      logout,
+      pushTeams,
+      pullTeams,
+      acceptGuestMerge,
+      declineGuestMerge,
+    }),
+    [
+      user,
+      loading,
+      syncStatus,
+      pendingGuestMerge,
+      login,
+      register,
+      logout,
+      pushTeams,
+      pullTeams,
+      acceptGuestMerge,
+      declineGuestMerge,
+    ],
   );
 
   return (

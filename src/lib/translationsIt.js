@@ -583,4 +583,21 @@ export const TRANSLATIONS_IT = {
   'Este enlace está incompleto o corrupto. Pide que te vuelvan a compartir el equipo.':
     'Questo link è incompleto o danneggiato. Chiedi di condividere nuovamente la squadra.',
   'Sí, cargar': 'Sì, carica',
+  'Guardando cambios…': 'Salvataggio modifiche…',
+  'Error al sincronizar (se reintentará).': 'Errore di sincronizzazione (riprovo).',
+  'Sincronizado automáticamente en la nube.': 'Sincronizzato automaticamente nel cloud.',
+  'Sincronizado en la nube.': 'Sincronizzato nel cloud.',
+  'Datos actualizados desde la nube.': 'Dati aggiornati dal cloud.',
+  'Tus cambios en equipos, Mis Sets, repeticiones, cálculos y optimizador se guardan solos y se sincronizan entre tus dispositivos.':
+    'Le modifiche a squadre, I Miei Set, replay, calcoli e ottimizzatore si salvano da sole e si sincronizzano tra i tuoi dispositivi.',
+  'Guardar ahora': 'Salva ora',
+  Actualizar: 'Aggiorna',
+  equipo: 'squadra',
+  partida: 'partita',
+  'Datos locales encontrados': 'Dati locali trovati',
+  'Tienes datos guardados como invitado en este navegador:': 'Hai dati salvati come ospite in questo browser:',
+  '¿Quieres añadirlos a tu cuenta en la nube? Si eliges «No», se quedarán guardados en este navegador para cuando cierres sesión.':
+    'Vuoi aggiungerli al tuo account nel cloud? Se scegli "No", resteranno salvati in questo browser per quando effettui il logout.',
+  'No, dejar en local': 'No, lascia in locale',
+  'Sí, añadir a mi cuenta': 'Sì, aggiungi al mio account',
 };

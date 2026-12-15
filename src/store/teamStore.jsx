@@ -1,40 +1,52 @@
-import { createContext, useContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createEmptyTeam, createEmptyPokemon } from '../types/pokemon';
+import { readUserKey, subscribeCloudStore, writeUserKey } from '../lib/cloudStore';
 
 const STORAGE_KEY = 'champions-teams';
 
 const TeamContext = createContext(null);
 
-function loadTeams() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const teams = JSON.parse(raw);
-      return teams.map((team) => ({
-        ...team,
-        tags: Array.isArray(team.tags) ? team.tags : [],
-        pokemon: team.pokemon.map((p) => ({
-          ...p,
-          level: 50,
-          evMode: p.evMode ?? 'champions',
-          nature: p.nature === 'Serious' || p.nature === 'Hardy' ? 'Docile' : (p.nature ?? 'Docile'),
-        })),
-      }));
-    }
-  } catch { /* ignore */ }
+function normalizeTeamsList(rawTeams) {
+  if (Array.isArray(rawTeams) && rawTeams.length > 0) {
+    return rawTeams.map((team) => ({
+      ...team,
+      tags: Array.isArray(team.tags) ? team.tags : [],
+      pokemon: (team.pokemon ?? []).map((p) => ({
+        ...p,
+        level: 50,
+        evMode: p.evMode ?? 'champions',
+        nature: p.nature === 'Serious' || p.nature === 'Hardy' ? 'Docile' : (p.nature ?? 'Docile'),
+      })),
+    }));
+  }
   return [createEmptyTeam('Equipo 1')];
 }
 
-function saveTeams(teams) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(teams));
+function loadTeams() {
+  return normalizeTeamsList(readUserKey(STORAGE_KEY, null));
 }
 
 export function TeamProvider({ children }) {
   const [teams, setTeams] = useState(loadTeams);
   const [activeTeamId, setActiveTeamId] = useState(() => teams[0]?.id ?? null);
+  const skipNextWrite = useRef(false);
+
+  // Rehidrata equipos cuando cambia entre invitado ↔ cuenta o llegan cambios de otro dispositivo.
+  useEffect(() => {
+    return subscribeCloudStore(() => {
+      const next = loadTeams();
+      skipNextWrite.current = true;
+      setTeams(next);
+      setActiveTeamId((cur) => (next.some((t) => t.id === cur) ? cur : (next[0]?.id ?? null)));
+    });
+  }, []);
 
   useEffect(() => {
-    saveTeams(teams);
+    if (skipNextWrite.current) {
+      skipNextWrite.current = false;
+      return;
+    }
+    writeUserKey(STORAGE_KEY, teams);
   }, [teams]);
 
   const activeTeam = teams.find((t) => t.id === activeTeamId) ?? teams[0] ?? null;

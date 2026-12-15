@@ -10,6 +10,7 @@ import { Dropdown } from '../components/Dropdown';
 import { Modal } from '../components/Modal';
 import { Icon } from '../components/Icons';
 import { useFlip } from '../lib/useFlip';
+import { usePersistedState } from '../lib/usePersistedState';
 
 // Fecha "12 Jun 2026" → número ordenable (0 si no se reconoce).
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -69,16 +70,6 @@ const spriteId = (name) => {
 };
 
 const FAVS_KEY = 'champions-tournament-favs';
-function loadFavs() {
-  try {
-    const raw = localStorage.getItem(FAVS_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) return arr;
-    }
-  } catch { /* ignore */ }
-  return [];
-}
 
 export function TournamentTeamsView({ data }) {
   const { activeTeam, setActiveTeamPokemon, importTeam: importSavedTeam } = useTeam();
@@ -88,7 +79,7 @@ export function TournamentTeamsView({ data }) {
   const [sortBy, setSortBy] = useState('date'); // 'date' | 'rank'
   const [onlyCode, setOnlyCode] = useState(false);
   const [onlyFavs, setOnlyFavs] = useState(false);
-  const [favs, setFavs] = useState(loadFavs);
+  const [favs, setFavs] = usePersistedState(FAVS_KEY, []);
   const [qPlayer, setQPlayer] = useState('');
   const [qEvent, setQEvent] = useState('');
   const [qMon, setQMon] = useState('');
@@ -102,11 +93,7 @@ export function TournamentTeamsView({ data }) {
   const [rawPaste, setRawPaste] = useState('');
   const [copiedShowdown, setCopiedShowdown] = useState(false);
 
-  useEffect(() => {
-    try { localStorage.setItem(FAVS_KEY, JSON.stringify(favs)); } catch { /* ignore */ }
-  }, [favs]);
-
-  const favSet = useMemo(() => new Set(favs), [favs]);
+  const favSet = useMemo(() => new Set(Array.isArray(favs) ? favs : []), [favs]);
   const toggleFav = (id) => setFavs((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   useEffect(() => {
