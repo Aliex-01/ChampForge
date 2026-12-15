@@ -15,6 +15,7 @@ export const SYNC_KEYS = {
   SPEEDTIER_CUSTOM: 'speedtier-custom',
   SPEEDTIER_TOP: 'speedtier-topN',
   SAVED_SETS: 'champions-saved-sets',
+  LANG: 'champions-lang',
 };
 
 const KEY_TO_SECTION = {
@@ -27,6 +28,7 @@ const KEY_TO_SECTION = {
   [SYNC_KEYS.SPEEDTIER_CUSTOM]: 'userdata',
   [SYNC_KEYS.SPEEDTIER_TOP]: 'userdata',
   [SYNC_KEYS.SAVED_SETS]: 'userdata',
+  [SYNC_KEYS.LANG]: 'userdata',
 };
 
 const DEBOUNCE_MS = 2200;
@@ -133,6 +135,7 @@ function buildSyncBody(sections) {
       speedTierCustom: cloudData[SYNC_KEYS.SPEEDTIER_CUSTOM] ?? { include: [], exclude: [] },
       speedTierTopN: typeof topN === 'number' && Number.isFinite(topN) ? topN : null,
       savedSets: Array.isArray(cloudData[SYNC_KEYS.SAVED_SETS]) ? cloudData[SYNC_KEYS.SAVED_SETS] : [],
+      ...(typeof cloudData[SYNC_KEYS.LANG] === 'string' ? { lang: cloudData[SYNC_KEYS.LANG] } : {}),
     };
   }
   return body;
@@ -207,6 +210,7 @@ export function hydrateFromCloud(payload) {
       next[SYNC_KEYS.SPEEDTIER_TOP] = u.speedTierTopN;
     }
     if (Array.isArray(u.savedSets)) next[SYNC_KEYS.SAVED_SETS] = u.savedSets;
+    if (typeof u.lang === 'string') next[SYNC_KEYS.LANG] = u.lang;
   }
 
   mode = 'cloud';

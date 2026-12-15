@@ -15,6 +15,7 @@ export function AccountMenu() {
     logout,
     pushTeams,
     pullTeams,
+    changePassword,
     acceptGuestMerge,
     declineGuestMerge,
   } = useAuth();
@@ -29,6 +30,10 @@ export function AccountMenu() {
   const [busy, setBusy] = useState(false);
   const [merging, setMerging] = useState(false);
   const [note, setNote] = useState(null);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [curPw, setCurPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [newPw2, setNewPw2] = useState('');
 
   if (loading) return null;
 
@@ -62,6 +67,21 @@ export function AccountMenu() {
     setMerging(true);
     try { await acceptGuestMerge(); }
     finally { setMerging(false); }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setError(null); setNote(null);
+    if (newPw.length < 8) { setError(t('La contraseña debe tener al menos 8 caracteres.')); return; }
+    if (newPw !== newPw2) { setError(t('Las contraseñas nuevas no coinciden.')); return; }
+    setBusy(true);
+    try {
+      await changePassword(curPw, newPw);
+      setCurPw(''); setNewPw(''); setNewPw2(''); setPwOpen(false);
+      setNote(t('Contraseña actualizada correctamente.'));
+    } catch (err) {
+      setError(t(authErrorMessage(err instanceof Error ? err.message : '')));
+    } finally { setBusy(false); }
   };
 
   const statusDot = syncStatus === 'saving'
@@ -121,7 +141,52 @@ export function AccountMenu() {
             </div>
             {note && <p className="text-sm text-green-400">{note}</p>}
             {error && <p className="text-sm text-red-400">{error}</p>}
-            <button type="button" onClick={async () => { await logout(); setOpen(false); }} className="w-full mt-2 py-2 rounded-lg border border-red-700/50 text-red-400 text-sm hover:bg-red-900/30 transition-colors">
+
+            <div className="pt-2 border-t border-poke-accent/30 space-y-2">
+              <button
+                type="button"
+                onClick={() => { setPwOpen((v) => !v); setError(null); setNote(null); }}
+                className="w-full flex items-center justify-between text-xs text-gray-300 hover:text-white py-1 transition-colors"
+              >
+                <span>{t('Cambiar contraseña')}</span>
+                <span className={`text-[10px] text-gray-400 transition-transform ${pwOpen ? 'rotate-180' : ''}`}>▾</span>
+              </button>
+              {pwOpen && (
+                <form onSubmit={handleChangePassword} className="space-y-2 pt-1 animate-fade-in-up">
+                  <input
+                    type="password"
+                    required
+                    value={curPw}
+                    onChange={(e) => setCurPw(e.target.value)}
+                    placeholder={t('Contraseña actual')}
+                    className="input-field text-xs py-1.5"
+                  />
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newPw}
+                    onChange={(e) => setNewPw(e.target.value)}
+                    placeholder={t('Nueva contraseña (mín. 8 caracteres)')}
+                    className="input-field text-xs py-1.5"
+                  />
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newPw2}
+                    onChange={(e) => setNewPw2(e.target.value)}
+                    placeholder={t('Repite la nueva contraseña')}
+                    className="input-field text-xs py-1.5"
+                  />
+                  <button type="submit" disabled={busy} className="btn-primary w-full py-1.5 text-xs disabled:opacity-50">
+                    {busy ? t('Guardando cambios…') : t('Actualizar contraseña')}
+                  </button>
+                </form>
+              )}
+            </div>
+
+            <button type="button" onClick={async () => { await logout(); setOpen(false); setPwOpen(false); }} className="w-full py-2 rounded-lg border border-red-700/50 text-red-400 text-sm hover:bg-red-900/30 transition-colors">
               {t('Cerrar sesión')}
             </button>
           </div>

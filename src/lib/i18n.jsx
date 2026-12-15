@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { TRANSLATIONS } from './translations';
 import { TRANSLATIONS_IT } from './translationsIt';
 import { loadLangPack } from './championsData';
+import { isCloudMode, readUserKey, subscribeCloudStore, writeUserKey } from './cloudStore';
 
 const LangContext = createContext(null);
 const STORAGE_KEY = 'champions-lang';
@@ -56,8 +57,17 @@ export function LanguageProvider({ children }) {
   // Se incrementa cuando llega el pack de nombres oficiales (IT / ES-419) para re-renderizar vistas.
   const [packVersion, setPackVersion] = useState(0);
 
+  // Cuando llega el idioma guardado de la cuenta en D1, lo aplica automáticamente.
+  useEffect(() => subscribeCloudStore(() => {
+    if (!isCloudMode()) return;
+    const cloudLang = readUserKey(STORAGE_KEY, null);
+    if (cloudLang && SUPPORTED_LANGS.includes(cloudLang)) {
+      setLangState(cloudLang);
+    }
+  }), []);
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, lang);
+    try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* ignore */ }
     document.documentElement.lang = lang;
     if (lang === 'it' || lang === 'es-419') {
       let active = true;
@@ -69,13 +79,17 @@ export function LanguageProvider({ children }) {
   }, [lang]);
 
   const setLang = useCallback((l) => {
-    if (SUPPORTED_LANGS.includes(l)) setLangState(l);
+    if (!SUPPORTED_LANGS.includes(l)) return;
+    setLangState(l);
+    if (isCloudMode()) writeUserKey(STORAGE_KEY, l);
   }, []);
 
   const toggle = useCallback(() => {
     setLangState((l) => {
       const idx = SUPPORTED_LANGS.indexOf(l);
-      return SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
+      const next = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
+      if (isCloudMode()) writeUserKey(STORAGE_KEY, next);
+      return next;
     });
   }, []);
 

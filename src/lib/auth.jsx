@@ -73,11 +73,14 @@ export function AuthProvider({ children }) {
       }
     };
     const onPageHide = () => { flushCloudSync({ keepalive: true }); };
+    const onOnline = () => { flushCloudSync(); };
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('online', onOnline);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('online', onOnline);
     };
   }, [user, pullFromCloud]);
 
@@ -127,6 +130,13 @@ export function AuthProvider({ children }) {
     await pullFromCloud({ incremental: false });
   }, [pullFromCloud]);
 
+  const changePassword = useCallback(async (currentPassword, newPassword) => {
+    await api('/api/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -138,6 +148,7 @@ export function AuthProvider({ children }) {
       logout,
       pushTeams,
       pullTeams,
+      changePassword,
       acceptGuestMerge,
       declineGuestMerge,
     }),
@@ -151,6 +162,7 @@ export function AuthProvider({ children }) {
       logout,
       pushTeams,
       pullTeams,
+      changePassword,
       acceptGuestMerge,
       declineGuestMerge,
     ],
@@ -178,6 +190,7 @@ export function authErrorMessage(code) {
     case 'email_taken': return 'Ese correo ya está registrado.';
     case 'username_taken': return 'Ese nombre de usuario ya está cogido.';
     case 'invalid_credentials': return 'Correo o contraseña incorrectos.';
+    case 'wrong_password': return 'La contraseña actual no es correcta.';
     case 'rate_limited': return 'Demasiados intentos. Espera unos minutos.';
     default: return 'Algo ha ido mal. Inténtalo de nuevo.';
   }

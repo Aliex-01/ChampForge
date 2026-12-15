@@ -806,4 +806,12 @@ export const TRANSLATIONS = {
     'Do you want to add them to your cloud account? If you choose "No", they will stay saved in this browser for when you sign out.',
   'No, dejar en local': 'No, keep local',
   'Sí, añadir a mi cuenta': 'Yes, add to my account',
+  'La contraseña actual no es correcta.': 'Current password is incorrect.',
+  'Las contraseñas nuevas no coinciden.': 'New passwords do not match.',
+  'Contraseña actualizada correctamente.': 'Password updated successfully.',
+  'Cambiar contraseña': 'Change password',
+  'Contraseña actual': 'Current password',
+  'Nueva contraseña (mín. 8 caracteres)': 'New password (min. 8 characters)',
+  'Repite la nueva contraseña': 'Repeat new password',
+  'Actualizar contraseña': 'Update password',
 };

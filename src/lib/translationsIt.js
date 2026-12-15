@@ -600,4 +600,12 @@ export const TRANSLATIONS_IT = {
     'Vuoi aggiungerli al tuo account nel cloud? Se scegli "No", resteranno salvati in questo browser per quando effettui il logout.',
   'No, dejar en local': 'No, lascia in locale',
   'Sí, añadir a mi cuenta': 'Sì, aggiungi al mio account',
+  'La contraseña actual no es correcta.': 'La password attuale non è corretta.',
+  'Las contraseñas nuevas no coinciden.': 'Le nuove password non coincidono.',
+  'Contraseña actualizada correctamente.': 'Password aggiornata correttamente.',
+  'Cambiar contraseña': 'Cambia password',
+  'Contraseña actual': 'Password attuale',
+  'Nueva contraseña (mín. 8 caracteres)': 'Nuova password (min. 8 caratteri)',
+  'Repite la nueva contraseña': 'Ripeti la nuova password',
+  'Actualizar contraseña': 'Aggiorna password',
 };

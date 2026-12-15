@@ -160,6 +160,7 @@ Cada archivo es un endpoint; el nombre de archivo/carpeta define la URL.
 | `api/userdata.js` | `GET`/`PUT /api/userdata` | Lee o guarda los datos extra del usuario (cálculos guardados, combinador del optimizador, favoritos de torneo y personalización del Speed Tier). |
 | `api/share.js` | `GET`/`POST /api/share` | Crea y resuelve enlaces cortos en D1 (`/share/<id>`) para compartir equipos con URLs y QR compactos sin requerir cuenta. |
 | `api/sync.js` | `GET`/`PUT /api/sync` | Sincronización unificada en D1 (`teams` + `user_replays` + `user_data`): soporta `?since=<ms>` para actualizaciones ligeras entre dispositivos y escrituras parciales solo de las secciones modificadas. |
+| `api/auth/password.js` | `POST /api/auth/password` | Cambia la contraseña del usuario autenticado verificando la actual y re-hasheando con PBKDF2 + `SESSION_SECRET`. |
 | `api/pokepaste.js` | `GET /api/pokepaste?url=…` | Proxy que descarga un Poképaste (evita el bloqueo de CORS al importar por URL). |
 
 La base de datos es **D1** (SQL de Cloudflare), con tablas `users`, `sessions`,
