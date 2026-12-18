@@ -14,6 +14,7 @@ import {
   pokemonToShowdown,
 } from '../lib/savedSets';
 import { useLang } from '../lib/i18n';
+import { useAuth } from '../lib/auth';
 import { useFlip } from '../lib/useFlip';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { PokemonEditor } from '../components/PokemonEditor';
@@ -29,6 +30,7 @@ const SORT_OPTIONS = ['recent', 'name'];
 export function SavedSetsView({ data }) {
   const { teams, activeTeam, updatePokemon, importTeam } = useTeam();
   const { t, lang } = useLang();
+  const { hydrating } = useAuth();
 
   const [sets, setSets] = useState(loadSavedSets);
   const [search, setSearch] = useState('');
@@ -337,9 +339,21 @@ export function SavedSetsView({ data }) {
               onDelete={() => setDraftPokemon(createEmptyPokemon('draft-set'))}
             />
           ) : (
-            <div className="panel p-6 space-y-3">
-              <div className="skeleton h-6 w-48" />
-              <div className="skeleton h-40 w-full" />
+            <div className="panel p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                <div className="skeleton w-24 h-24 rounded-full shrink-0" />
+                <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="skeleton h-10 w-full rounded-lg" />
+                  <div className="skeleton h-10 w-full rounded-lg" />
+                  <div className="skeleton h-10 w-full rounded-lg" />
+                  <div className="skeleton h-10 w-full rounded-lg" />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="skeleton h-10 w-full rounded-lg" />
+                ))}
+              </div>
             </div>
           )}
 
@@ -481,7 +495,41 @@ export function SavedSetsView({ data }) {
       )}
 
       {/* Lista de sets */}
-      {sets.length === 0 ? (
+      {hydrating && sets.length === 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" aria-busy="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="panel p-3.5 space-y-3">
+              <div className="flex items-start gap-2.5">
+                <div className="skeleton w-14 h-14 rounded-full shrink-0" />
+                <div className="flex-1 space-y-1.5 pt-1">
+                  <div className="skeleton h-4 w-28" />
+                  <div className="skeleton h-3 w-40" />
+                  <div className="flex gap-1 pt-0.5">
+                    <div className="skeleton h-4 w-14 rounded" />
+                    <div className="skeleton h-4 w-12 rounded" />
+                  </div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <div className="skeleton h-6 rounded" />
+                <div className="skeleton h-6 rounded" />
+                <div className="skeleton h-6 rounded" />
+                <div className="skeleton h-6 rounded" />
+              </div>
+              <div className="grid grid-cols-6 gap-1">
+                {Array.from({ length: 6 }).map((__, j) => (
+                  <div key={j} className="skeleton h-8 rounded" />
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5 pt-2 border-t border-poke-accent/40">
+                <div className="skeleton h-7 flex-1 rounded-lg" />
+                <div className="skeleton h-7 w-16 rounded-lg" />
+                <div className="skeleton h-7 w-7 rounded-lg" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : sets.length === 0 ? (
         <div className="panel p-10 text-center space-y-3">
           <p className="text-gray-300 font-medium">{t('Todavía no has guardado ningún set.')}</p>
           <p className="text-xs text-gray-400 max-w-md mx-auto">

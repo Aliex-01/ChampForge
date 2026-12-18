@@ -227,10 +227,36 @@ export function PokedexView({ data }) {
           onCountChange={setResultCount}
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 min-h-screen">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="panel p-3 h-32 skeleton" />
-          ))}
+        <div className="grid gap-4 lg:grid-cols-[320px_1fr] items-start min-h-screen">
+          {/* Skeleton: panel lateral de filtros en escritorio */}
+          <div className="hidden lg:flex panel p-4 flex-col gap-4">
+            <div className="space-y-1.5"><div className="skeleton h-3 w-20" /><div className="skeleton h-9 w-full rounded-lg" /></div>
+            <div className="space-y-1.5"><div className="skeleton h-3 w-36" /><div className="skeleton h-9 w-full rounded-lg" /></div>
+            <div className="space-y-1.5">
+              <div className="skeleton h-3 w-16" />
+              <div className="flex flex-wrap gap-1">
+                {Array.from({ length: 12 }).map((_, i) => <div key={i} className="skeleton h-6 w-14 rounded" />)}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="skeleton h-3 w-32" />
+              {Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton h-6 w-full rounded" />)}
+            </div>
+          </div>
+          {/* Skeleton: cuadrícula de tarjetas Pokédex */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <div key={i} className="panel p-3 flex items-center gap-3">
+                <div className="skeleton w-14 h-14 rounded-full shrink-0" />
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div className="skeleton h-4 w-28" />
+                  <div className="flex gap-1"><div className="skeleton h-4 w-12 rounded" /><div className="skeleton h-4 w-12 rounded" /></div>
+                  <div className="skeleton h-2 w-full rounded" />
+                  <div className="skeleton h-2 w-4/5 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

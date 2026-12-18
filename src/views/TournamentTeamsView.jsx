@@ -115,7 +115,10 @@ export function TournamentTeamsView({ data }) {
   }, [selected, data]);
 
   useEffect(() => {
-    fetch('/data/tournament-teams.json').then((r) => r.json()).then((d) => setTeams(d.teams)).catch(() => setTeams([]));
+    fetch('/data/tournament-teams.json')
+      .then((r) => r.json())
+      .then((d) => setTeams(d.teams))
+      .catch(() => setTeams([]));
   }, []);
 
   const regs = useMemo(() => [...new Set((teams ?? []).map((x) => x.reg))], [teams]);
@@ -237,18 +240,32 @@ export function TournamentTeamsView({ data }) {
       {note && <p className={`text-sm mb-3 animate-fade-in-up ${noteErr ? 'text-amber-400' : 'text-green-400'}`}>{note}</p>}
 
       {teams === null ? (
-        <div className="space-y-2">
-          {/* Skeleton: filas de equipo (6 sprites + jugador/evento + botón) */}
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="panel p-3 flex flex-wrap items-center gap-3">
-              <div className="flex gap-1">
-                {Array.from({ length: 6 }).map((_, j) => <div key={j} className="skeleton w-9 h-9 rounded" />)}
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          {/* Skeleton: tarjetas de torneo (cabecera + escaparate 6 sprites + botones) */}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="panel p-3.5 flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-1.5 flex-1">
+                  <div className="flex items-center gap-2">
+                    <div className="skeleton h-4 w-28" />
+                    <div className="skeleton h-4 w-12 rounded-full" />
+                    <div className="skeleton h-4 w-14 rounded-full" />
+                  </div>
+                  <div className="skeleton h-3 w-44" />
+                </div>
+                <div className="skeleton w-8 h-8 rounded-lg shrink-0" />
               </div>
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="skeleton h-3.5 w-32" />
-                <div className="skeleton h-3 w-48" />
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 bg-poke-dark/55 border border-white/[0.07] rounded-xl p-2">
+                {Array.from({ length: 6 }).map((_, j) => (
+                  <div key={j} className="flex items-center justify-center py-0.5">
+                    <div className="skeleton w-11 h-11 rounded-full" />
+                  </div>
+                ))}
               </div>
-              <div className="skeleton h-8 w-20 rounded-lg shrink-0" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="skeleton h-7 w-24 rounded-lg" />
+                <div className="skeleton h-7 w-24 rounded-lg" />
+              </div>
             </div>
           ))}
         </div>

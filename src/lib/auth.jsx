@@ -12,6 +12,18 @@ import {
 
 const AuthContext = createContext(null);
 const FOCUS_SYNC_COOLDOWN_MS = 20_000;
+const SESSION_HINT_KEY = 'champions-has-session';
+
+function readSessionHint() {
+  try { return localStorage.getItem(SESSION_HINT_KEY) === '1'; } catch { return false; }
+}
+
+function writeSessionHint(hasSession) {
+  try {
+    if (hasSession) localStorage.setItem(SESSION_HINT_KEY, '1');
+    else localStorage.removeItem(SESSION_HINT_KEY);
+  } catch { /* ignore */ }
+}
 
 async function api(path, opts = {}) {
   const res = await fetch(path, {
@@ -27,6 +39,7 @@ async function api(path, opts = {}) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [hasSessionHint, setHasSessionHint] = useState(readSessionHint);
   const [syncStatus, setSyncStatus] = useState(getSyncStatus);
   const [pendingGuestMerge, setPendingGuestMerge] = useState(null);
   const lastCheckRef = useRef(0);
@@ -49,13 +62,23 @@ export function AuthProvider({ children }) {
       .then(async (d) => {
         if (!active) return;
         if (d.user) {
+          writeSessionHint(true);
+          setHasSessionHint(true);
           setUser(d.user);
           try { await pullFromCloud({ incremental: false }); } catch { /* ignore */ }
         } else {
+          writeSessionHint(false);
+          setHasSessionHint(false);
           setUser(null);
         }
       })
-      .catch(() => { if (active) setUser(null); })
+      .catch(() => {
+        if (active) {
+          writeSessionHint(false);
+          setHasSessionHint(false);
+          setUser(null);
+        }
+      })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [pullFromCloud]);
@@ -86,6 +109,8 @@ export function AuthProvider({ children }) {
 
   const afterAuthSuccess = useCallback(async (loggedUser) => {
     const guestSummary = getGuestLocalSummary();
+    writeSessionHint(true);
+    setHasSessionHint(true);
     setUser(loggedUser);
     await pullFromCloud({ incremental: false });
     if (guestSummary.hasData) {
@@ -106,6 +131,8 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await flushCloudSync();
     await api('/api/auth/logout', { method: 'POST' });
+    writeSessionHint(false);
+    setHasSessionHint(false);
     setPendingGuestMerge(null);
     switchToGuestMode();
     setUser(null);
@@ -137,10 +164,13 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const hydrating = loading && hasSessionHint;
+
   const value = useMemo(
     () => ({
       user,
       loading,
+      hydrating,
       syncStatus,
       pendingGuestMerge,
       login,
@@ -155,6 +185,7 @@ export function AuthProvider({ children }) {
     [
       user,
       loading,
+      hydrating,
       syncStatus,
       pendingGuestMerge,
       login,

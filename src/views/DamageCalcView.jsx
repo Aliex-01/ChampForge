@@ -114,9 +114,31 @@ export function DamageCalcView({ data }) {
             {t('Calculadora de Daño')}
           </h2>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="panel p-6 space-y-3"><div className="skeleton h-6 w-40" /><div className="skeleton h-40 w-full" /></div>
-          <div className="panel p-6 space-y-3"><div className="skeleton h-6 w-40" /><div className="skeleton h-40 w-full" /></div>
+        <div className="panel p-4 mb-4 grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center">
+          <div className="flex items-center gap-3"><div className="skeleton w-14 h-14 rounded-full shrink-0" /><div className="space-y-2 flex-1"><div className="skeleton h-4 w-32" /><div className="skeleton h-3 w-24" /></div></div>
+          <div className="skeleton h-6 w-20 rounded-full mx-auto" />
+          <div className="flex items-center gap-3 md:flex-row-reverse"><div className="skeleton w-14 h-14 rounded-full shrink-0" /><div className="space-y-2 flex-1"><div className="skeleton h-4 w-32 md:ml-auto" /><div className="skeleton h-3 w-24 md:ml-auto" /></div></div>
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px_minmax(0,1fr)] items-start">
+          <div className="panel p-4 border-t-2 border-t-poke-pink/50 space-y-3">
+            <div className="skeleton h-5 w-28" />
+            <div className="grid grid-cols-3 gap-2">
+              {Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-20 rounded-lg" />)}
+            </div>
+            <div className="skeleton h-24 w-full rounded-lg" />
+          </div>
+          <div className="panel p-4 space-y-3">
+            <div className="skeleton h-5 w-24" />
+            <div className="grid grid-cols-2 gap-2">
+              {Array.from({ length: 6 }).map((_, i) => <div key={i} className="skeleton h-8 rounded-lg" />)}
+            </div>
+            <div className="skeleton h-28 w-full rounded-lg" />
+          </div>
+          <div className="panel p-4 border-t-2 border-t-sky-400/50 space-y-3">
+            <div className="skeleton h-5 w-32" />
+            <div className="skeleton h-10 w-full rounded-lg" />
+            <div className="skeleton h-40 w-full rounded-lg" />
+          </div>
         </div>
       </div>
     );

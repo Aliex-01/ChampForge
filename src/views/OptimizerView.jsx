@@ -514,9 +514,23 @@ export function OptimizerView({ data }) {
             {t('Optimizador de EVs')}
           </h2>
         </div>
-        <div className="panel p-6 space-y-3">
-          <div className="skeleton h-6 w-48" />
-          <div className="skeleton h-32 w-full" />
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="panel p-2.5 flex flex-col items-center gap-2">
+                <div className="skeleton w-14 h-14 rounded-full" />
+                <div className="skeleton h-3 w-16" />
+              </div>
+            ))}
+          </div>
+          <div className="panel p-4 space-y-4">
+            <div className="skeleton h-9 w-72 rounded-xl" />
+            <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] items-stretch">
+              <div className="skeleton h-40 w-full rounded-xl" />
+              <div className="skeleton w-9 h-9 rounded-full self-center mx-auto" />
+              <div className="skeleton h-40 w-full rounded-xl" />
+            </div>
+          </div>
         </div>
       </div>
     );

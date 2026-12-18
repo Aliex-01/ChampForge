@@ -68,6 +68,74 @@ function preferRep(a, b) {
 }
 
 export function SpeedTierView({ data }) {
+  if (!data) {
+    return (
+      <div className="page-enter min-h-screen space-y-4">
+        <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl font-bold text-white flex items-center gap-2">Speed Tier</h2>
+        </div>
+
+        {/* Skeleton: resumen de velocidad del equipo */}
+        <div className="panel p-4 space-y-3">
+          <div className="skeleton h-4 w-56" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rounded-lg bg-poke-dark/60 border border-poke-accent/40 p-2.5 flex items-center gap-2.5">
+                <div className="skeleton w-10 h-10 rounded-full shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="skeleton h-3.5 w-24" />
+                  <div className="skeleton h-3 w-32" />
+                </div>
+                <div className="skeleton h-6 w-10 rounded shrink-0" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Skeleton: modificadores y filtros */}
+        <div className="panel p-3 flex flex-wrap gap-2">
+          {Array.from({ length: 7 }).map((_, i) => (
+            <div key={i} className="skeleton h-8 w-24 rounded-lg" />
+          ))}
+        </div>
+
+        {/* Skeleton: tabla de Speed Tiers */}
+        <div className="panel overflow-hidden">
+          <div className="bg-poke-dark border-b border-poke-accent/70 px-3 py-2.5 flex items-center gap-4">
+            <div className="skeleton h-3 w-6" />
+            <div className="skeleton h-3 w-24 flex-1" />
+            <div className="skeleton h-3 w-12" />
+            <div className="skeleton h-3 w-1/4 hidden sm:block" />
+          </div>
+          <div className="divide-y divide-poke-accent/30">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="px-3 py-2.5 flex items-center gap-4">
+                <div className="skeleton h-3 w-6 shrink-0" />
+                <div className="flex flex-wrap gap-2 flex-1">
+                  <div className="flex items-center gap-2 rounded-lg px-2 py-1 bg-poke-dark/60 border border-poke-accent/30">
+                    <div className="skeleton w-9 h-9 rounded-full shrink-0" />
+                    <div className="space-y-1">
+                      <div className="skeleton h-3 w-20" />
+                      <div className="skeleton h-2.5 w-12" />
+                    </div>
+                  </div>
+                </div>
+                <div className="skeleton h-4 w-10 shrink-0" />
+                <div className="w-1/4 hidden sm:block space-y-1.5">
+                  <div className="skeleton h-2 rounded-full" style={{ width: `${92 - i * 8}%` }} />
+                  <div className="skeleton h-3 w-16 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return <SpeedTierInner data={data} />;
+}
+
+function SpeedTierInner({ data }) {
   const { activeTeam } = useTeam();
   const { t, lang } = useLang();
   const [searchParams] = useSearchParams();

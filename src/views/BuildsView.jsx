@@ -41,7 +41,10 @@ export function BuildsView({ data }) {
   const [selMoves, setSelMoves] = useState([]);
 
   useEffect(() => {
-    loadMetaBuilds().then((b) => { setBuilds(b); setLoading(false); });
+    loadMetaBuilds().then((b) => {
+      setBuilds(b);
+      setLoading(false);
+    });
   }, []);
 
   const moveIdByName = useMemo(() => {

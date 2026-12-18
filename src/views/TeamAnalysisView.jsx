@@ -244,9 +244,37 @@ export function TeamAnalysisView({ data }) {
             {t('Análisis del Equipo')}
           </h2>
         </div>
-        <div className="panel p-6 space-y-3">
-          <div className="skeleton h-6 w-48" />
-          <div className="skeleton h-32 w-full" />
+        <div className="space-y-4">
+          {/* Skeleton: puntuación global + arquetipo */}
+          <div className="panel p-4 sm:p-5 grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-5 items-center">
+            <div className="skeleton w-24 h-24 rounded-full mx-auto md:mx-0" />
+            <div className="space-y-2.5">
+              <div className="skeleton h-5 w-44" />
+              <div className="skeleton h-3 w-full max-w-md" />
+              <div className="flex gap-2"><div className="skeleton h-6 w-20 rounded-full" /><div className="skeleton h-6 w-24 rounded-full" /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 w-full md:w-44">
+              {Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton h-12 rounded-lg" />)}
+            </div>
+          </div>
+          {/* Skeleton: radar ancho completo */}
+          <div className="panel p-5 flex flex-col items-center gap-3">
+            <div className="skeleton h-4 w-44 self-start" />
+            <div className="skeleton w-52 h-52 rounded-full" />
+          </div>
+          {/* Skeleton: Sinergias (izq) y Avisos (der) */}
+          <div className="grid gap-4 lg:grid-cols-2 items-start">
+            <div className="panel p-4 border-t-2 border-t-emerald-400/50 space-y-2.5">
+              <div className="skeleton h-4 w-28" />
+              <div className="skeleton h-10 w-full rounded-lg" />
+              <div className="skeleton h-10 w-full rounded-lg" />
+            </div>
+            <div className="panel p-4 border-t-2 border-t-amber-400/50 space-y-2.5">
+              <div className="skeleton h-4 w-24" />
+              <div className="skeleton h-10 w-full rounded-lg" />
+              <div className="skeleton h-10 w-full rounded-lg" />
+            </div>
+          </div>
         </div>
       </div>
     );

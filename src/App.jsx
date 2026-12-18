@@ -4,7 +4,7 @@ import { TeamProvider } from './store/teamStore';
 import { Layout } from './components/Layout';
 import { Logo } from './components/Logo';
 import { LanguageProvider, useLang } from './lib/i18n';
-import { AuthProvider } from './lib/auth';
+import { AuthProvider, useAuth } from './lib/auth';
 import { loadChampionsData, loadLearnsets } from './lib/championsData';
 import { loadMetaBuilds } from './lib/metaBuilds';
 
@@ -42,6 +42,7 @@ const OptimizerView = lazy(HEAVY_LOADERS['/optimizer']);
 
 function AppRoutes({ data, error }) {
   const { t } = useLang();
+  const { hydrating } = useAuth();
   const ready = (el) => {
     if (error) {
       return (
@@ -59,8 +60,8 @@ function AppRoutes({ data, error }) {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={ready(<TeamBuilder data={data} />)} />
-        <Route path="speed" element={ready(<SpeedTierView data={data} />)} />
+        <Route index element={ready(hydrating ? <MainSkeleton message={t('Cargando datos de Champions...')} /> : <TeamBuilder data={data} />)} />
+        <Route path="speed" element={error ? ready(null) : <SpeedTierView data={data} />} />
         <Route path="builds" element={error ? ready(null) : <BuildsView data={data} />} />
         <Route path="sets" element={error ? ready(null) : <SavedSetsView data={data} />} />
         <Route path="coverage" element={error ? ready(null) : <CoverageView data={data} />} />
@@ -127,10 +128,17 @@ function AppInner() {
 /** Skeleton interno del área principal mientras llega champions.json. */
 function MainSkeleton({ message }) {
   return (
-    <div className="min-h-screen" aria-busy="true" aria-label={message}>
-      <div className="panel p-4 mb-4 flex items-center gap-3">
-        <Logo className="w-7 h-7 shrink-0 animate-pulse" />
-        <p className="text-lg font-semibold text-gray-200">{message}</p>
+    <div className="min-h-screen space-y-4" aria-busy="true" aria-label={message}>
+      <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Logo className="w-10 h-8 shrink-0 animate-pulse" />
+          <p className="text-lg font-semibold text-gray-200">{message}</p>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-7 w-20 rounded-lg" />
+          ))}
+        </div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         {Array.from({ length: 6 }).map((_, i) => (
@@ -140,6 +148,22 @@ function MainSkeleton({ message }) {
             <div className="skeleton h-3 w-1/2" />
           </div>
         ))}
+      </div>
+      <div className="panel p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+          <div className="skeleton w-24 h-24 rounded-full shrink-0" />
+          <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="skeleton h-10 w-full rounded-lg" />
+            <div className="skeleton h-10 w-full rounded-lg" />
+            <div className="skeleton h-10 w-full rounded-lg" />
+            <div className="skeleton h-10 w-full rounded-lg" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-10 w-full rounded-lg" />
+          ))}
+        </div>
       </div>
     </div>
   );

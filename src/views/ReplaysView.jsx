@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTeam } from '../store/teamStore';
 import { useLang } from '../lib/i18n';
+import { useAuth } from '../lib/auth';
 import { getSpecies, localizeName } from '../lib/championsData';
 import { PokemonSprite } from '../components/PokemonSprite';
 import { Logo } from '../components/Logo';
@@ -104,6 +105,7 @@ const TABS = [
 export function ReplaysView(_props) {
   const { teams, activeTeam, activeTeamId } = useTeam();
   const { t, lang } = useLang();
+  const { hydrating } = useAuth();
   const [username, setUsername] = usePersistedState(USERNAME_KEY, '');
   const [matches, setMatches] = usePersistedState(MATCHES_KEY, []);
   const [input, setInput] = useState('');
@@ -260,7 +262,37 @@ export function ReplaysView(_props) {
         {error && <p className="text-sm text-red-400 mt-2">⚠ {error}</p>}
       </div>
 
-      {matches.length === 0 ? (
+      {hydrating && matches.length === 0 ? (
+        <div className="space-y-4" aria-busy="true">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="skeleton h-8 w-40 rounded-lg" />
+            <div className="skeleton h-8 w-32 rounded-lg" />
+            <div className="skeleton h-8 w-28 rounded-lg ml-auto" />
+          </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="panel p-4 space-y-2">
+                <div className="skeleton h-3 w-20" />
+                <div className="skeleton h-7 w-16" />
+                <div className="skeleton h-2.5 w-24" />
+              </div>
+            ))}
+          </div>
+          <div className="panel p-4 space-y-2.5">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg bg-poke-dark/40">
+                <div className="skeleton h-6 w-12 rounded" />
+                <div className="skeleton h-4 w-28" />
+                <div className="flex gap-1 ml-auto">
+                  {Array.from({ length: 4 }).map((__, j) => (
+                    <div key={j} className="skeleton w-7 h-7 rounded-full" />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : matches.length === 0 ? (
         <div className="panel p-10 text-center flex flex-col items-center gap-3">
           <Logo className="w-14 h-14 opacity-40" />
           <p className="text-gray-400 max-w-sm">{t('Aún no has añadido repeticiones. Pega el enlace de una partida de Showdown arriba.')}</p>

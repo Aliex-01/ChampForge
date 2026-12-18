@@ -40,9 +40,34 @@ export function SharedTeamView({ data }) {
   if (decoding) {
     return (
       <div className="page-enter min-h-screen space-y-4">
-        <div className="panel p-4"><div className="skeleton h-7 w-56" /></div>
+        <div className="panel p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-2">
+            <div className="skeleton h-4 w-28 rounded-full" />
+            <div className="skeleton h-7 w-52" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <div className="skeleton h-9 w-40 rounded-lg" />
+            <div className="skeleton h-9 w-36 rounded-lg" />
+            <div className="skeleton h-9 w-28 rounded-lg" />
+          </div>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-          {Array.from({ length: 6 }).map((_, i) => <div key={i} className="panel h-48 skeleton" />)}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="panel p-4 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="skeleton w-16 h-16 rounded-full shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="skeleton h-4 w-28" />
+                  <div className="flex gap-1"><div className="skeleton h-4 w-12 rounded" /><div className="skeleton h-4 w-12 rounded" /></div>
+                  <div className="skeleton h-3 w-40" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {Array.from({ length: 4 }).map((_, j) => <div key={j} className="skeleton h-7 rounded-lg" />)}
+              </div>
+              <div className="skeleton h-12 w-full rounded-lg" />
+            </div>
+          ))}
         </div>
       </div>
     );

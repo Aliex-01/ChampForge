@@ -478,7 +478,7 @@ export function Layout() {
         <Suspense
           fallback={
             <div className="min-h-screen flex items-center justify-center py-24">
-              <Logo className="w-10 h-10 animate-bounce" />
+              <Logo className="w-12 h-10 animate-bounce" />
             </div>
           }
         >
