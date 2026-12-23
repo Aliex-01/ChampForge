@@ -34,7 +34,7 @@ export function SegmentedControl({ value, options, onChange, className = '', flu
             data-seg={o.value}
             type="button"
             onClick={() => onChange(o.value)}
-            className={`relative z-10 ${fluid ? 'flex-1' : ''} px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition-colors duration-200 ${o.value === value ? 'text-white font-semibold' : 'text-gray-200 hover:text-white'}`}
+            className={`relative z-10 ${fluid ? 'flex-1' : ''} px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm whitespace-nowrap transition-colors duration-200 ${o.value === value ? 'seg-active text-white font-semibold' : 'text-gray-200 hover:text-white'}`}
           >
             {o.label}
           </button>

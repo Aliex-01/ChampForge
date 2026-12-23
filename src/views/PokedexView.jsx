@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getLearnset, useLearnsets, localizeName, localizeMoveDesc, localizeAbilityDesc } from '../lib/championsData';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { useTeam } from '../store/teamStore';
@@ -266,9 +267,19 @@ export function PokedexView({ data }) {
 function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) {
   const { t, lang } = useLang();
   const { activeTeam, updatePokemon } = useTeam();
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get('q') || '';
 
-  const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [query, setQuery] = useState(urlQuery);
+  const [debouncedQuery, setDebouncedQuery] = useState(urlQuery);
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    if (urlQuery) {
+      setQuery(urlQuery);
+      setDebouncedQuery(urlQuery);
+    }
+  }
   const [selTypes, setSelTypes] = useState([]);
   const [selMoves, setSelMoves] = useState([]);
   const [movePick, setMovePick] = useState('');

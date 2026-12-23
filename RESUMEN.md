@@ -64,6 +64,7 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `TeamAnalysisView.jsx` | **Análisis** (`/analysis`) | Dashboard del equipo: puntuación por categorías, arquetipo, roles de cada Pokémon, balance físico/especial y conteo de Protección, sinergias/anti-sinergias VGC dobles y amenazas del meta que tu equipo no cubre. |
 | `OptimizerView.jsx` | **Optimizador** (`/optimizer`) | Diseño *Cara a cara (Versus)* en 3 pestañas (Velocidad con Unburden y barras comparativas, Defensa con barra de vida restante, Ataque con botones de movimiento y barra de daño), condiciones de campo unificadas (clima, terreno, pantallas, Velo Aurora, Refuerzo), sugerencia automática de naturaleza, botón «Aplicar al equipo» y **Combinador de objetivos** en 66 SP con asignación de puntos libres. |
 | `ReplaysView.jsx` | **Repeticiones** (`/replays`) | Importa repeticiones de Pokémon Showdown (por URL o automáticamente por tu usuario) y calcula estadísticas: win rate, turnos medios, leads, matchups (clicables), uso de Pokémon/movimientos, notas editables por partida, filtros por resultado y rango de fechas (7d/30d/Todo) y exportación a CSV. |
+| `TeamPreviewView.jsx` | **Team Preview** (`/preview`) | Entrenador de Team Preview con temporizador de 90 s frente a equipos reales de torneo: elige tus 2 leads + 2 atrás y revisa el Speed Tier y amenazas STAB rivales (con guardado directo al Plan de Matchups). |
 | `TournamentTeamsView.jsx` | **Equipos de torneo** (`/tournament`) | Equipos reales usados en torneos (datos de VGCPastes), filtrables por jugador/evento/core de varios Pokémon/regulación/código de alquiler y ordenables por fecha o puesto. Clic abre el detalle completo (objeto, habilidad, movimientos, EVs, código de alquiler y copiar Showdown) e importa automáticamente creando un equipo nuevo si el activo ya está ocupado. |
 
 ---
@@ -88,6 +89,9 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `FavoriteButton.jsx` | Icono `<StarIcon>` y botón `<FavoriteButton>` con animación de estallido dorado (`fav-burst`), reutilizado en Equipos de torneo y Mis Sets. |
 | `TagPicker.jsx` | Selector de múltiples etiquetas (botones rápidos, pills eliminables e input personalizado), reutilizado al guardar/editar sets en Mis Sets y el Constructor. |
 | `AccountMenu.jsx` | Menú de cuenta: login, registro, cerrar sesión, subir/bajar equipos, repeticiones, cálculos, optimizador y preferencias a la nube. |
+| `MatchupSheetPanel.jsx` | Panel plegable dentro del Constructor para anotar planes de Matchup y Leads (2 leads + 2 atrás + equipo rival + notas) por equipo, sincronizado con D1. |
+| `LeadBackPicker.jsx` | Selector visual reutilizable de 2 Leads + 2 Atrás (`toggleLeadBack` + rejilla con badges `L1`/`L2`/`B1`/`B2`), compartido entre `MatchupSheetPanel` y `TeamPreviewView`. |
+| `CommandPalette.jsx` | Paleta rápida global (`Ctrl+K`) para saltar a cualquier vista, cambiar de equipo, alternar el tema o buscar Pokémon de la Pokédex. |
 | `Logo.jsx` | El logo SVG de la app (una Poké Ball estilizada). |
 
 ---
@@ -103,6 +107,7 @@ Aquí vive el "cerebro" de la app: cálculos y utilidades, sin JSX.
 | `damageCalc.js` | Envoltorio sobre `@smogon/calc` para calcular daño: expone `calcMove` y las mecánicas propias de Champions que la librería no cubre. |
 | `typeChart.js` | Efectividad de tipos: `getTypeEffectiveness`, análisis de cobertura defensiva y ofensiva del equipo. |
 | `i18n.jsx` | Contexto de idioma (`LanguageProvider`/`useLang`): guarda `es`/`es-419`/`en`/`it` en `localStorage`, carga bajo demanda los packs `i18n-it.json`/`i18n-es419.json` y expone `t()` con *Title Case*. |
+| `theme.jsx` | Contexto de tema (`ThemeProvider`/`useTheme`): alterna entre modo oscuro, diurno («Acero Frío») y automático según el sistema, sincronizado con D1 y `localStorage`. |
 | `translations.js` | El diccionario ES→EN. La clave es el texto español tal cual aparece en el código; si falta una clave, se muestra en español. |
 | `translationsIt.js` | Diccionario ES→IT de la interfaz para el modo italiano (`it`). |
 | `shareTeam.js` | Codificación/decodificación Base64URL compacta de equipos para compartir por enlace directo (`/share#<payload>`) y QR sin cuenta. |

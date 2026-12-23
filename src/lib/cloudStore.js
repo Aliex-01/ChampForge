@@ -16,6 +16,8 @@ export const SYNC_KEYS = {
   SPEEDTIER_TOP: 'speedtier-topN',
   SAVED_SETS: 'champions-saved-sets',
   LANG: 'champions-lang',
+  THEME: 'champions-theme',
+  MATCHUPS: 'champions-matchups',
 };
 
 const KEY_TO_SECTION = {
@@ -29,6 +31,8 @@ const KEY_TO_SECTION = {
   [SYNC_KEYS.SPEEDTIER_TOP]: 'userdata',
   [SYNC_KEYS.SAVED_SETS]: 'userdata',
   [SYNC_KEYS.LANG]: 'userdata',
+  [SYNC_KEYS.THEME]: 'userdata',
+  [SYNC_KEYS.MATCHUPS]: 'userdata',
 };
 
 const DEBOUNCE_MS = 2200;
@@ -136,6 +140,8 @@ function buildSyncBody(sections) {
       speedTierTopN: typeof topN === 'number' && Number.isFinite(topN) ? topN : null,
       savedSets: Array.isArray(cloudData[SYNC_KEYS.SAVED_SETS]) ? cloudData[SYNC_KEYS.SAVED_SETS] : [],
       ...(typeof cloudData[SYNC_KEYS.LANG] === 'string' ? { lang: cloudData[SYNC_KEYS.LANG] } : {}),
+      ...(typeof cloudData[SYNC_KEYS.THEME] === 'string' ? { theme: cloudData[SYNC_KEYS.THEME] } : {}),
+      ...(cloudData[SYNC_KEYS.MATCHUPS] && typeof cloudData[SYNC_KEYS.MATCHUPS] === 'object' ? { matchups: cloudData[SYNC_KEYS.MATCHUPS] } : {}),
     };
   }
   return body;
@@ -211,6 +217,10 @@ export function hydrateFromCloud(payload) {
     }
     if (Array.isArray(u.savedSets)) next[SYNC_KEYS.SAVED_SETS] = u.savedSets;
     if (typeof u.lang === 'string') next[SYNC_KEYS.LANG] = u.lang;
+    if (typeof u.theme === 'string') next[SYNC_KEYS.THEME] = u.theme;
+    if (u.matchups && typeof u.matchups === 'object' && !Array.isArray(u.matchups)) {
+      next[SYNC_KEYS.MATCHUPS] = u.matchups;
+    }
   }
 
   mode = 'cloud';

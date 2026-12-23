@@ -96,6 +96,10 @@ export function getSpecies(id) {
   return speciesMap?.get(id);
 }
 
+export function getCachedChampionsData() {
+  return cache;
+}
+
 /**
  * Devuelve el nombre localizado de un movimiento/habilidad/objeto/naturaleza.
  * Soporta ES (España), ES-419 (Latino, con fallback a ES), IT (Italiano) y EN.

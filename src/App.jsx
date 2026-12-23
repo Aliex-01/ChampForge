@@ -4,6 +4,7 @@ import { TeamProvider } from './store/teamStore';
 import { Layout } from './components/Layout';
 import { Logo } from './components/Logo';
 import { LanguageProvider, useLang } from './lib/i18n';
+import { ThemeProvider } from './lib/theme';
 import { AuthProvider, useAuth } from './lib/auth';
 import { loadChampionsData, loadLearnsets } from './lib/championsData';
 import { loadMetaBuilds } from './lib/metaBuilds';
@@ -18,6 +19,7 @@ import { ReplaysView } from './views/ReplaysView';
 import { TournamentTeamsView } from './views/TournamentTeamsView';
 import { PokedexView } from './views/PokedexView';
 import { SharedTeamView } from './views/SharedTeamView';
+import { TeamPreviewView } from './views/TeamPreviewView';
 
 // Solo las 2 vistas que arrastran @smogon/calc (~112 KB gzip) se cargan en diferido;
 // el resto vienen en el bundle principal para cambiar de pestaña sin espera ni salto extra de red.
@@ -68,6 +70,7 @@ function AppRoutes({ data, error }) {
         <Route path="damage" element={error ? ready(null) : <DamageCalcView data={data} />} />
         <Route path="analysis" element={error ? ready(null) : <TeamAnalysisView data={data} />} />
         <Route path="replays" element={<ReplaysView />} />
+        <Route path="preview" element={error ? ready(null) : <TeamPreviewView data={data} />} />
         <Route path="optimizer" element={error ? ready(null) : <OptimizerView data={data} />} />
         <Route path="tournament" element={error ? ready(null) : <TournamentTeamsView data={data} />} />
         <Route path="dex" element={error ? ready(null) : <PokedexView data={data} />} />
@@ -171,8 +174,10 @@ function MainSkeleton({ message }) {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AppInner />
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AppInner />
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

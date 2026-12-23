@@ -48,6 +48,16 @@ const ROUTE_META = {
       en: 'Personal library of Pokémon Champions sets to save your favorite builds and drop them into any team in one click.',
     },
   },
+  '/preview': {
+    title: {
+      es: 'Práctica de Team Preview VGC — ChampForge',
+      en: 'VGC Team Preview Trainer — ChampForge',
+    },
+    desc: {
+      es: 'Entrena tus leads y selección de 4 Pokémon frente a equipos reales de torneo en 90 segundos con resumen táctico.',
+      en: 'Practice picking your 2 leads and 2 back Pokémon against real tournament teams in 90 seconds with a tactical debrief.',
+    },
+  },
   '/coverage': {
     title: {
       es: 'Cobertura de Tipos VGC — ChampForge',

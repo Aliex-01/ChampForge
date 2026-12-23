@@ -3,12 +3,15 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from './Logo';
 import { useTeam } from '../store/teamStore';
 import { useLang } from '../lib/i18n';
+import { useTheme } from '../lib/theme';
 import { useAuth } from '../lib/auth';
 import { canSeeDevPages } from '../lib/devPages';
 import { useRouteSeo } from '../lib/seo';
 import { AccountMenu } from './AccountMenu';
 import { Dropdown } from './Dropdown';
 import { Modal } from './Modal';
+import { CommandPalette } from './CommandPalette';
+import { Icon } from './Icons';
 
 // Banderas en SVG (los emojis de bandera no se renderizan en Chrome/Edge sobre Windows).
 // Misma caja para ambas (w-6 h-4); preserveAspectRatio="none" las estira para
@@ -68,6 +71,26 @@ const LANG_OPTIONS = [
   { code: 'en', short: 'EN', label: 'English', Flag: FlagGB },
   { code: 'it', short: 'IT', label: 'Italiano', Flag: FlagIT },
 ];
+
+function ThemeToggle({ theme, toggleTheme, t, compact = false }) {
+  const label = theme === 'dark'
+    ? t('Tema: Oscuro (clic para diurno)')
+    : theme === 'light'
+      ? t('Tema: Diurno (clic para automático)')
+      : t('Tema: Automático (clic para oscuro)');
+  const iconName = theme === 'light' ? 'sun' : theme === 'system' ? 'monitor' : 'moon';
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      title={label}
+      aria-label={label}
+      className={`${compact ? 'p-1.5' : 'p-2'} rounded-lg border border-poke-accent text-gray-200 hover:bg-poke-accent/40 hover:border-poke-pink/60 transition-all duration-150 active:scale-95 inline-flex items-center justify-center shrink-0 cursor-pointer`}
+    >
+      <Icon name={iconName} className="w-4 h-4" />
+    </button>
+  );
+}
 
 function LanguagePicker({ lang, setLang, compact = false }) {
   const [open, setOpen] = useState(false);
@@ -161,6 +184,8 @@ function NavIcon({ name }) {
       return <svg {...props}><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>;
     case 'replays':
       return <svg {...props}><circle cx="12" cy="12" r="10" /><polygon points="10 8 16 12 10 16 10 8" /></svg>;
+    case 'preview':
+      return <svg {...props}><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>;
     case 'tournament':
       return <svg {...props}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>;
     default:
@@ -179,6 +204,7 @@ const NAV_ITEMS = [
   { to: '/optimizer', label: 'Optimizador', icon: 'optimizer' },
   { to: '/analysis', label: 'Análisis', icon: 'analysis' },
   { to: '/replays', label: 'Repeticiones', icon: 'replays' },
+  { to: '/preview', label: 'Team Preview', icon: 'preview' },
   { to: '/tournament', label: 'Equipos de torneo', icon: 'tournament' },
 ];
 
@@ -267,6 +293,20 @@ const TAG_FILTER_KEY = 'champions-team-tag-filter';
 export function Layout() {
   const { teams, activeTeamId, setActiveTeamId, createTeam, deleteTeam, renameTeam, setTeamTags, duplicateTeam } = useTeam();
   const { t, lang, setLang } = useLang();
+  const { theme, toggleTheme } = useTheme();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Atajo global Ctrl+K / ⌘+K para abrir la paleta rápida.
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const activeTeam = teams.find((t) => t.id === activeTeamId);
   // Actualiza title/description/canonical/OG según la ruta y el idioma.
   useRouteSeo();
@@ -384,7 +424,17 @@ export function Layout() {
             <Logo className="w-9 h-7 shrink-0" />
             <span className="font-extrabold text-white text-base tracking-tight truncate">Champ<span className="text-poke-pink">Forge</span></span>
           </Link>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={t('Buscador rápido')}
+              title={`${t('Buscador rápido')} (Ctrl+K)`}
+              className="p-1.5 rounded-lg border border-poke-accent text-gray-200 hover:bg-poke-accent/40 hover:border-poke-pink/60 transition-all duration-150 active:scale-95 inline-flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Icon name="search" className="w-4 h-4" />
+            </button>
+            <ThemeToggle theme={theme} toggleTheme={toggleTheme} t={t} compact />
             <LanguagePicker lang={lang} setLang={setLang} compact />
           </div>
         </div>
@@ -467,8 +517,18 @@ export function Layout() {
               )}
             </div>
 
-            {/* Idioma en escritorio */}
-            <div className="hidden lg:block ml-auto">
+            {/* Buscador rápido, tema e idioma en escritorio */}
+            <div className="hidden lg:flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                title={`${t('Buscador rápido')} (Ctrl+K)`}
+                className="px-2.5 py-2 rounded-lg border border-poke-accent text-gray-300 hover:bg-poke-accent/40 hover:border-poke-pink/60 transition-all duration-150 active:scale-95 inline-flex items-center gap-2 text-xs cursor-pointer"
+              >
+                <Icon name="search" className="w-3.5 h-3.5" />
+                <kbd className="font-mono text-[10px] opacity-80">Ctrl+K</kbd>
+              </button>
+              <ThemeToggle theme={theme} toggleTheme={toggleTheme} t={t} />
               <LanguagePicker lang={lang} setLang={setLang} />
             </div>
           </div>
@@ -532,6 +592,8 @@ export function Layout() {
         </div>
       </footer>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
       {/* Crear / Renombrar equipo */}
       <Modal open={dialog === 'create' || dialog === 'rename'} onClose={closeDialog} title={dialog === 'rename' ? t('Renombrar equipo') : t('Nuevo equipo')}>

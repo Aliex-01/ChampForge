@@ -646,3 +646,226 @@ body {
   color: #ff95a8;
   font-weight: 600;
 }
+
+/* ============================================================================
+   Modo Diurno — "Acero Frío" (activado vía <html data-theme="light">)
+   ============================================================================ */
+:root {
+  --logo-base: #f1f3fb;
+}
+
+:root[data-theme="light"] {
+  --color-poke-dark: #dde5ef;
+  --color-poke-panel: #ffffff;
+  --color-poke-accent: #b8c4d4;
+  --color-poke-pink: #d63653;
+  --logo-base: #1e293b;
+}
+
+:root[data-theme="light"] body {
+  background-color: #dde5ef;
+  color: #0f172a;
+  background-image:
+    radial-gradient(ellipse 75% 40% at 50% -10%, rgba(214, 54, 83, 0.06), transparent 65%),
+    radial-gradient(ellipse 55% 35% at 88% 0%, rgba(14, 165, 233, 0.07), transparent 60%);
+}
+
+:root[data-theme="light"] * {
+  scrollbar-color: #94a3b8 transparent;
+}
+:root[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background-color: #94a3b8;
+}
+:root[data-theme="light"] *::-webkit-scrollbar-thumb:hover {
+  background-color: #d63653;
+}
+
+/* Sidebar, cabecera y footer con separación clara respecto al lienzo y a las tarjetas */
+:root[data-theme="light"] aside {
+  background-color: #eef2f7;
+  border-color: #b8c4d4;
+}
+:root[data-theme="light"] aside .bg-poke-pink\/20 {
+  background-color: rgba(214, 54, 83, 0.13);
+  border-color: rgba(214, 54, 83, 0.3);
+}
+:root[data-theme="light"] header {
+  background-color: rgb(238 242 247 / 0.94);
+  border-color: #b8c4d4;
+}
+:root[data-theme="light"] footer {
+  background-color: #eef2f7;
+  border-color: #b8c4d4;
+}
+
+:root[data-theme="light"] .panel {
+  background-color: #ffffff;
+  border-color: #b8c4d4;
+  box-shadow: 0 2px 6px rgb(15 23 42 / 0.08), 0 1px 2px rgb(15 23 42 / 0.05);
+}
+
+:root[data-theme="light"] .card-lift:hover {
+  border-color: #64748b;
+  box-shadow: 0 10px 24px -10px rgb(15 23 42 / 0.24);
+}
+
+:root[data-theme="light"] .btn-primary {
+  background-color: #d63653;
+  color: #ffffff;
+}
+:root[data-theme="light"] .btn-primary:hover {
+  background-color: #be123c;
+}
+
+:root[data-theme="light"] .btn-secondary {
+  background-color: #eef2f7;
+  color: #0f172a;
+  border: 1px solid #b8c4d4;
+  box-shadow: 0 1px 1px rgb(15 23 42 / 0.05);
+}
+:root[data-theme="light"] .btn-secondary:hover {
+  background-color: #dde5ef;
+  border-color: #94a3b8;
+}
+
+:root[data-theme="light"] .input-field,
+:root[data-theme="light"] .select-field {
+  background-color: #f8fafc;
+  border-color: #b8c4d4;
+  color: #0f172a;
+}
+:root[data-theme="light"] .input-field:hover,
+:root[data-theme="light"] .select-field:hover {
+  border-color: #64748b;
+}
+:root[data-theme="light"] .input-field:focus,
+:root[data-theme="light"] .select-field:focus {
+  background-color: #ffffff;
+}
+:root[data-theme="light"] .input-field::placeholder {
+  color: #64748b;
+}
+
+/* Cabeceras de tablas y barras de progreso (Speed Tier, Pokédex, Repeticiones) */
+:root[data-theme="light"] thead tr {
+  background-color: #eef2f7;
+  border-bottom: 1px solid #b8c4d4;
+}
+:root[data-theme="light"] :where(.bg-sky-400, .bg-sky-500) {
+  background-color: #0284c7;
+}
+
+:root[data-theme="light"] .nav-link {
+  color: #334155;
+}
+:root[data-theme="light"] .nav-link:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+:root[data-theme="light"] .nav-link-active {
+  color: #be123c;
+}
+
+:root[data-theme="light"] .text-poke-pink,
+:root[data-theme="light"] :where(.text-poke-pink\/60, .text-poke-pink\/70, .text-poke-pink\/80, .text-poke-pink\/90) {
+  color: #be123c;
+}
+
+/* Botón activo de SegmentedControl (encima de la pastilla coral) */
+:root[data-theme="light"] .seg-active {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .skeleton {
+  background-color: #e2e8f0;
+}
+:root[data-theme="light"] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+}
+
+/* Textos neutros pensados para oscuro → legibles sobre blanco/slate (WCAG AA) */
+:root[data-theme="light"] :where(.text-white):not(
+  .btn-primary,
+  [class*="type-"],
+  .bg-poke-pink,
+  [class*="bg-red-6"], [class*="bg-red-7"],
+  [class*="bg-blue-6"], [class*="bg-blue-7"],
+  [class*="bg-green-6"], [class*="bg-green-7"],
+  [class*="bg-emerald-6"], [class*="bg-emerald-7"],
+  [class*="bg-orange-6"], [class*="bg-orange-7"],
+  [class*="bg-amber-6"], [class*="bg-amber-7"],
+  [class*="bg-yellow-7"],
+  [class*="bg-purple-6"], [class*="bg-purple-7"],
+  [class*="bg-indigo-6"], [class*="bg-indigo-7"],
+  [class*="bg-violet-6"], [class*="bg-violet-7"],
+  [class*="bg-pink-6"], [class*="bg-pink-7"],
+  [class*="bg-rose-6"], [class*="bg-rose-7"],
+  [class*="bg-sky-6"], [class*="bg-sky-7"],
+  [class*="bg-cyan-6"], [class*="bg-cyan-7"],
+  [class*="bg-teal-6"], [class*="bg-teal-7"],
+  [class*="bg-gray-5"], [class*="bg-gray-6"], [class*="bg-gray-7"],
+  [class*="bg-slate-7"], [class*="bg-slate-8"]
+) {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] :where(.text-gray-100, .text-slate-100) { color: #0f172a; }
+:root[data-theme="light"] :where(.text-gray-200, .text-slate-200) { color: #1e293b; }
+:root[data-theme="light"] :where(.text-gray-300, .text-slate-300) { color: #334155; }
+:root[data-theme="light"] :where(.text-gray-400, .text-slate-400) { color: #475569; }
+:root[data-theme="light"] :where(.text-gray-500, .text-slate-500) { color: #64748b; }
+
+:root[data-theme="light"] :where(.hover\:text-white):not(.btn-primary):hover {
+  color: #0f172a;
+}
+
+/* Textos de estado claros (-100/-200/-300/-400) → tonos oscuros con contraste AA sobre claro */
+:root[data-theme="light"] :where(.text-green-100, .text-green-200, .text-green-300, .text-green-400, .text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400):not([class*="bg-emerald-6"], [class*="bg-green-6"]) { color: #15803d; }
+:root[data-theme="light"] :where(.text-red-100, .text-red-200, .text-red-300, .text-red-400):not([class*="bg-red-6"], [class*="bg-red-7"]) { color: #b91c1c; }
+:root[data-theme="light"] :where(.text-rose-100, .text-rose-200, .text-rose-300, .text-rose-400) { color: #be123c; }
+:root[data-theme="light"] :where(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400, .text-yellow-100, .text-yellow-200, .text-yellow-300, .text-yellow-400) { color: #92400e; }
+:root[data-theme="light"] :where(.text-sky-100, .text-sky-200, .text-sky-300, .text-sky-400, .text-blue-100, .text-blue-200, .text-blue-300, .text-blue-400, .text-cyan-100, .text-cyan-200, .text-cyan-300, .text-cyan-400) { color: #0369a1; }
+:root[data-theme="light"] :where(.text-purple-100, .text-purple-200, .text-purple-300, .text-purple-400, .text-violet-100, .text-violet-200, .text-violet-300, .text-violet-400, .text-indigo-100, .text-indigo-200, .text-indigo-300, .text-indigo-400) { color: #6d28d9; }
+:root[data-theme="light"] :where(.text-orange-100, .text-orange-200, .text-orange-300, .text-orange-400) { color: #c2410c; }
+:root[data-theme="light"] :where(.text-pink-100, .text-pink-200, .text-pink-300, .text-pink-400) { color: #be185d; }
+
+/* Mantener texto blanco dentro de botones primarios, barras sólidas y badges de color intenso */
+:root[data-theme="light"] .btn-primary *,
+:root[data-theme="light"] .bg-poke-pink,
+:root[data-theme="light"] .bg-poke-pink *,
+:root[data-theme="light"] [class*="bg-red-600/"] ,
+:root[data-theme="light"] [class*="bg-emerald-600/"] {
+  color: #ffffff;
+}
+:root[data-theme="light"] :where(.bg-green-500, .bg-emerald-500, .bg-red-500) :where(.text-white) {
+  color: #ffffff;
+}
+
+/* Fondos oscuros tintados (*-900/*, *-950/*) usados en modo oscuro → pasteles limpios en modo diurno */
+:root[data-theme="light"] :where([class*="bg-red-9"]) { background-color: #fee2e2; }
+:root[data-theme="light"] :where([class*="bg-green-9"], [class*="bg-emerald-9"]) { background-color: #dcfce7; }
+:root[data-theme="light"] :where([class*="bg-amber-9"], [class*="bg-yellow-9"]) { background-color: #fef3c7; }
+:root[data-theme="light"] :where([class*="bg-sky-9"], [class*="bg-blue-9"], [class*="bg-cyan-9"]) { background-color: #e0f2fe; }
+:root[data-theme="light"] :where([class*="bg-purple-9"], [class*="bg-violet-9"], [class*="bg-indigo-9"]) { background-color: #f3e8ff; }
+:root[data-theme="light"] :where([class*="bg-rose-9"], [class*="bg-pink-9"]) { background-color: #ffe4e6; }
+:root[data-theme="light"] :where([class*="bg-orange-9"]) { background-color: #ffedd5; }
+
+/* Fondos oscuros auxiliares (cajas internas, pills, tracks de barras) → slate suave, sin tocar overlays de modales ni badges de tipo */
+:root[data-theme="light"] :where(.bg-black\/20, .bg-black\/25, .bg-black\/30, .bg-black\/40, .bg-black\/45):not(.fixed) {
+  background-color: #e2e8f0;
+}
+:root[data-theme="light"] :where(.bg-gray-900, .bg-slate-900, .bg-gray-800, .bg-slate-800) {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+:root[data-theme="light"] :where(.border-white\/10, .border-white\/15, .border-white\/20) {
+  border-color: #cbd5e1;
+}
+
+/* Etiquetas SVG claras (Radar de Análisis, gráficas) → slate oscuro legible */
+:root[data-theme="light"] svg text[fill="#9ca3af"],
+:root[data-theme="light"] svg text[fill="#cbd5e1"],
+:root[data-theme="light"] svg text[fill="#94a3b8"],
+:root[data-theme="light"] svg text[fill="#d1d5db"] {
+  fill: #475569;
+}

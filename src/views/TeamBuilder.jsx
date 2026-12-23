@@ -13,6 +13,7 @@ import { parseShowdownTeam } from '../lib/showdownImport';
 import { loadMetaBuilds } from '../lib/metaBuilds';
 import { exportTeamSheetPng } from '../lib/teamSheetPng';
 import { createShortShareUrl } from '../lib/shareTeam';
+import { MatchupSheetPanel } from '../components/MatchupSheetPanel';
 import { createEmptyPokemon } from '../types/pokemon';
 
 const SHOWDOWN_STAT_LABELS = {
@@ -281,6 +282,7 @@ export function TeamBuilder({ data }) {
         }}
       />
       <ShowdownExport team={activeTeam} data={data} onOpenShare={() => setShareOpen(true)} />
+      <MatchupSheetPanel team={activeTeam} data={data} />
       <ShareTeamModal open={shareOpen} onClose={() => setShareOpen(false)} team={activeTeam} />
 
       {undo && (
