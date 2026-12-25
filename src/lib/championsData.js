@@ -156,10 +156,45 @@ export function getMegaByStone(stone) {
   return megaByStoneMap.get(normName(stone));
 }
 
+// Alias de nombres usados en Showdown / VGCPastes que difieren del nombre canónico en Champions.
+const SPECIES_NAME_ALIASES = {
+  floetteeternalmega: 'floettemega',
+  tatsugirimega: 'tatsugiricurlymega',
+  meowsticmega: 'meowsticmmega',
+  meowsticf: 'meowstic',
+  meowsticm: 'meowstic',
+};
+
 export function getSpeciesByName(name) {
   if (!speciesByNameMap || !name) return undefined;
-  return speciesByNameMap.get(normName(name))
-    ?? speciesByNameMap.get(name.toLowerCase().replace(/[^a-z0-9-]/g, ''));
+  const trimmed = name.trim();
+  if (!trimmed || trimmed === '-') return undefined;
+
+  const direct = speciesByNameMap.get(normName(trimmed))
+    ?? speciesByNameMap.get(trimmed.toLowerCase().replace(/[^a-z0-9-]/g, ''));
+  if (direct) return direct;
+
+  const aliasId = SPECIES_NAME_ALIASES[normName(trimmed)];
+  if (aliasId) return speciesMap?.get(aliasId);
+
+  // Formas cosméticas con Mega (ej. "Foo-Bar-Mega" → "Foo-Mega").
+  if (/-mega$/i.test(trimmed)) {
+    const base = trimmed.slice(0, -5);
+    const cut = base.indexOf('-');
+    if (cut > 0) {
+      const megaSp = speciesByNameMap.get(normName(`${base.slice(0, cut)}-Mega`));
+      if (megaSp) return megaSp;
+    }
+  }
+
+  // Fallback para formas cosméticas (ej. Maushold-Four, Sinistcha-Masterpiece, Vivillon-Fancy, Tatsugiri-Stretchy).
+  let cur = trimmed;
+  while (cur.includes('-')) {
+    cur = cur.slice(0, cur.lastIndexOf('-'));
+    const sp = speciesByNameMap.get(normName(cur));
+    if (sp) return sp;
+  }
+  return undefined;
 }
 
 export function searchSpecies(query, data, limit = 30) {

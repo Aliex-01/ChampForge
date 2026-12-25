@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTeam } from '../store/teamStore';
 import { useLang } from '../lib/i18n';
 import { getSpeciesByName, getSpecies, localizeName } from '../lib/championsData';
@@ -8,6 +9,7 @@ import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { FavoriteButton, StarIcon } from '../components/FavoriteButton';
 import { Dropdown } from '../components/Dropdown';
 import { Modal } from '../components/Modal';
+import { TournamentTrends } from '../components/TournamentTrends';
 import { Icon } from '../components/Icons';
 import { useFlip } from '../lib/useFlip';
 import { usePersistedState } from '../lib/usePersistedState';
@@ -56,22 +58,13 @@ function CodeButton({ code, t }) {
 }
 
 const PAGE = 12;
-// Resuelve el id de especie probando el nombre y, si no casa (formas cosméticas
-// tipo «Maushold-Four», «Vivillon-Fancy»…), recortando el sufijo de forma.
-const spriteId = (name) => {
-  let n = name;
-  for (;;) {
-    const sp = getSpeciesByName(n);
-    if (sp) return sp.id;
-    const cut = n.lastIndexOf('-');
-    if (cut < 0) return name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    n = n.slice(0, cut);
-  }
-};
+// Resuelve el id de especie reutilizando getSpeciesByName (alias y formas cosméticas).
+const spriteId = (name) => getSpeciesByName(name)?.id ?? name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const FAVS_KEY = 'champions-tournament-favs';
 
 export function TournamentTeamsView({ data }) {
+  const navigate = useNavigate();
   const { activeTeam, setActiveTeamPokemon, importTeam: importSavedTeam } = useTeam();
   const { t, lang } = useLang();
   const [teams, setTeams] = useState(null);
@@ -239,6 +232,10 @@ export function TournamentTeamsView({ data }) {
 
       {note && <p className={`text-sm mb-3 animate-fade-in-up ${noteErr ? 'text-amber-400' : 'text-green-400'}`}>{note}</p>}
 
+      {teams !== null && (
+        <TournamentTrends teams={filtered} activeQuery={qMon} onPickQuery={setQMon} />
+      )}
+
       {teams === null ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {/* Skeleton: tarjetas de torneo (cabecera + escaparate 6 sprites + botones) */}
@@ -313,7 +310,7 @@ export function TournamentTeamsView({ data }) {
                     const primary = getSpecies(spId)?.types?.[0]?.toLowerCase();
                     return (
                       <div key={j} title={m} className="poke-hover-card relative flex items-center justify-center py-0.5">
-                        {primary && <div className={`poke-glow-boost absolute inset-1 rounded-full blur-md pointer-events-none opacity-65 type-glow-${primary}`} />}
+                        {primary && <div className={`poke-glow-boost absolute w-12 h-12 rounded-full pointer-events-none opacity-80 type-glow-${primary}`} />}
                         <PokemonSprite speciesId={spId} className="poke-sprite-hop relative w-11 h-11 object-contain" />
                       </div>
                     );
@@ -457,6 +454,14 @@ export function TournamentTeamsView({ data }) {
               {selected.source && selected.source !== '-' && (
                 <a href={selected.source} target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm py-1.5 px-3">{t('Fuente')}</a>
               )}
+              <button
+                type="button"
+                onClick={() => { const id = selected.id; setSelected(null); navigate(`/preview?team=${encodeURIComponent(id)}`); }}
+                className="btn-secondary text-sm py-1.5 px-3 inline-flex items-center gap-1.5"
+              >
+                <Icon name="clock" className="w-3.5 h-3.5" />
+                {t('Team Preview')}
+              </button>
               <div className="ml-auto flex items-center gap-2">
                 <button
                   type="button"

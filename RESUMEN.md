@@ -64,7 +64,7 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `TeamAnalysisView.jsx` | **Análisis** (`/analysis`) | Dashboard del equipo: puntuación por categorías, arquetipo, roles de cada Pokémon, balance físico/especial y conteo de Protección, sinergias/anti-sinergias VGC dobles y amenazas del meta que tu equipo no cubre. |
 | `OptimizerView.jsx` | **Optimizador** (`/optimizer`) | Diseño *Cara a cara (Versus)* en 3 pestañas (Velocidad con Unburden y barras comparativas, Defensa con barra de vida restante, Ataque con botones de movimiento y barra de daño), condiciones de campo unificadas (clima, terreno, pantallas, Velo Aurora, Refuerzo), sugerencia automática de naturaleza, botón «Aplicar al equipo» y **Combinador de objetivos** en 66 SP con asignación de puntos libres. |
 | `ReplaysView.jsx` | **Repeticiones** (`/replays`) | Importa repeticiones de Pokémon Showdown (por URL o automáticamente por tu usuario) y calcula estadísticas: win rate, turnos medios, leads, matchups (clicables), uso de Pokémon/movimientos, notas editables por partida, filtros por resultado y rango de fechas (7d/30d/Todo) y exportación a CSV. |
-| `TeamPreviewView.jsx` | **Team Preview** (`/preview`) | Entrenador de Team Preview con temporizador de 90 s frente a equipos reales de torneo: elige tus 2 leads + 2 atrás y revisa el Speed Tier y amenazas STAB rivales (con guardado directo al Plan de Matchups). |
+| `TeamPreviewView.jsx` | **Team Preview** (`/preview`) | Simulador de Team Preview en modo **OTS (Torneo)** y **CTS (Ladder)** frente a equipos reales de torneo, con filtros por regulación/arquetipo/Pokémon, alertas de control rival y resumen táctico interactivo. |
 | `TournamentTeamsView.jsx` | **Equipos de torneo** (`/tournament`) | Equipos reales usados en torneos (datos de VGCPastes), filtrables por jugador/evento/core de varios Pokémon/regulación/código de alquiler y ordenables por fecha o puesto. Clic abre el detalle completo (objeto, habilidad, movimientos, EVs, código de alquiler y copiar Showdown) e importa automáticamente creando un equipo nuevo si el activo ya está ocupado. |
 
 ---
@@ -91,6 +91,12 @@ Cada archivo es la pantalla completa de una entrada del menú.
 | `AccountMenu.jsx` | Menú de cuenta: login, registro, cerrar sesión, subir/bajar equipos, repeticiones, cálculos, optimizador y preferencias a la nube. |
 | `MatchupSheetPanel.jsx` | Panel plegable dentro del Constructor para anotar planes de Matchup y Leads (2 leads + 2 atrás + equipo rival + notas) por equipo, sincronizado con D1. |
 | `LeadBackPicker.jsx` | Selector visual reutilizable de 2 Leads + 2 Atrás (`toggleLeadBack` + rejilla con badges `L1`/`L2`/`B1`/`B2`), compartido entre `MatchupSheetPanel` y `TeamPreviewView`. |
+| `TournamentTrends.jsx` | Bloque plegable de Tendencias del Meta (Top 10 Pokémon y Top 6 Cores) dentro de `TournamentTeamsView`, clicable para filtrar la lista. |
+| `DoubleTargetPanel.jsx` | Sumador de daño combinado (2v1 / Double Target) en `DamageCalcView` que combina las 256 tiradas de 2 ataques (con soporte de Baya Zidra). |
+| `TeamSnapshotsModal.jsx` | Modal de historial de versiones (snapshots) por equipo en `TeamBuilder`, con diff visual respecto al actual, restauración con deshacer y sincronización en D1. |
+| `TeamCompareModal.jsx` | Modal comparador de 2 equipos propios (A vs B) en `TeamBuilder`: sprites exclusivos/comunes, velocidades, cobertura defensiva/ofensiva y diferencias de sets. |
+| `TeamPreviewDebrief.jsx` | Panel de resumen táctico tras confirmar tus 4 Pokémon en `TeamPreviewView`: Speed Tier interactivo (Tailwind/TR), cobertura ofensiva sobre los 6 rivales con salto a Calculadora, amenazas STAB y notas de turno 1. |
+| `TurnOneBanner.jsx` | Banner visual de Turno 1 (2 vs 2) en `TeamPreviewView`: enfrenta tus 2 Leads contra los 2 Leads esperados del rival y muestra el orden exacto de velocidad. |
 | `CommandPalette.jsx` | Paleta rápida global (`Ctrl+K`) para saltar a cualquier vista, cambiar de equipo, alternar el tema o buscar Pokémon de la Pokédex. |
 | `Logo.jsx` | El logo SVG de la app (una Poké Ball estilizada). |
 

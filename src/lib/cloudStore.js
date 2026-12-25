@@ -18,6 +18,7 @@ export const SYNC_KEYS = {
   LANG: 'champions-lang',
   THEME: 'champions-theme',
   MATCHUPS: 'champions-matchups',
+  TEAM_SNAPSHOTS: 'champions-team-snapshots',
 };
 
 const KEY_TO_SECTION = {
@@ -33,6 +34,7 @@ const KEY_TO_SECTION = {
   [SYNC_KEYS.LANG]: 'userdata',
   [SYNC_KEYS.THEME]: 'userdata',
   [SYNC_KEYS.MATCHUPS]: 'userdata',
+  [SYNC_KEYS.TEAM_SNAPSHOTS]: 'userdata',
 };
 
 const DEBOUNCE_MS = 2200;
@@ -142,6 +144,7 @@ function buildSyncBody(sections) {
       ...(typeof cloudData[SYNC_KEYS.LANG] === 'string' ? { lang: cloudData[SYNC_KEYS.LANG] } : {}),
       ...(typeof cloudData[SYNC_KEYS.THEME] === 'string' ? { theme: cloudData[SYNC_KEYS.THEME] } : {}),
       ...(cloudData[SYNC_KEYS.MATCHUPS] && typeof cloudData[SYNC_KEYS.MATCHUPS] === 'object' ? { matchups: cloudData[SYNC_KEYS.MATCHUPS] } : {}),
+      ...(cloudData[SYNC_KEYS.TEAM_SNAPSHOTS] && typeof cloudData[SYNC_KEYS.TEAM_SNAPSHOTS] === 'object' ? { teamSnapshots: cloudData[SYNC_KEYS.TEAM_SNAPSHOTS] } : {}),
     };
   }
   return body;
@@ -220,6 +223,9 @@ export function hydrateFromCloud(payload) {
     if (typeof u.theme === 'string') next[SYNC_KEYS.THEME] = u.theme;
     if (u.matchups && typeof u.matchups === 'object' && !Array.isArray(u.matchups)) {
       next[SYNC_KEYS.MATCHUPS] = u.matchups;
+    }
+    if (u.teamSnapshots && typeof u.teamSnapshots === 'object' && !Array.isArray(u.teamSnapshots)) {
+      next[SYNC_KEYS.TEAM_SNAPSHOTS] = u.teamSnapshots;
     }
   }
 

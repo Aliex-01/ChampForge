@@ -14,6 +14,8 @@ import { loadMetaBuilds } from '../lib/metaBuilds';
 import { exportTeamSheetPng } from '../lib/teamSheetPng';
 import { createShortShareUrl } from '../lib/shareTeam';
 import { MatchupSheetPanel } from '../components/MatchupSheetPanel';
+import { TeamSnapshotsModal } from '../components/TeamSnapshotsModal';
+import { TeamCompareModal } from '../components/TeamCompareModal';
 import { createEmptyPokemon } from '../types/pokemon';
 
 const SHOWDOWN_STAT_LABELS = {
@@ -30,7 +32,7 @@ function cloneTeamPokemon(list) {
 }
 
 export function TeamBuilder({ data }) {
-  const { activeTeam, updatePokemon, setActiveTeamPokemon } = useTeam();
+  const { teams, activeTeam, updatePokemon, setActiveTeamPokemon } = useTeam();
   const [activeSlot, setActiveSlot] = useState(null);
   const [dragIndex, setDragIndex] = useState(null);
   const [overIndex, setOverIndex] = useState(null);
@@ -39,6 +41,8 @@ export function TeamBuilder({ data }) {
   const [undo, setUndo] = useState(null);
   const [showChecks, setShowChecks] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [snapshotsOpen, setSnapshotsOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const undoTimerRef = useRef(null);
   // Al cambiar de equipo, deseleccionar (sin hueco activo).
   const [prevTeamId, setPrevTeamId] = useState(activeTeam?.id);
@@ -181,6 +185,24 @@ export function TeamBuilder({ data }) {
             </Link>
             <button
               type="button"
+              onClick={() => setSnapshotsOpen(true)}
+              className="btn-secondary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5"
+            >
+              <Icon name="clock" className="w-3.5 h-3.5 text-gray-300" />
+              {t('Versiones')}
+            </button>
+            {teams.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setCompareOpen(true)}
+                className="btn-secondary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5"
+              >
+                <Icon name="layers" className="w-3.5 h-3.5 text-sky-400" />
+                {t('Comparar')}
+              </button>
+            )}
+            <button
+              type="button"
               onClick={() => setShareOpen(true)}
               className="btn-primary text-xs px-2.5 py-1.5 inline-flex items-center gap-1.5"
             >
@@ -284,6 +306,24 @@ export function TeamBuilder({ data }) {
       <ShowdownExport team={activeTeam} data={data} onOpenShare={() => setShareOpen(true)} />
       <MatchupSheetPanel team={activeTeam} data={data} />
       <ShareTeamModal open={shareOpen} onClose={() => setShareOpen(false)} team={activeTeam} />
+      <TeamSnapshotsModal
+        open={snapshotsOpen}
+        onClose={() => setSnapshotsOpen(false)}
+        team={activeTeam}
+        onRestore={(restoredPokemon, snapLabel) => {
+          pushUndo(`${t('Restaurado')}: ${snapLabel}`, activeTeam.pokemon);
+          setActiveTeamPokemon(restoredPokemon);
+        }}
+      />
+      {teams.length >= 2 && (
+        <TeamCompareModal
+          open={compareOpen}
+          onClose={() => setCompareOpen(false)}
+          teams={teams}
+          activeTeamId={activeTeam.id}
+          data={data}
+        />
+      )}
 
       {undo && (
         <div

@@ -12,20 +12,20 @@ import { loadMetaBuilds } from './lib/metaBuilds';
 import { TeamBuilder } from './views/TeamBuilder';
 import { SpeedTierView } from './views/SpeedTier';
 import { BuildsView } from './views/BuildsView';
-import { SavedSetsView } from './views/SavedSetsView';
 import { CoverageView } from './views/CoverageView';
-import { TeamAnalysisView } from './views/TeamAnalysisView';
-import { ReplaysView } from './views/ReplaysView';
 import { TournamentTeamsView } from './views/TournamentTeamsView';
-import { PokedexView } from './views/PokedexView';
 import { SharedTeamView } from './views/SharedTeamView';
-import { TeamPreviewView } from './views/TeamPreviewView';
 
-// Solo las 2 vistas que arrastran @smogon/calc (~112 KB gzip) se cargan en diferido;
-// el resto vienen en el bundle principal para cambiar de pestaña sin espera ni salto extra de red.
+// Vistas pesadas cargadas en diferido (con precarga paralela si la URL inicial coincide),
+// manteniendo ligero el bundle principal al arrancar en /.
 const HEAVY_LOADERS = {
   '/damage': () => import('./views/DamageCalcView').then((m) => ({ default: m.DamageCalcView })),
   '/optimizer': () => import('./views/OptimizerView').then((m) => ({ default: m.OptimizerView })),
+  '/replays': () => import('./views/ReplaysView').then((m) => ({ default: m.ReplaysView })),
+  '/analysis': () => import('./views/TeamAnalysisView').then((m) => ({ default: m.TeamAnalysisView })),
+  '/dex': () => import('./views/PokedexView').then((m) => ({ default: m.PokedexView })),
+  '/sets': () => import('./views/SavedSetsView').then((m) => ({ default: m.SavedSetsView })),
+  '/preview': () => import('./views/TeamPreviewView').then((m) => ({ default: m.TeamPreviewView })),
 };
 
 // Arranca la carga de champions.json, el chunk pesado si aplica y builds.json
@@ -41,6 +41,11 @@ if (typeof window !== 'undefined') {
 
 const DamageCalcView = lazy(HEAVY_LOADERS['/damage']);
 const OptimizerView = lazy(HEAVY_LOADERS['/optimizer']);
+const ReplaysView = lazy(HEAVY_LOADERS['/replays']);
+const TeamAnalysisView = lazy(HEAVY_LOADERS['/analysis']);
+const PokedexView = lazy(HEAVY_LOADERS['/dex']);
+const SavedSetsView = lazy(HEAVY_LOADERS['/sets']);
+const TeamPreviewView = lazy(HEAVY_LOADERS['/preview']);
 
 function AppRoutes({ data, error }) {
   const { t } = useLang();

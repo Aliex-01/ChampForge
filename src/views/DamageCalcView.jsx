@@ -7,6 +7,7 @@ import { MoveSearch } from '../components/MoveSearch';
 import { InfoTooltip } from '../components/InfoTooltip';
 import { Icon } from '../components/Icons';
 import { Toast } from '../components/Toast';
+import { DoubleTargetPanel } from '../components/DoubleTargetPanel';
 import { PokemonSprite, ItemSprite } from '../components/PokemonSprite';
 import { StatValue } from '../components/StatValue';
 import { formatNatureLabel, clampInvestment, calcAllStats, getStatNatureClass, convertInvestment, totalInvestment, parseSpread, STAT_KEYS, STAT_LABELS as STAT_LABEL, MAX_STAT_POINTS, MAX_TOTAL_STAT_POINTS } from '../lib/stats';
@@ -151,7 +152,20 @@ function DamageCalcViewInner({ data }) {
   const { t, lang } = useLang();
   const [searchParams] = useSearchParams();
   const slotParam = searchParams.get('slot');
+  const rivalParam = searchParams.get('rival');
   const initialSlot = slotParam != null && /^\d+$/.test(slotParam) ? parseInt(slotParam, 10) : undefined;
+  const initialRivalFromUrl = useMemo(() => {
+    if (!rivalParam) return undefined;
+    const sp = getSpecies(rivalParam);
+    if (!sp) return undefined;
+    return {
+      ...createRival(),
+      speciesId: sp.id,
+      speciesName: sp.name,
+      ability: sp.abilities?.[0] ?? '',
+      item: sp.isMega ? (sp.megaStone ?? '') : '',
+    };
+  }, [rivalParam]);
   // Estado persistido en localStorage: así al volver a la calculadora desde otra
   // página se conserva el rival y toda su configuración, campo, boosts, etc.
   const [attackerSlot, setAttackerSlot] = usePersistedState('dmgcalc-attackerSlot', null, initialSlot);
@@ -163,12 +177,46 @@ function DamageCalcViewInner({ data }) {
   const [rivalHits, setRivalHits] = useState({});
   const [yourFainted, setYourFainted] = usePersistedState('dmgcalc-yourFainted', 0);
   const [rivalFainted, setRivalFainted] = usePersistedState('dmgcalc-rivalFainted', 0);
-  const [rival, setRival] = usePersistedState('dmgcalc-rival', createRival());
+  const [rival, setRival] = usePersistedState('dmgcalc-rival', createRival(), initialRivalFromUrl);
   const [field, setField] = usePersistedState('dmgcalc-field', { weather: '', terrain: '', crit: false, gravity: false, magicRoom: false, wonderRoom: false, singleTarget: false });
   const [yourSide, setYourSide] = usePersistedState('dmgcalc-yourSide', emptySide());
   const [rivalSide, setRivalSide] = usePersistedState('dmgcalc-rivalSide', emptySide());
   const [savedSheets, setSavedSheets] = usePersistedState('dmgcalc-saved-sheets', {});
+  const [comboHits, setComboHits] = useState([]);
   const [builds, setBuilds] = useState(null);
+
+  const pushComboHit = (attacker, defender, attackerSide, defenderSide, r, moveLabel, hitsMap) => {
+    const cloneMon = (m) => ({ ...m, evs: { ...m.evs }, ivs: { ...m.ivs }, boosts: { ...m.boosts }, moves: [...m.moves] });
+    const hit = {
+      id: `${Date.now()}-${r.moveId}`,
+      attackerName: attacker.speciesName,
+      attackerId: attacker.speciesId,
+      defenderName: defender.speciesName,
+      defenderId: defender.speciesId,
+      defenderItem: defender.item,
+      moveName: moveLabel,
+      rolls: r.rolls,
+      maxHp: r.maxHp,
+      defenderHpPct: r.defenderHpPct,
+      min: r.min,
+      max: r.max,
+      pctMin: r.pctMin,
+      pctMax: r.pctMax,
+      ctx: {
+        attacker: cloneMon(attacker),
+        defender: cloneMon(defender),
+        moveId: r.moveId,
+        field: { ...field },
+        attackerSide: { ...attackerSide },
+        defenderSide: { ...defenderSide },
+        hits: hitsMap?.[r.moveId] ?? r.hits,
+      },
+    };
+    setComboHits((prev) => {
+      const sameTarget = prev.filter((x) => x.defenderId === hit.defenderId);
+      return sameTarget.length >= 2 ? [sameTarget[1], hit] : [...sameTarget, hit];
+    });
+  };
   const [tempSp, setTempSp] = useState(null);
   const [tempNature, setTempNature] = useState(null);
   const [exportingPng, setExportingPng] = useState(false);
@@ -665,6 +713,15 @@ function DamageCalcViewInner({ data }) {
               empty={t('Tu Pokémon no tiene movimientos.')}
               hitsMap={yourHits}
               onHitsChange={(mid, h) => setYourHits((m) => ({ ...m, [mid]: h }))}
+              onAddCombo={(r, moveLabel) => pushComboHit(
+                { ...yourCalc, curHPPercent: yourHpPct, alliesFainted: yourFainted },
+                { ...rival, curHPPercent: rivalHpPct, alliesFainted: rivalFainted },
+                yourSide,
+                rivalSide,
+                r,
+                moveLabel,
+                yourHits,
+              )}
             />
           )}
         </div>
@@ -715,10 +772,27 @@ function DamageCalcViewInner({ data }) {
               empty={t('El rival no tiene movimientos.')}
               hitsMap={rivalHits}
               onHitsChange={(mid, h) => setRivalHits((m) => ({ ...m, [mid]: h }))}
+              onAddCombo={(r, moveLabel) => pushComboHit(
+                { ...rival, curHPPercent: rivalHpPct, alliesFainted: rivalFainted },
+                { ...yourCalc, curHPPercent: yourHpPct, alliesFainted: yourFainted },
+                rivalSide,
+                yourSide,
+                r,
+                moveLabel,
+                rivalHits,
+              )}
             />
           )}
         </div>
       </div>
+
+      {/* Sumador de daño combinado (Double Target / 2v1) */}
+      <DoubleTargetPanel
+        hits={comboHits}
+        onRemove={(id) => setComboHits((prev) => prev.filter((x) => x.id !== id))}
+        onSwap={() => setComboHits((prev) => (prev.length === 2 ? [prev[1], prev[0]] : prev))}
+        onClear={() => setComboHits([])}
+      />
 
       {/* Cálculos guardados del equipo (Calc Sheet) */}
       {teamCalcs.length > 0 && (
@@ -973,7 +1047,7 @@ function HpPercentBar({ value, maxHp = null, onChange }) {
   );
 }
 
-function MoveResults({ results, moveNames, empty, hitsMap = {}, onHitsChange }) {
+function MoveResults({ results, moveNames, empty, hitsMap = {}, onHitsChange, onAddCombo }) {
   const { t, lang } = useLang();
   return (
     <div className="mt-3 border-t border-poke-accent/30 pt-3 space-y-1">
@@ -988,14 +1062,25 @@ function MoveResults({ results, moveNames, empty, hitsMap = {}, onHitsChange }) 
           const redWidth = Math.max(0, Math.min(startPct, r.pctMin));
           const yellowWidth = Math.max(0, remainMax - remainMin);
           const curHits = hitsMap[r.moveId] ?? r.hits;
+          const moveLabel = localizeName('moves', moveNames[r.moveId] ?? r.moveId, lang);
           return (
             <div key={r.moveId} className="bg-poke-dark/30 rounded px-2 py-1 animate-fade-in-up transition-colors hover:bg-poke-dark/50" title={r.desc}>
               <div className="flex items-center justify-between gap-2 text-sm">
-                <span className="font-medium truncate">{localizeName('moves', moveNames[r.moveId] ?? r.moveId, lang)}</span>
-                <span className="flex items-center gap-3 shrink-0 font-mono text-xs">
+                <span className="font-medium truncate">{moveLabel}</span>
+                <span className="flex items-center gap-2 shrink-0 font-mono text-xs">
                   <span className="text-gray-400">{r.min}–{r.max}</span>
                   <span className={`font-bold transition-colors duration-300 ${pctClass(r.pctMax)}`}>{r.pctMin}–{r.pctMax}%</span>
-                  <span className="text-gray-300 w-20 text-right">{t(r.koChance)}</span>
+                  <span className="text-gray-300 w-16 text-right">{t(r.koChance)}</span>
+                  {onAddCombo && (
+                    <button
+                      type="button"
+                      onClick={() => onAddCombo(r, moveLabel)}
+                      title={t('Sumar a daño combinado (2v1)')}
+                      className="btn-secondary text-[10px] px-1.5 py-0.5 font-sans"
+                    >
+                      +2v1
+                    </button>
+                  )}
                 </span>
               </div>
               {r.multiHitOptions && onHitsChange && (

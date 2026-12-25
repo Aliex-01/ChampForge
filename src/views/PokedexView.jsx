@@ -283,6 +283,8 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
   const [selTypes, setSelTypes] = useState([]);
   const [selMoves, setSelMoves] = useState([]);
   const [movePick, setMovePick] = useState('');
+  const [moveType, setMoveType] = useState('');
+  const [moveCats, setMoveCats] = useState(['Physical', 'Special']);
   const [ability, setAbility] = useState('');
   const [megaFilter, setMegaFilter] = useState('any');
   const [statMins, setStatMins] = useState({});
@@ -362,14 +364,26 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
   const learnsets = useLearnsets();
 
   // Learnset por especie en un Set. Solo se construye cuando hay filtro de
-  // movimientos activo (evita crear ~240 Sets al montar sin necesidad).
-  const filteringMoves = selMoves.length > 0;
+  // movimientos o de tipo de ataque activo (evita crear ~240 Sets al montar sin necesidad).
+  const filteringMoves = selMoves.length > 0 || Boolean(moveType);
   const learnsetSets = useMemo(() => {
     if (!filteringMoves || !learnsets) return null;
     const m = new Map();
     for (const s of baseSpecies) m.set(s.id, new Set(getLearnset(s.id, data)));
     return m;
   }, [baseSpecies, data, filteringMoves, learnsets]);
+
+  const moveIdsOfType = useMemo(() => {
+    if (!moveType || !data.moveData) return null;
+    const allowed = moveCats.length ? new Set(moveCats) : null;
+    const ids = new Set();
+    for (const [id, md] of Object.entries(data.moveData)) {
+      if (md.type !== moveType) continue;
+      if (allowed && !allowed.has(md.category)) continue;
+      ids.add(id);
+    }
+    return ids;
+  }, [moveType, moveCats, data.moveData]);
 
   const results = useMemo(() => {
     const q = debouncedQuery.toLowerCase().trim().replace(/\s/g, '');
@@ -390,6 +404,15 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
         const ls = learnsetSets?.get(s.id);
         if (!ls || !selMoves.every((mid) => ls.has(mid))) return false;
       }
+      if (moveType) {
+        const ls = learnsetSets?.get(s.id);
+        if (!ls || !moveIdsOfType) return false;
+        let learns = false;
+        for (const mid of ls) {
+          if (moveIdsOfType.has(mid)) { learns = true; break; }
+        }
+        if (!learns) return false;
+      }
       return true;
     });
     const cmp = (a, b) => {
@@ -402,7 +425,7 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
     };
     list.sort((a, b) => (asc ? cmp(a, b) : -cmp(a, b)));
     return list;
-  }, [baseSpecies, debouncedQuery, selTypes, ability, selMoves, learnsetSets, megaFilter, megaBaseIds, statMins, sort, asc, usageByBaseId]);
+  }, [baseSpecies, debouncedQuery, selTypes, ability, selMoves, moveType, moveIdsOfType, learnsetSets, megaFilter, megaBaseIds, statMins, sort, asc, usageByBaseId]);
 
   const setStatMin = (k, v) =>
     setStatMins((m) => ({ ...m, [k]: Math.max(0, v) }));
@@ -417,11 +440,14 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
   };
   const removeMove = (id) => setSelMoves((m) => m.filter((x) => x !== id));
 
+  const toggleMoveCat = (cat) =>
+    setMoveCats((cur) => (cur.includes(cat) ? cur.filter((c) => c !== cat) : [...cur, cat]));
+
   const clearAll = () => {
-    setQuery(''); setSelTypes([]); setSelMoves([]); setAbility(''); setMegaFilter('any');
+    setQuery(''); setSelTypes([]); setSelMoves([]); setMoveType(''); setMoveCats(['Physical', 'Special']); setAbility(''); setMegaFilter('any');
     setStatMins({});
   };
-  const anyFilter = query || selTypes.length || selMoves.length || ability || megaFilter !== 'any' || anyStatMin;
+  const anyFilter = query || selTypes.length || selMoves.length || moveType || ability || megaFilter !== 'any' || anyStatMin;
 
   const moveLabel = (id) => localizeName('moves', data.moveNames[id] ?? id, lang);
   const abilityLabel = (a) => localizeName('abilities', a, lang);
@@ -429,7 +455,7 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
   // Renderizado progresivo: monta 12 tarjetas iniciales y carga +24 al hacer scroll.
   const DEX_PAGE = 12;
   const DEX_STEP = 24;
-  const resultsKey = `${debouncedQuery}|${selTypes.join(',')}|${ability}|${selMoves.join(',')}|${megaFilter}|${sort}|${asc}|${JSON.stringify(statMins)}`;
+  const resultsKey = `${debouncedQuery}|${selTypes.join(',')}|${ability}|${selMoves.join(',')}|${moveType}|${moveCats.join(',')}|${megaFilter}|${sort}|${asc}|${JSON.stringify(statMins)}`;
   const [visibleState, setVisibleState] = useState({ key: '', count: DEX_PAGE });
   const visibleCount = visibleState.key === resultsKey ? visibleState.count : DEX_PAGE;
   const visibleResults = useMemo(() => results.slice(0, visibleCount), [results, visibleCount]);
@@ -638,6 +664,44 @@ function PokedexViewInner({ data, showCompare, setShowCompare, onCountChange }) 
                     {moveLabel(id)} <span aria-hidden>×</span>
                   </button>
                 ))}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">
+              {t('Aprende ataque de tipo')}
+            </label>
+            <Dropdown
+              value={moveType}
+              options={['', ...TYPE_NAMES]}
+              onChange={setMoveType}
+              render={(tp) => (tp ? t(tp) : t('Cualquiera'))}
+            />
+            {moveType && (
+              <div className="grid grid-cols-3 gap-1.5 mt-2">
+                {[
+                  { id: 'Physical', label: 'Físico', activeCls: 'bg-red-600/20 border-red-500/60 text-red-300' },
+                  { id: 'Special', label: 'Especial', activeCls: 'bg-blue-600/20 border-blue-500/60 text-blue-300' },
+                  { id: 'Status', label: 'Estado', activeCls: 'bg-gray-500/20 border-gray-400/60 text-gray-200' },
+                ].map((cat) => {
+                  const active = moveCats.includes(cat.id);
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleMoveCat(cat.id)}
+                      className={`px-2 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                        active
+                          ? cat.activeCls
+                          : 'bg-poke-dark border-poke-accent text-gray-400 hover:border-poke-pink/60 hover:text-gray-200'
+                      }`}
+                    >
+                      {t(cat.label)}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -1,4 +1,5 @@
 import { createEmptyPokemon, DEFAULT_IVS } from '../types/pokemon';
+import { getSpeciesByName } from './championsData';
 import { clampInvestment } from './stats';
 
 const STAT_KEYS = {
@@ -57,7 +58,7 @@ export function parseShowdownTeam(text, data) {
     const paren = head.match(/\(([^)]+)\)\s*$/);
     if (paren) speciesName = paren[1].trim();
 
-    let species = speciesByName.get(toId(speciesName));
+    let species = speciesByName.get(toId(speciesName)) ?? getSpeciesByName(speciesName);
     // Si el objeto es una mega-piedra, prioriza la forma mega correspondiente.
     if (item && megaByStone.has(toId(item))) {
       const mega = megaByStone.get(toId(item));

@@ -10,7 +10,8 @@ const SHEET_ID = '1axlwmzPA49rYkqXh7zHvAtSP-TKbM0ijGYBPRflLSWw';
 const SHEETS = [
   { gid: '791705272', reg: 'M-A' },
   { gid: '1458357160', reg: 'M-B' }, // pestaña «Champions M-B»
-  { gid: '2001945654', reg: 'M-C'}
+  { gid: '2001945654', reg: 'M-C' },
+  { gid: '1931060032', reg: 'M-D' }, // pestaña «Champions M-D»
 ];
 
 // Parser CSV mínimo (maneja comillas y saltos de línea dentro de celdas).
@@ -57,8 +58,8 @@ async function sheetTeams({ gid, reg }) {
     if (!/^(?:PC|MB|MC|MD)\d+/i.test(id)) continue;
     const paste = pasteId(row[iPaste]);
     if (!paste) continue;
-    // 6 especies a partir de la columna de copypasta (descartando celdas vacías).
-    const mons = row.slice(iMons).map((s) => s.trim()).filter(Boolean).slice(0, 6);
+    // 6 especies a partir de la columna de copypasta (descartando celdas vacías o «-»).
+    const mons = row.slice(iMons).map((s) => s.trim()).filter((s) => s && s !== '-').slice(0, 6);
     if (mons.length === 0) continue;
     teams.push({
       id,
